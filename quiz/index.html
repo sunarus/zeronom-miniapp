@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeronom Crypto Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body, button, a { touch-action: manipulation; }
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .wallet-addr { -webkit-user-select: text; user-select: text; }
+  .big-btn:disabled { opacity: .55; cursor: default; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #fff; min-height: 100vh;
+    background: radial-gradient(1100px 650px at 50% -10%, #3b1d6e 0%, #1b1035 55%, #0d0820 100%);
+    display: flex; justify-content: center; padding: 18px 12px 26px;
+  }
+  .wrap { width: 100%; max-width: 560px; }
+  h1 {
+    text-align: center; font-size: clamp(28px, 7vw, 42px); letter-spacing: 1px; line-height: 1.12;
+    background: linear-gradient(180deg, #ffe98a, #ffb52e 55%, #ff7b1c);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,.55));
+  }
+  .sub { text-align: center; color: #cdbcf5; font-size: 14px; margin: 7px 0 16px; line-height: 1.55; }
+  .panel {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .stat {
+    flex: 1; text-align: center; background: rgba(20,10,48,.72); border: 1.5px solid rgba(255,200,80,.4);
+    border-radius: 14px; padding: 8px 4px 7px; box-shadow: inset 0 2px 0 rgba(255,255,255,.08);
+  }
+  .stat .lab { font-size: 10.5px; letter-spacing: 1.4px; color: #cdbcf5; font-weight: 700; }
+  .stat .val { font-size: 21px; font-weight: 900; color: #ffe98a; line-height: 1.25; }
+  .card {
+    background: rgba(30,20,64,.88); border: 2px solid rgba(255,200,80,.45); border-radius: 18px;
+    padding: 20px 18px; box-shadow: 0 12px 30px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.1);
+  }
+  .howto { font-size: 14.5px; color: #e6defc; line-height: 1.65; text-align: center; }
+  .howto b { color: #ffe98a; }
+  .best { text-align: center; margin-top: 14px; font-size: 14px; color: #cdbcf5; }
+  .best b { color: #ffe98a; font-size: 17px; }
+  .big-btn {
+    display: block; width: 100%; border: none; cursor: pointer; border-radius: 999px; padding: 16px;
+    font-size: 18px; font-weight: 900; letter-spacing: 1px; color: #4a2400; margin-top: 18px;
+    background: linear-gradient(180deg, #ffe98a, #ffb52e 55%, #ff8a1c);
+    box-shadow: 0 4px 0 #b95a00, 0 10px 24px rgba(0,0,0,.45);
+  }
+  .big-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b95a00; }
+  .timer-wrap {
+    height: 12px; border-radius: 999px; background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2); overflow: hidden; margin-bottom: 14px;
+  }
+  .timer-bar {
+    height: 100%; width: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #ffb52e, #ffe98a);
+    transition: width .1s linear;
+  }
+  .timer-bar.low { background: linear-gradient(90deg, #ff3b3b, #ff8a1c); }
+  .qtext { font-size: clamp(18px, 5vw, 22px); font-weight: 800; line-height: 1.4; margin-bottom: 16px; }
+  .opt {
+    display: block; width: 100%; text-align: left; cursor: pointer; margin-bottom: 10px;
+    background: rgba(255,255,255,.07); color: #fff; border: 1.5px solid rgba(255,255,255,.28);
+    border-radius: 14px; padding: 13px 15px; font-size: 15.5px; font-weight: 600; line-height: 1.4;
+    transition: background .12s ease, border-color .12s ease, transform .12s ease;
+  }
+  .opt:hover:not(:disabled) { background: rgba(255,200,80,.16); border-color: rgba(255,200,80,.8); }
+  .opt:active:not(:disabled) { transform: scale(.99); }
+  .opt:disabled { cursor: default; opacity: .92; }
+  .opt.right { background: rgba(34,197,94,.3); border-color: #22c55e; }
+  .opt.wrong { background: rgba(239,68,68,.3); border-color: #ef4444; }
+  .feedback {
+    display: none; margin-top: 6px; border-radius: 14px; padding: 13px 15px; font-size: 14.5px; line-height: 1.55;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { background: rgba(34,197,94,.16); border: 1.5px solid rgba(34,197,94,.6); }
+  .feedback.bad { background: rgba(239,68,68,.14); border: 1.5px solid rgba(239,68,68,.55); }
+  .feedback .head { font-weight: 900; font-size: 16px; margin-bottom: 3px; }
+  .feedback .pts { color: #ffe98a; font-weight: 800; }
+  .controls { display: flex; gap: 8px; margin-top: 14px; }
+  .ctl {
+    flex: 1; border: none; cursor: pointer; border-radius: 999px; padding: 12px 6px;
+    font-size: 14px; font-weight: 900; letter-spacing: .6px; color: #fff;
+    background: linear-gradient(180deg, #5b2ee5, #3a1a9e);
+    box-shadow: 0 3px 0 #24105f, 0 8px 18px rgba(0,0,0,.4);
+  }
+  .ctl:active { transform: translateY(2px); box-shadow: 0 1px 0 #24105f; }
+  .ctl.donate {
+    color: #4a2400; background: linear-gradient(180deg, #ffe98a, #ffb52e 55%, #ff8a1c);
+    box-shadow: 0 3px 0 #b95a00, 0 8px 18px rgba(0,0,0,.4);
+  }
+  .ctl.icon { flex: 0 0 54px; font-size: 17px; }
+  .end-score { text-align: center; font-size: clamp(38px, 10vw, 54px); font-weight: 900; color: #ffe98a; line-height: 1.1; }
+  .end-grade { text-align: center; font-size: 17px; font-weight: 800; margin-top: 6px; }
+  .end-rows { margin-top: 16px; font-size: 15px; color: #e6defc; }
+  .end-rows div { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .end-rows b { color: #ffe98a; }
+  .newbest {
+    display: none; text-align: center; margin-top: 12px; font-weight: 900; color: #4a2400;
+    background: linear-gradient(180deg, #ffe98a, #ffb52e); border-radius: 999px; padding: 8px 14px;
+  }
+  .newbest.show { display: block; }
+  .nav { text-align: center; margin-top: 20px; }
+  .menu-pill {
+    display: inline-block; text-decoration: none; font-weight: 900; font-size: 14px; letter-spacing: .8px;
+    color: #ffe98a; background: rgba(0,0,0,.4); border: 1.5px solid rgba(255,200,80,.8);
+    padding: 9px 22px; border-radius: 999px;
+  }
+  .others { margin-top: 12px; font-size: 13px; color: #8f7fc4; line-height: 1.9; }
+  .others a { color: #cdbcf5; text-decoration: none; }
+  .others a:hover { color: #ffe98a; text-decoration: underline; }
+  .foot { text-align: center; color: #8f7fc4; font-size: 12px; margin-top: 16px; line-height: 1.6; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(5,2,18,.85); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: #1e1440; border: 2px solid rgba(255,200,80,.5); border-radius: 16px;
+    max-width: 440px; width: 100%; padding: 18px; max-height: 88vh; overflow: auto;
+  }
+  .modal h2 { text-align: center; color: #ffe98a; margin-bottom: 10px; font-size: 20px; }
+  .modal p { font-size: 13px; color: #d8cdf7; line-height: 1.6; text-align: center; }
+  .wallet-label { text-align: center; font-size: 11px; letter-spacing: 1.4px; font-weight: 700; opacity: .85; margin: 18px 0 8px; }
+  .wallet-addr {
+    font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; text-align: center;
+    background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.18); border-radius: 10px;
+    padding: 10px; font-size: 13px; line-height: 1.5;
+  }
+  .modal-btn {
+    width: 100%; margin-top: 12px; padding: 11px; border: none; border-radius: 999px;
+    font-weight: 900; cursor: pointer; font-size: 15px;
+    background: linear-gradient(180deg, #ffe98a, #ffb52e); color: #4a2400;
+  }
+  .modal-btn.copy { background: rgba(255,255,255,.1); color: #fff; border: 1.5px solid rgba(255,255,255,.45); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧠 ZERONOM<br>CRYPTO QUIZ</h1>
+  <div class="sub">How well do you know crypto?<br>10 questions from a 200-question pool, 20 seconds each. Fast answers earn bonus points!</div>
+
+  <div class="panel">
+    <div class="stat"><div class="lab">SCORE</div><div class="val" id="stScore">0</div></div>
+    <div class="stat"><div class="lab">QUESTION</div><div class="val" id="stQ">–/10</div></div>
+    <div class="stat"><div class="lab">STREAK</div><div class="val" id="stStreak">0 🔥</div></div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="card" id="startScreen">
+    <div class="howto">
+      Answer <b>10 crypto questions</b> before the timer runs out.<br>
+      Correct answer = <b>100 points</b> + up to <b>50 time bonus</b>.<br>
+      Keep a streak alive for extra <b>streak bonus</b> points!<br>
+      Every answer comes with a quick explanation, so you learn as you play.
+    </div>
+    <div class="best" id="bestLine">Best score: <b id="bestScore">0</b></div>
+    <button class="big-btn" id="startBtn">▶ START QUIZ</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="card hidden" id="quizScreen">
+    <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+    <div class="qtext" id="qText"></div>
+    <div id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="big-btn hidden" id="nextBtn">NEXT ➜</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div class="card hidden" id="endScreen">
+    <div class="end-score" id="endScore">0</div>
+    <div class="end-grade" id="endGrade"></div>
+    <div class="newbest" id="newBest">🏆 NEW BEST SCORE!</div>
+    <div class="end-rows">
+      <div><span>Correct answers</span><b id="endCorrect">0/10</b></div>
+      <div><span>Best streak</span><b id="endStreak">0 🔥</b></div>
+      <div><span>Best score</span><b id="endBest">0</b></div>
+    </div>
+    <button class="big-btn" id="againBtn">↻ PLAY AGAIN</button>
+  </div>
+
+  <div class="controls">
+    <button class="ctl donate" id="donateBtn">DONATE</button>
+    <button class="ctl icon" id="soundBtn" aria-label="Toggle sound">🔊</button>
+  </div>
+
+  <div class="nav">
+    <a class="menu-pill" href="../index.html">🏠 MENU</a>
+    <div class="others">
+      Other games:
+      <a href="https://zeronom-game.netlify.app/">12 Word Wallet Game</a> ·
+      <a href="../pays/index.html">Scatter Pays</a> ·
+      <a href="../black/index.html">Scatter Black</a> ·
+      <a href="../bom/index.html">Scatter Boom</a> ·
+      <a href="../classic/index.html">Scatter Classic</a> ·
+      <a href="../memory/index.html">Memory Match</a> ·
+      <a href="../catch/index.html">Coin Catcher</a>
+    </div>
+  </div>
+
+  <div class="foot">
+    Fun game only — no real money involved.<br>
+    build by zeronom
+  </div>
+</div>
+
+<div class="overlay" id="donateOverlay">
+  <div class="modal">
+    <h2>DONATE</h2>
+    <p>Donations are voluntary gifts to support zeronom. They do not buy credits and give no rewards.</p>
+    <div class="wallet-label">EVM wallet (ETH / Base / BSC)</div>
+    <div class="wallet-addr" id="donateAddr">0xbb7ae3f19aafe374eecedec0d65611d445921826</div>
+    <button class="modal-btn copy" id="donateCopy">COPY ADDRESS</button>
+    <button class="modal-btn" id="donateClose">CLOSE</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* Question pool: first option is the correct one; options are shuffled at runtime. */
+var QUESTIONS = [
+  { q: "Who created Bitcoin?", a: ["Satoshi Nakamoto", "Vitalik Buterin", "Elon Musk", "Charlie Lee"], e: "Bitcoin was introduced in 2008 by the pseudonymous Satoshi Nakamoto." },
+  { q: "What is the maximum supply of Bitcoin?", a: ["21 million", "100 million", "1 billion", "Unlimited"], e: "Bitcoin's supply is capped at 21 million coins." },
+  { q: "In which year was Bitcoin launched?", a: ["2009", "2005", "2013", "2017"], e: "The Bitcoin network went live in January 2009." },
+  { q: "What is a Bitcoin halving?", a: ["Mining reward is cut in half", "Price is cut in half", "Coins are split in two", "Fees are doubled"], e: "Every 210,000 blocks the mining reward halves, slowing new supply." },
+  { q: "What is the smallest unit of Bitcoin called?", a: ["Satoshi", "Wei", "Gwei", "Lamport"], e: "One satoshi is 0.00000001 BTC." },
+  { q: "Who co-founded Ethereum?", a: ["Vitalik Buterin", "Satoshi Nakamoto", "Changpeng Zhao", "Brian Armstrong"], e: "Vitalik Buterin proposed Ethereum in 2013." },
+  { q: "What does ETH stand for?", a: ["Ether, Ethereum's coin", "Ethereum Token Hub", "Electronic Transfer Hash", "Encrypted Transaction Host"], e: "ETH is ether, the native coin of Ethereum." },
+  { q: "What are smart contracts?", a: ["Self-executing code on a blockchain", "Legal contracts signed online", "AI-written agreements", "Phone contracts"], e: "Smart contracts run automatically when their conditions are met." },
+  { q: "What is 'gas' on Ethereum?", a: ["The fee paid to run transactions", "Fuel for mining machines", "A type of token", "A wallet feature"], e: "Gas measures the computation a transaction uses; you pay for it in ETH." },
+  { q: "Ethereum switched from proof-of-work to proof-of-stake in an event called…", a: ["The Merge", "The Flippening", "The Halving", "The Fork"], e: "The Merge in 2022 cut Ethereum's energy use by over 99%." },
+  { q: "Solana's native coin is called…", a: ["SOL", "SLN", "SOLA", "SUN"], e: "SOL is used for fees and staking on Solana." },
+  { q: "Solana is best known for…", a: ["Very fast, cheap transactions", "Being the first crypto", "Having no blockchain", "Mining with phones only"], e: "Solana processes thousands of transactions per second at low cost." },
+  { q: "What is a seed phrase?", a: ["A list of words that can restore your wallet", "A password for an exchange", "A type of NFT", "A mining code"], e: "Anyone with your seed phrase controls your funds — never share it." },
+  { q: "How many words are in a typical seed phrase?", a: ["12 or 24", "4", "6", "100"], e: "Most wallets use 12 or 24 recovery words." },
+  { q: "Someone asks for your seed phrase to 'verify' your wallet. You should…", a: ["Never share it — it's a scam", "Share it quickly", "Share half of it", "Send a photo of it"], e: "No legit service ever needs your seed phrase." },
+  { q: "Where is the safest place to keep a seed phrase?", a: ["Written offline in a safe place", "In a screenshot", "In your email drafts", "In a cloud note"], e: "Offline storage protects it from hackers and malware." },
+  { q: "What is a hardware wallet?", a: ["A physical device that stores keys offline", "A wallet made of metal coins", "A bank vault", "A phone case"], e: "Hardware wallets keep private keys offline, away from hackers." },
+  { q: "What does 'not your keys, not your coins' mean?", a: ["If an exchange holds your keys, you don't fully control your crypto", "Keys are more valuable than coins", "You should sell your keys", "Coins need physical keys"], e: "Self-custody means only you control your funds." },
+  { q: "A public wallet address is like…", a: ["An account number you can share to receive funds", "Your password", "Your seed phrase", "A secret code"], e: "Sharing your address to receive crypto is safe; sharing keys is not." },
+  { q: "What is a blockchain?", a: ["A shared, append-only ledger of transactions", "A chain of bank vaults", "A type of cryptocurrency", "A computer virus"], e: "Blocks of transactions are linked together and copied across many computers." },
+  { q: "What does decentralization mean?", a: ["No single party controls the network", "The price goes down", "Coins are stored in one place", "Only banks can use it"], e: "Thousands of nodes share control instead of one company." },
+  { q: "What is a block explorer used for?", a: ["Looking up transactions and addresses on-chain", "Mining new blocks", "Storing seed phrases", "Buying crypto"], e: "Explorers like Etherscan or Solscan show public blockchain data." },
+  { q: "A transaction is 'confirmed' when…", a: ["It is included in a block on the chain", "You press send", "The exchange emails you", "The price rises"], e: "More confirmations mean the transaction is harder to reverse." },
+  { q: "What is a stablecoin?", a: ["A token designed to keep a steady value, usually $1", "A coin that never moves", "A mining reward", "A coin made of steel"], e: "Stablecoins like USDT and USDC aim to track the US dollar." },
+  { q: "Which of these is a stablecoin?", a: ["USDC", "DOGE", "SOL", "XRP"], e: "USDC is pegged 1:1 to the US dollar." },
+  { q: "Why do people use stablecoins?", a: ["To hold dollar value inside crypto markets", "To mine faster", "To avoid all fees", "To get free coins"], e: "They let traders park value without leaving crypto." },
+  { q: "What does NFT stand for?", a: ["Non-Fungible Token", "New Financial Token", "Network Fee Token", "Non-Fixed Token"], e: "Each NFT is unique, unlike interchangeable coins." },
+  { q: "'Fungible' means…", a: ["Interchangeable, one unit equals another", "Very expensive", "Impossible to sell", "Made of fungus"], e: "One BTC equals another BTC; NFTs are not interchangeable." },
+  { q: "NFTs are most commonly used for…", a: ["Digital art and collectibles", "Paying gas fees", "Mining", "Stable payments"], e: "NFTs prove ownership of unique digital items." },
+  { q: "What does DeFi stand for?", a: ["Decentralized Finance", "Digital Fiat", "Deferred Finance", "Defined Fees"], e: "DeFi recreates financial services with smart contracts." },
+  { q: "What is a DEX?", a: ["A decentralized exchange run by smart contracts", "A type of wallet", "A mining pool", "A stablecoin"], e: "DEXs let you swap tokens without a central company." },
+  { q: "What is staking?", a: ["Locking coins to help secure a network and earn rewards", "Betting on prices", "Selling coins quickly", "Mining with a phone"], e: "Stakers validate transactions in proof-of-stake networks." },
+  { q: "What is liquidity in DeFi?", a: ["Funds available for trading in a pool", "Water cooling for miners", "Cash in a bank", "A type of token"], e: "Liquidity providers deposit pairs of tokens so others can swap." },
+  { q: "What is an airdrop?", a: ["Free tokens distributed to wallet addresses", "Dropping coins from a plane", "A price crash", "A wallet backup"], e: "Projects airdrop tokens to early users or holders." },
+  { q: "A website promises to double your crypto if you send some first. This is…", a: ["A classic scam", "A good investment", "A staking program", "An airdrop"], e: "No one doubles your money for free — it's theft." },
+  { q: "What is phishing?", a: ["Fake sites/messages that steal your credentials", "Mining in the ocean", "A trading strategy", "A wallet type"], e: "Always check the URL before connecting your wallet." },
+  { q: "Before approving a wallet transaction, you should check…", a: ["The site, amount, and what permission you grant", "Only the logo", "Nothing, just click fast", "The weather"], e: "Malicious approvals can drain your wallet." },
+  { q: "What is two-factor authentication (2FA) for?", a: ["Adding a second lock beyond your password", "Doubling your coins", "Faster transactions", "Lower fees"], e: "2FA makes stolen passwords much less useful." },
+  { q: "What does DYOR mean in crypto?", a: ["Do Your Own Research", "Double Your Own Returns", "Deposit Your Own Rupees", "Don't Yield Or Return"], e: "Always research before buying anything." },
+  { q: "What is market capitalization?", a: ["Price multiplied by circulating supply", "The highest price ever", "Total fees paid", "Number of wallets"], e: "Market cap = price × coins in circulation." },
+  { q: "A 'bull market' means prices are generally…", a: ["Rising", "Falling", "Frozen", "Random only"], e: "Bulls push prices up; bears drag them down." },
+  { q: "What is a rug pull?", a: ["Developers abandon a project and take the funds", "A carpet cleaning service", "A price pump", "A wallet feature"], e: "Rug pulls are common in fake token launches — be careful." },
+  { q: "Which wallet type is connected to the internet?", a: ["Hot wallet", "Cold wallet", "Paper wallet", "Hardware wallet"], e: "Hot wallets are convenient but more exposed to attacks." },
+  { q: "What is the main purpose of a private key?", a: ["To prove ownership and sign transactions", "To receive funds", "To check prices", "To mine blocks"], e: "Whoever holds the private key controls the funds." },
+  { q: "Sending crypto to the wrong network usually results in…", a: ["Funds being lost or stuck", "Automatic refund", "Double coins", "Lower fees"], e: "Always double-check the network before sending." },
+  { q: "When was the Bitcoin genesis block mined?", a: ["3 January 2009", "31 October 2008", "22 May 2010", "1 January 2011"], e: "The genesis block, block 0, was mined on 3 January 2009." },
+  { q: "What is the title of the Bitcoin whitepaper?", a: ["Bitcoin: A Peer-to-Peer Electronic Cash System", "Bitcoin: A Digital Gold Standard", "Bitcoin: Decentralized Money for the Internet", "Bitcoin: A Proof-of-Work Currency"], e: "The paper is titled Bitcoin: A Peer-to-Peer Electronic Cash System." },
+  { q: "Around which year did Satoshi Nakamoto stop posting publicly?", a: ["2010", "2009", "2013", "2016"], e: "Satoshi's last known public forum posts were in December 2010." },
+  { q: "How much bitcoin was paid in the famous pizza purchase of 2010?", a: ["10,000 BTC for two pizzas", "1,000 BTC for one pizza", "10 BTC for two pizzas", "100,000 BTC for a pizza shop"], e: "Laszlo Hanyecz paid 10,000 BTC for two pizzas in 2010." },
+  { q: "What did the name Mt. Gox originally stand for?", a: ["Magic: The Gathering Online Exchange", "Mount Gox Trading Company", "Modern Global Online Exchange", "Money Transfer Gateway Exchange"], e: "Mt. Gox began as a site for trading Magic: The Gathering cards online." },
+  { q: "In which year did the Mt. Gox exchange collapse?", a: ["2014", "2011", "2016", "2019"], e: "Mt. Gox halted withdrawals and entered bankruptcy in 2014." },
+  { q: "In which year was the Silk Road marketplace shut down by authorities?", a: ["2013", "2010", "2015", "2017"], e: "The FBI seized Silk Road and arrested its operator in October 2013." },
+  { q: "In which year did El Salvador adopt bitcoin as legal tender?", a: ["2021", "2019", "2020", "2023"], e: "El Salvador's Bitcoin Law took effect in September 2021." },
+  { q: "In which year did Bitcoin Cash split from Bitcoin?", a: ["2017", "2015", "2019", "2020"], e: "Bitcoin Cash forked from Bitcoin on 1 August 2017." },
+  { q: "Which earlier proposal by Nick Szabo is seen as a precursor to Bitcoin?", a: ["Bit Gold", "Hashcash", "b-money", "DigiCash"], e: "Nick Szabo proposed Bit Gold in 1998, a decade before Bitcoin." },
+  { q: "Who invented Hashcash, whose proof-of-work idea Bitcoin adapted?", a: ["Adam Back", "David Chaum", "Hal Finney", "Nick Szabo"], e: "Adam Back proposed Hashcash in 1997 to fight email spam." },
+  { q: "What is the main purpose of proof-of-work in Bitcoin?", a: ["To make creating blocks costly so the chain is hard to rewrite", "To encrypt every transaction", "To hide the sender of each payment", "To set the market price of bitcoin"], e: "Proof-of-work makes block production expensive, securing the history against rewrites." },
+  { q: "How often does Bitcoin's mining difficulty adjust?", a: ["Every 2,016 blocks", "Every 100 blocks", "Every 10,000 blocks", "Once a year"], e: "Difficulty retargets every 2,016 blocks to keep block times steady." },
+  { q: "What average block time does Bitcoin's difficulty adjustment aim for?", a: ["About 10 minutes", "About 1 minute", "About 30 seconds", "About 1 hour"], e: "Bitcoin targets one block roughly every 10 minutes." },
+  { q: "What does ASIC stand for in mining hardware?", a: ["Application-Specific Integrated Circuit", "Automated System for Internet Currency", "Advanced Silicon Internet Chip", "Application Software Integrated Controller"], e: "ASIC miners are chips built solely for one hashing algorithm." },
+  { q: "What does hashrate measure?", a: ["Hash computations performed per second", "The number of transactions per block", "The size of the mempool", "The speed of internet connections between nodes"], e: "Hashrate counts how many hash attempts miners make each second." },
+  { q: "What two parts make up a miner's total block reward?", a: ["The block subsidy plus transaction fees", "The subsidy plus interest payments", "Transaction fees plus exchange commissions", "The subsidy plus newly printed fiat"], e: "Miners collect the fixed subsidy and all fees from included transactions." },
+  { q: "What did the block subsidy become after the fourth halving in 2024?", a: ["3.125 BTC", "6.25 BTC", "1.5625 BTC", "12.5 BTC"], e: "The April 2024 halving cut the subsidy from 6.25 to 3.125 BTC." },
+  { q: "Why do users attach fees to Bitcoin transactions?", a: ["To incentivize miners to include them in a block", "To pay the recipient's bank", "To register the transaction with the government", "To encrypt the transaction amount"], e: "Fees reward miners and help transactions compete for block space." },
+  { q: "In what unit is a Bitcoin transaction fee rate usually expressed?", a: ["Satoshis per virtual byte (sat/vB)", "Bitcoin per block", "Dollars per transaction", "Satoshis per second"], e: "Fee rates are quoted in satoshis per virtual byte of transaction size." },
+  { q: "Which model does Bitcoin use to track ownership?", a: ["The UTXO model", "The account-balance model", "The share-registry model", "The credit-line model"], e: "Bitcoin tracks discrete unspent outputs rather than account balances." },
+  { q: "What is the coinbase transaction?", a: ["The first transaction in a block, paying the miner's reward", "A transaction sent to the Coinbase exchange", "The first transaction ever made with bitcoin", "A transaction with no inputs from users"], e: "Each block starts with a coinbase transaction that creates the subsidy." },
+  { q: "What is a stale or orphan block?", a: ["A valid block that is not part of the main chain", "A block with no transactions", "A block mined by a single miner", "A block that was never broadcast"], e: "When two blocks compete, the one left off the main chain becomes stale." },
+  { q: "Which protocol do miners commonly use to communicate with mining pools?", a: ["Stratum", "SMTP", "BitTorrent", "SSH"], e: "Stratum is the standard protocol between miners and pool servers." },
+  { q: "Every how many blocks does a Bitcoin halving occur?", a: ["210,000 blocks", "100,000 blocks", "201,600 blocks", "1,000,000 blocks"], e: "The subsidy halves every 210,000 blocks, roughly every four years." },
+  { q: "In which year was the first Bitcoin halving?", a: ["2012", "2010", "2014", "2016"], e: "The first halving in November 2012 cut the subsidy to 25 BTC." },
+  { q: "In which year was the third Bitcoin halving?", a: ["2020", "2018", "2019", "2021"], e: "The third halving in May 2020 cut the subsidy to 6.25 BTC." },
+  { q: "What did the subsidy become after the third halving?", a: ["6.25 BTC", "12.5 BTC", "3.125 BTC", "5 BTC"], e: "After May 2020 each block created 6.25 new bitcoin." },
+  { q: "Once the block subsidy reaches zero, what will miners earn?", a: ["Transaction fees only", "Nothing at all", "A fixed salary from node operators", "Interest on held bitcoin"], e: "After the subsidy ends, fees alone will reward miners." },
+  { q: "How long is a SHA-256 output?", a: ["256 bits", "128 bits", "512 bits", "64 bits"], e: "SHA-256 always produces a 256-bit, 32-byte digest." },
+  { q: "What is the avalanche effect in hashing?", a: ["A tiny input change produces a completely different output", "Hashes get faster as more data is added", "Outputs gradually converge over time", "Large inputs overflow the hash"], e: "Even a one-bit change scrambles the entire hash output." },
+  { q: "What does a digital signature prove?", a: ["The holder of the private key authorized the transaction", "The sender's legal identity", "That the transaction cannot be seen by others", "That the amount is correct in fiat terms"], e: "A valid signature shows the private key holder approved the spend." },
+  { q: "Which signature scheme did Taproot introduce for Bitcoin?", a: ["Schnorr signatures", "RSA signatures", "DSA signatures", "Lamport signatures"], e: "Taproot enabled Schnorr signatures, which support efficient key aggregation." },
+  { q: "What does a Merkle root represent?", a: ["A single hash summarizing all transactions in a block", "The hash of the genesis block", "The miner's payout address", "The total fees in a block"], e: "The Merkle root commits to every transaction in the block." },
+  { q: "What is a hash collision?", a: ["Two different inputs producing the same hash output", "Two miners finding a block at once", "A hash output that is all zeros", "A transaction being spent twice"], e: "A collision occurs when distinct inputs map to one digest." },
+  { q: "Which encoding do native SegWit Bitcoin addresses use?", a: ["Bech32", "Base58Check", "Hexadecimal", "Base64"], e: "Native SegWit addresses use Bech32 and start with bc1." },
+  { q: "What is a BIP39 seed phrase?", a: ["A list of words that can regenerate a wallet's keys", "A password set by the Bitcoin network", "A phrase miners repeat to find blocks", "A backup of the entire blockchain"], e: "A mnemonic phrase encodes the seed from which wallet keys are derived." },
+  { q: "Which of these is stored in a Bitcoin block header?", a: ["The previous block's hash", "Every user's balance", "The miner's private key", "A list of exchange prices"], e: "Headers contain the previous hash, Merkle root, timestamp, target, and nonce." },
+  { q: "Why does each block include the previous block's hash?", a: ["To link blocks so tampering with history is detectable", "To speed up downloads", "To identify the miner", "To store a backup of the last block"], e: "Hash linking makes altering an old block break every later block." },
+  { q: "What does it mean for a transaction to have six confirmations?", a: ["Six blocks have been mined on top of the block containing it", "Six miners approved it by voting", "Six nodes stored a copy of it", "It was broadcast six times"], e: "Confirmations count blocks built on top of the transaction's block." },
+  { q: "What is a hard fork?", a: ["A rule change that is not backward compatible", "A temporary network outage", "A fork that only miners can see", "An upgrade all old nodes accept automatically"], e: "Hard forks require all nodes to upgrade or the chain splits." },
+  { q: "What is special about the genesis block's previous-hash field?", a: ["It is all zeros because there is no earlier block", "It contains Satoshi's address", "It is encrypted", "It points to the whitepaper"], e: "Block 0 has no predecessor, so its previous hash is zero." },
+  { q: "What limit replaced block size under SegWit?", a: ["A limit of 4 million weight units per block", "A limit of 1 million transactions", "A limit of 10 megabytes per block", "No limit at all"], e: "SegWit introduced block weight, capped at 4 million weight units." },
+  { q: "Which long-standing problem did SegWit largely fix?", a: ["Transaction malleability", "Double spending by miners", "Lost private keys", "Slow internet connections"], e: "SegWit removed signatures from the txid calculation, fixing malleability." },
+  { q: "In which year was the Taproot upgrade activated on Bitcoin?", a: ["2021", "2017", "2019", "2023"], e: "Taproot activated in November 2021 as a soft fork." },
+  { q: "What is the Lightning Network?", a: ["A layer-2 network of payment channels built on Bitcoin", "A faster replacement blockchain for Bitcoin", "A mining pool with low fees", "An exchange for instant trading"], e: "Lightning enables fast off-chain payments settled on Bitcoin." },
+  { q: "What does HTLC stand for in Lightning routing?", a: ["Hash Time-Locked Contract", "High Throughput Lightning Channel", "Hashed Transaction Ledger Code", "Hybrid Trustless Lightning Contract"], e: "HTLCs let payments route across channels trustlessly using hash and time locks." },
+  { q: "What happens when a Lightning channel closes cooperatively?", a: ["Final balances are settled in an on-chain transaction", "All channel payments are reversed", "The bitcoin is burned", "A new blockchain is created"], e: "Closing broadcasts the agreed final balances to the Bitcoin chain." },
+  { q: "What does replace-by-fee (RBF) allow?", a: ["Rebroadcasting an unconfirmed transaction with a higher fee", "Replacing a confirmed transaction", "Swapping the recipient after confirmation", "Refunding fees from miners"], e: "RBF lets senders bump the fee of a stuck unconfirmed transaction." },
+  { q: "What does a timelock do in a Bitcoin script?", a: ["Prevents spending until a specified time or block height", "Locks the wallet after failed logins", "Sets the transaction fee automatically", "Delays block production"], e: "Timelocks such as CLTV and CSV restrict when outputs can be spent." },
+  { q: "What is a multisig address?", a: ["An address requiring multiple signatures to spend", "An address shared publicly by many people", "An address that can receive from many senders only", "An address with several balances"], e: "Multisig setups like 2-of-3 require several keys to authorize a spend." },
+  { q: "What is simplified payment verification (SPV)?", a: ["Checking block headers and Merkle proofs instead of downloading every transaction", "A way to mine without hardware", "A method for recovering seed phrases", "Verifying payments by trusting an exchange"], e: "SPV clients verify inclusion using headers and Merkle proofs with far less data." },
+  { q: "In what year did the Ethereum mainnet launch?", a: ["2015", "2013", "2017", "2009"], e: "Ethereum's Frontier mainnet launched in July 2015." },
+  { q: "Which programming language is most commonly used to write Ethereum smart contracts?", a: ["Solidity", "Python", "Java", "C++"], e: "Solidity was designed specifically for writing EVM smart contracts." },
+  { q: "What does the ERC-20 standard define?", a: ["Fungible tokens", "Non-fungible tokens", "Blockchain bridges", "Validator rewards"], e: "ERC-20 is the standard interface for interchangeable, fungible tokens." },
+  { q: "How many gwei are in one ether (ETH)?", a: ["One billion", "One million", "One thousand", "One trillion"], e: "One ETH equals 1,000,000,000 gwei." },
+  { q: "How much ETH must be staked to run a solo Ethereum validator?", a: ["32 ETH", "16 ETH", "100 ETH", "1 ETH"], e: "A solo validator requires a deposit of 32 ETH." },
+  { q: "After The Merge, how does Ethereum reach consensus?", a: ["Proof of stake", "Proof of work", "Proof of authority", "Delegated proof of stake"], e: "The Merge switched Ethereum from proof of work to proof of stake." },
+  { q: "The ICO boom, when many projects sold new tokens to raise funds, peaked in which year?", a: ["2017", "2013", "2021", "2009"], e: "Initial coin offerings surged in popularity during 2017." },
+  { q: "In Solidity, what does msg.sender refer to?", a: ["The address that called the function", "The contract's balance", "The block number", "The gas price"], e: "msg.sender is the address of the immediate caller of a function." },
+  { q: "What is an ABI in the context of smart contracts?", a: ["A description of a contract's functions and events for interacting with it", "A type of token standard", "A validator client", "A fee paid to deploy a contract"], e: "The Application Binary Interface describes how to encode calls to a contract." },
+  { q: "In ERC-20, what does the approve function do?", a: ["Grants an allowance for another address to spend tokens", "Creates new tokens", "Burns tokens", "Lists a token on an exchange"], e: "approve sets how many tokens a spender may move from the owner's account." },
+  { q: "What penalty can an Ethereum validator face for dishonest behavior such as double-signing?", a: ["Slashing of staked ETH", "A warning email", "Loss of internet access", "A higher gas fee"], e: "Validators that break protocol rules can have part of their stake slashed." },
+  { q: "Which term describes a smart contract function that can receive ETH?", a: ["Payable", "View", "Pure", "Virtual"], e: "A payable function is allowed to receive ether sent with the call." },
+  { q: "How do optimistic rollups assume transactions are valid?", a: ["They assume validity unless someone submits a fraud proof", "They verify every transaction with a zero-knowledge proof", "They trust a single company completely", "They replay transactions on Bitcoin"], e: "Optimistic rollups accept batches unless challenged during a dispute window." },
+  { q: "How do ZK rollups prove a batch of transactions is valid?", a: ["With a cryptographic validity proof", "With a seven-day waiting period", "By voting among token holders", "By asking a bank to confirm"], e: "ZK rollups post a zero-knowledge validity proof that the chain verifies." },
+  { q: "Base, the Layer 2 network associated with Coinbase, is built on which technology stack?", a: ["The OP Stack from Optimism", "The Cosmos SDK", "Substrate", "The Solana runtime"], e: "Base was built using Optimism's open-source OP Stack." },
+  { q: "How does a sidechain differ from a rollup?", a: ["A sidechain has its own consensus and validators", "A sidechain posts proofs to Ethereum for every batch", "A sidechain cannot have its own token", "A sidechain only works offline"], e: "Sidechains run their own consensus instead of inheriting Ethereum security directly." },
+  { q: "What does a typical token bridge do when moving assets to another chain?", a: ["Locks tokens on one chain and mints representations on the other", "Physically ships coins to another country", "Deletes the tokens permanently", "Converts tokens into fiat cash"], e: "Many bridges lock assets on the source chain and mint wrapped versions on the destination." },
+  { q: "What is the role of a sequencer in many rollups?", a: ["It orders and batches transactions before posting them to Layer 1", "It mines new blocks with proof of work", "It stores users' private keys", "It sets the price of ETH"], e: "A sequencer collects rollup transactions, orders them, and submits batches to Ethereum." },
+  { q: "Why can withdrawing from an optimistic rollup to Ethereum take about a week?", a: ["Users must wait out the fraud-proof challenge period", "The network only operates on weekends", "Banks process withdrawals slowly", "Miners refuse the transactions"], e: "The challenge window lets anyone dispute an invalid batch before funds are released." },
+  { q: "Polygon's original proof-of-stake chain is often classified as what?", a: ["A sidechain", "A ZK rollup", "A Bitcoin layer", "A central bank network"], e: "Polygon PoS runs its own validator set, so it is commonly called a sidechain." },
+  { q: "What is a wrapped token, such as WBTC?", a: ["A token representing another asset locked elsewhere", "A token inside a gift box", "A token that cannot be transferred", "A token with no value"], e: "Wrapped tokens represent an underlying asset held in reserve or locked on another chain." },
+  { q: "Solana programs are most commonly written in which language?", a: ["Rust", "Solidity", "JavaScript only", "PHP"], e: "Solana smart contracts, called programs, are typically written in Rust." },
+  { q: "Cardano's proof-of-stake protocol is called what?", a: ["Ouroboros", "Casper", "Tendermint", "Snowman"], e: "Ouroboros is Cardano's peer-reviewed proof-of-stake protocol." },
+  { q: "Which company is closely associated with developing the XRP Ledger?", a: ["Ripple", "Coinbase", "Binance", "Consensys"], e: "Ripple is the company most closely associated with XRP and its ledger." },
+  { q: "Dogecoin began as what kind of project?", a: ["A meme coin featuring a Shiba Inu dog", "A central bank currency", "A privacy coin for banks", "A stablecoin backed by dollars"], e: "Dogecoin started in 2013 as a joke based on the Doge meme." },
+  { q: "Litecoin was created by whom?", a: ["Charlie Lee", "Satoshi Nakamoto", "Vitalik Buterin", "Justin Sun"], e: "Charlie Lee created Litecoin in 2011 as a faster alternative to Bitcoin." },
+  { q: "Polkadot's connected specialized blockchains are called what?", a: ["Parachains", "Rollups", "Sidechains only", "Shards of Bitcoin"], e: "Parachains connect to Polkadot's relay chain for shared security." },
+  { q: "Who co-founded Polkadot after earlier work on Ethereum?", a: ["Gavin Wood", "Charles Hoskinson", "Anatoly Yakovenko", "Silvio Micali"], e: "Gavin Wood, an Ethereum co-founder, went on to create Polkadot." },
+  { q: "What service does Chainlink primarily provide to smart contracts?", a: ["Decentralized oracle data feeds", "Mining hardware", "Wallet insurance", "Fiat bank accounts"], e: "Chainlink oracles bring off-chain data such as prices onto blockchains." },
+  { q: "Tron was founded by whom?", a: ["Justin Sun", "Charlie Lee", "Jed McCaleb", "Do Kwon"], e: "Justin Sun founded the Tron blockchain platform." },
+  { q: "Stellar's network is especially designed for what use case?", a: ["Fast, low-cost cross-border payments", "Mining Bitcoin", "Storing large video files", "Video game graphics"], e: "Stellar focuses on inexpensive international payments and remittances." },
+  { q: "NEAR Protocol scales using a sharding design called what?", a: ["Nightshade", "Ouroboros", "Casper", "Hashgraph"], e: "Nightshade is NEAR's sharding approach for scaling throughput." },
+  { q: "Sui's data model is distinctive because it is centered on what?", a: ["Objects", "Accounts only", "UTXOs only", "Paper ledgers"], e: "Sui treats assets as objects that can be owned and transferred directly." },
+  { q: "BNB Chain's main smart contract chain is compatible with what?", a: ["The Ethereum Virtual Machine", "Bitcoin Script only", "The Solana runtime", "No smart contracts"], e: "BNB Smart Chain is EVM-compatible, so Ethereum tools and contracts work there." },
+  { q: "Algorand was founded by which Turing Award-winning cryptographer?", a: ["Silvio Micali", "Whitfield Diffie", "Ron Rivest", "Tim Berners-Lee"], e: "Silvio Micali, a co-inventor of zero-knowledge proofs, founded Algorand." },
+  { q: "Filecoin's network provides what kind of service?", a: ["Decentralized file storage", "Social media", "Ride sharing", "Music streaming"], e: "Filecoin pays storage providers to store files on a decentralized network." },
+  { q: "Uniswap popularized which trading model for decentralized exchanges?", a: ["Automated market makers with liquidity pools", "Order books run by banks", "Auction-only trading", "Phone-based trading"], e: "Uniswap uses automated market maker pools instead of a traditional order book." },
+  { q: "Which company issues the USDC stablecoin?", a: ["Circle", "Tether", "Ripple", "Binance"], e: "Circle is the issuer of the USDC stablecoin." },
+  { q: "How does an algorithmic stablecoin try to hold its peg?", a: ["By automatically adjusting token supply or incentives", "By holding dollars in a bank for every coin", "By being issued by a central bank", "By fixing its price in law"], e: "Algorithmic stablecoins use supply mechanisms rather than full fiat reserves." },
+  { q: "The 2022 collapse of Terra involved the depegging of which stablecoin?", a: ["UST", "USDC", "DAI", "BUSD"], e: "Terra's algorithmic stablecoin UST lost its dollar peg in May 2022." },
+  { q: "Why are crypto-backed stablecoins usually overcollateralized?", a: ["Because the collateral's price can fall sharply", "Because regulators require double printing", "To make transactions slower", "To avoid using smart contracts"], e: "Extra collateral protects the peg when crypto prices drop." },
+  { q: "Aave is best known as what kind of DeFi protocol?", a: ["A decentralized lending and borrowing protocol", "A decentralized exchange for NFTs", "A blockchain bridge", "A mining pool"], e: "Aave lets users lend assets to earn interest and borrow against collateral." },
+  { q: "Which protocol governs the DAI stablecoin?", a: ["MakerDAO", "Uniswap", "Aave", "Chainlink"], e: "MakerDAO's governance oversees the system that issues DAI." },
+  { q: "How does a CBDC differ from a privately issued stablecoin?", a: ["A CBDC is issued and backed by a central bank", "A CBDC has no issuer", "A CBDC is always anonymous cash", "A CBDC can only be mined"], e: "CBDCs are liabilities of the central bank, unlike private stablecoins." },
+  { q: "What is a retail CBDC designed for?", a: ["Use by the general public for everyday payments", "Use only between central banks", "Mining rewards", "Stock trading only"], e: "Retail CBDCs are meant for consumers and businesses to make payments." },
+  { q: "The Bahamas' Sand Dollar is notable as what?", a: ["One of the first retail CBDCs launched by a central bank", "A meme coin", "A gold-backed stablecoin", "A Bitcoin layer"], e: "The Sand Dollar was among the earliest retail CBDCs to go live." },
+  { q: "In proof of stake, validators are chosen based mainly on what?", a: ["The amount of cryptocurrency they have staked", "Their computer's graphics card", "How many followers they have", "Their bank balance"], e: "Proof-of-stake selection weight generally follows the size of a validator's stake." },
+  { q: "In delegated proof of stake (DPoS), token holders do what?", a: ["Vote for a small set of delegates who produce blocks", "Mine blocks themselves", "Burn their tokens", "Appoint a central bank"], e: "DPoS holders elect delegates or witnesses to validate transactions." },
+  { q: "What problem does Byzantine fault tolerance address?", a: ["Reaching agreement when some participants may act maliciously or fail", "Making computers faster", "Storing files cheaply", "Hiding transaction amounts"], e: "BFT protocols let honest nodes agree even if some nodes behave arbitrarily badly." },
+  { q: "How does finality differ between proof of work and many proof-of-stake chains?", a: ["PoW finality is probabilistic, while many PoS chains offer deterministic finality", "PoW is always instant and final", "PoS transactions can never be final", "There is no difference"], e: "PoW confidence grows with more blocks, whereas BFT-style PoS can finalize blocks explicitly." },
+  { q: "What is a 51% attack?", a: ["Controlling a majority of mining power or stake to rewrite or censor the chain", "Stealing 51% of all wallets", "A tax on crypto gains", "An exchange outage"], e: "A majority attacker can potentially double-spend and censor transactions." },
+  { q: "In Tendermint-style BFT consensus, roughly how many faulty validators can the network tolerate?", a: ["Less than one-third of voting power", "More than half of voting power", "All validators can be faulty", "None at all"], e: "Classical BFT safety holds while Byzantine voting power stays below one third." },
+  { q: "In an automated market maker (AMM), what mainly determines the price of a token swap?", a: ["The ratio of assets held in the liquidity pool", "A central exchange's order book", "The token creator's daily price announcement", "The number of wallet addresses holding the token"], e: "AMMs price swaps from pool reserves using a formula rather than matching buyers and sellers." },
+  { q: "When does impermanent loss happen for a liquidity provider?", a: ["When pooled token prices diverge from their deposit-time ratio compared with simply holding them", "Whenever a pool charges any trading fee", "Only when a smart contract is hacked", "When a wallet stays offline for too long"], e: "Price divergence can leave the pooled position worth less than holding the original tokens." },
+  { q: "What is yield farming in DeFi?", a: ["Moving or supplying crypto to protocols to earn rewards such as fees or tokens", "Mining new coins with farm equipment", "Buying tokens only during harvest season", "Lending a wallet password to another user"], e: "Yield farmers seek returns by providing liquidity, lending, or staking across protocols." },
+  { q: "In DeFi lending, when can a borrower's collateral be liquidated?", a: ["When its value falls too low relative to the outstanding debt", "Whenever the borrower makes an early repayment", "Only on the first day of each month", "When the borrower adds more collateral"], e: "Liquidation repays part or all of the debt before the collateral becomes insufficient." },
+  { q: "What is a governance token mainly used for?", a: ["Voting on protocol proposals and parameter changes", "Paying for electricity used by miners", "Unlocking a hardware wallet", "Replacing a user's seed phrase"], e: "Governance tokens give holders a say in how a protocol evolves." },
+  { q: "What does TVL measure in DeFi?", a: ["The total value of assets deposited in a protocol", "The number of trades made in one second", "The total number of wallet downloads", "The tax owed by liquidity providers"], e: "TVL stands for total value locked in a protocol's contracts." },
+  { q: "What is MEV in blockchain transactions?", a: ["Value extracted by including, excluding, or reordering transactions in a block", "A type of hardware wallet", "The maximum supply of a token", "A fee refund given to every trader"], e: "MEV stands for maximal extractable value from transaction ordering." },
+  { q: "In many lending protocols, what does a health factor below 1 signal?", a: ["The position is eligible for liquidation", "The borrower has fully repaid the loan", "The collateral has doubled in value", "The protocol has paused all withdrawals forever"], e: "The health factor compares adjusted collateral value with borrowed value." },
+  { q: "What is concentrated liquidity?", a: ["Providing liquidity within a chosen price range instead of across all prices", "Putting every asset into one wallet", "Trading only during one hour per day", "Locking tokens so they can never be withdrawn"], e: "Concentrated liquidity can earn more fees in range but stops earning outside it." },
+  { q: "What is a sandwich attack in DeFi trading?", a: ["An attacker trades before and after a victim's swap to profit from its price impact", "Two wallets sharing one seed phrase", "A pool holding three tokens instead of two", "A trader splitting one order across two exchanges"], e: "The attacker's front-running and back-running trades extract value from the victim's slippage." },
+  { q: "What is the floor price of an NFT collection?", a: ["The lowest current asking price for an item in the collection", "The average price of all past sales", "The price paid by the collection's creator", "The minimum gas fee to transfer an NFT"], e: "Floor price is a quick gauge of the cheapest entry into a collection." },
+  { q: "What are NFT creator royalties?", a: ["A percentage of secondary sales intended to go to the creator", "A tax paid to the blockchain's miners", "A refund given to every buyer", "The cost of storing images off-chain"], e: "Royalties are meant to let creators earn from resales, though enforcement varies by marketplace." },
+  { q: "How can NFT in-game assets differ from traditional game items?", a: ["Players may own and trade them outside the game's own marketplace", "They can never be transferred to anyone", "They only exist as screenshots", "They are always free to duplicate"], e: "On-chain items can move between wallets and marketplaces independent of one game server." },
+  { q: "What is a PFP NFT collection?", a: ["A set of avatar artworks commonly used as profile pictures", "A collection of password files", "A group of mining machines", "A bundle of stablecoins"], e: "PFP stands for profile picture, a popular NFT avatar format." },
+  { q: "What are NFT traits?", a: ["Attributes such as background, clothing, or accessories that describe an item", "The private keys of previous owners", "Fees charged by marketplaces", "The number of blockchains an NFT exists on"], e: "Traits are stored in metadata and often drive perceived rarity." },
+  { q: "In an NFT collection, what does rarity usually refer to?", a: ["How uncommon an item's traits are compared with others in the collection", "How old the blockchain is", "How many wallets the creator owns", "How fast the NFT can be transferred"], e: "Rarer trait combinations often attract higher asking prices." },
+  { q: "What does interoperability mean for gaming assets?", a: ["Assets or identities can be used across different games or platforms", "Every game must use the same graphics engine", "Players can never trade items", "A game runs without any servers"], e: "Interoperability is a core web3 gaming goal, though support varies by game." },
+  { q: "What is a multisig wallet?", a: ["A wallet requiring multiple approvals to authorize a transaction", "A wallet with multiple seed phrases printed on it", "A wallet that signs transactions automatically", "An exchange account shared by a whole company"], e: "Multisig spreads control so one compromised key cannot move funds alone." },
+  { q: "How does social recovery help a wallet owner?", a: ["Trusted guardians can help approve regaining access if the owner loses their key", "Friends can spend the owner's funds at any time", "The wallet posts the seed phrase on social media", "It removes the need for any security checks"], e: "Social recovery uses chosen guardians instead of relying only on a seed phrase." },
+  { q: "What is a honeypot token?", a: ["A token designed so buyers can purchase but cannot sell", "A token that pays daily interest to all holders", "A stablecoin backed by honey reserves", "A token only traded on weekends"], e: "Honeypots trap buyers while the creator keeps an exit for themselves." },
+  { q: "What is a SIM swap attack?", a: ["An attacker takes over a victim's phone number to intercept calls and codes", "A user upgrades to a faster phone", "A wallet changes its receiving address", "An exchange swaps one token for another"], e: "Control of the number can defeat SMS-based account recovery and codes." },
+  { q: "What does clipboard malware do in crypto theft?", a: ["It replaces a copied wallet address with the attacker's address", "It speeds up transaction confirmations", "It backs up seed phrases automatically", "It blocks phishing websites"], e: "Always verify the pasted address before sending because malware can swap it silently." },
+  { q: "What can a watch-only wallet do?", a: ["Display balances and activity without being able to spend funds", "Sign transactions without a private key", "Recover any lost seed phrase", "Mine new blocks for the network"], e: "Watch-only wallets use public information, so they cannot authorize transfers." },
+  { q: "What is an order book?", a: ["A live list of buy and sell orders at different prices", "A notebook where traders record passwords", "A list of every wallet on a blockchain", "A schedule of token unlocks"], e: "Order books show bids and asks waiting to be matched." },
+  { q: "What does a market order do?", a: ["Buys or sells immediately at the best available price", "Waits forever until a chosen price appears", "Cancels all other open orders", "Trades without using any funds"], e: "Market orders prioritize execution speed over an exact price." },
+  { q: "What is a stop order?", a: ["An order that activates when the price reaches a trigger level", "An order that halts the whole exchange", "A request to freeze another trader's account", "A trade that can only happen at midnight"], e: "Traders often use stop orders to limit losses or lock in gains." },
+  { q: "What does leverage do in trading?", a: ["It amplifies exposure so gains and losses are larger relative to the trader's margin", "It guarantees profits on every trade", "It removes the risk of liquidation", "It converts crypto into fiat automatically"], e: "Leverage magnifies both directions, which is why positions can be wiped out quickly." },
+  { q: "What is margin in leveraged trading?", a: ["Collateral a trader posts to open and maintain a leveraged position", "The profit an exchange keeps from every user", "A discount on trading fees", "The maximum supply of a token"], e: "If losses eat through the margin, the position can be liquidated." },
+  { q: "What does going long mean?", a: ["Positioning to profit if the price rises", "Holding a token for exactly one year", "Borrowing a token to sell it immediately", "Trading only on weekends"], e: "A long position gains value when the asset price increases." },
+  { q: "What is a futures contract?", a: ["An agreement to buy or sell an asset at a set price on a future date", "A prediction posted on social media", "A wallet that unlocks in the future", "A token that cannot be traded yet"], e: "Futures let traders gain exposure or hedge without immediately owning the asset." },
+  { q: "How do perpetual futures differ from traditional futures?", a: ["They have no expiry date", "They can only be traded once a year", "They never use leverage", "They settle only in physical coins"], e: "Perpetuals stay anchored to spot prices through periodic funding payments." },
+  { q: "What four prices does a candlestick show for a time period?", a: ["Open, high, low, and close", "Bid, ask, spread, and fee", "Supply, demand, volume, and market cap", "Entry, exit, leverage, and margin"], e: "Candlesticks summarize price action within each chosen timeframe." },
+  { q: "In chart analysis, what is a resistance level?", a: ["A price area where selling pressure has historically slowed rallies", "A level where miners refuse to work", "The minimum order size on an exchange", "A wallet's maximum balance"], e: "Resistance marks zones where sellers have repeatedly stepped in." },
+  { q: "What does the RSI indicator measure?", a: ["Recent price momentum on a scale from 0 to 100", "The total supply of a token", "How many wallets hold a coin", "The speed of block production"], e: "RSI readings near extremes are often read as overbought or oversold conditions." },
+  { q: "What does volatility describe?", a: ["How large and frequent an asset's price swings are", "How many exchanges list a token", "How fast a wallet signs transactions", "How old a blockchain network is"], e: "High volatility means prices can move sharply in short periods." },
+  { q: "What is fully diluted valuation (FDV)?", a: ["Token price multiplied by the maximum or fully diluted supply", "Token price divided by daily trading volume", "The value of tokens burned so far", "An exchange's total fee revenue"], e: "FDV estimates valuation if all possible tokens were already circulating." },
+  { q: "How do KYC and AML differ?", a: ["KYC verifies a customer's identity, while AML covers monitoring and reporting to fight money laundering", "KYC is a trading strategy and AML is a wallet type", "Both mean exchanges never check identities", "AML verifies identity and KYC sets token prices"], e: "KYC is one part of a broader anti-money-laundering compliance program." },
+  { q: "What is MiCA?", a: ["The European Union's regulatory framework for crypto-assets", "A Japanese stablecoin", "A mining algorithm for Bitcoin", "A decentralized exchange protocol"], e: "MiCA sets licensing and consumer-protection rules for crypto services across the EU." },
+  { q: "What is the travel rule in crypto regulation?", a: ["Exchanges must share sender and recipient information for qualifying transfers", "Users must report every trip abroad to an exchange", "Tokens can only move between wallets once a day", "Miners must relocate to licensed countries"], e: "The rule extends traditional wire-transfer information requirements to crypto service providers." },
+  { q: "What is Shiba Inu (SHIB) best described as?", a: ["A Shiba Inu-themed meme token launched on Ethereum", "A proof-of-work coin mined like Bitcoin", "A stablecoin pegged to the yen", "A hardware wallet brand"], e: "SHIB rode meme-coin culture as an ERC-20 token rather than its own mined chain." },
+  { q: "Which meme inspired the Pepe meme coin?", a: ["Pepe the Frog", "The Doge Shiba Inu", "A dancing banana", "The distracted boyfriend photo"], e: "Pepe coins draw on the long-running Pepe the Frog internet meme." },
+  { q: "Where does the term HODL come from?", a: ["A misspelling of hold in an early Bitcoin forum post", "An acronym created by a central bank", "The name of Bitcoin's first exchange", "A mining hardware model"], e: "The typo became slang for holding through market swings." },
+  { q: "How do FOMO and FUD differ?", a: ["FOMO is fear of missing out on gains, while FUD is fear, uncertainty, and doubt that discourages buying", "FOMO means selling early and FUD means buying early", "Both describe the same trading indicator", "FUD is a wallet type and FOMO is an exchange"], e: "FOMO pushes people to chase pumps, while FUD spreads negative sentiment." },
+  { q: "What does burning tokens do?", a: ["Permanently removes them from supply", "Moves them to a marketing wallet", "Doubles their market price instantly", "Converts them into another chain's gas token"], e: "Burns reduce supply, though price effects depend on demand and context." },
+  { q: "What happens at a token unlock?", a: ["Previously locked tokens become transferable and may enter circulation", "All tokens are permanently burned", "The blockchain stops producing blocks", "Every holder must sell immediately"], e: "Large unlocks can add selling pressure if recipients choose to sell." },
+  { q: "What is an emission schedule?", a: ["The planned rate at which new tokens are issued over time", "A list of exchanges listing a token", "The timetable for wallet updates", "A chart of candlestick patterns"], e: "Emission schedules help holders estimate future supply growth." },
+  { q: "What is a DAO?", a: ["A member-governed organization coordinated through smart contracts and voting", "A type of mining machine", "A centralized bank for crypto", "A password manager for wallets"], e: "DAO stands for decentralized autonomous organization." },
+  { q: "What does a blockchain oracle do?", a: ["Brings external data, such as prices, onto the blockchain for smart contracts", "Predicts future token prices with certainty", "Stores users' private keys", "Mines blocks for proof-of-stake networks"], e: "Smart contracts need oracles because they cannot fetch outside data on their own." },
+  { q: "What is a snapshot in crypto?", a: ["A record of balances or holdings at a specific block or time", "A screenshot of a wallet balance", "A backup of a seed phrase", "A photo of a mining farm"], e: "Snapshots often determine eligibility for airdrops or governance votes." },
+  { q: "What is airdrop farming?", a: ["Using protocols in hopes of qualifying for a future token airdrop", "Growing crops paid for with crypto", "Sending tokens to random wallets", "Mining airdropped coins with GPUs"], e: "Farmers interact with protocols before any token launch is confirmed." },
+  { q: "What do gasless or meta-transactions allow?", a: ["A user signs an action while a relayer submits it and covers the network fee", "Transactions that need no blockchain at all", "Free unlimited token minting", "Sending crypto without a receiving address"], e: "Meta-transactions separate signing an intent from paying gas to execute it." }
+];
+
+var TOTAL_Q = 10, TIME_PER_Q = 20;
+var round = [], qIndex = 0, score = 0, streak = 0, bestStreak = 0, correctCount = 0;
+var timerId = null, timeLeft = 0, answered = false, lastTickSec = -1;
+var inQuiz = false;          /* true while a round is in progress */
+var nextLock = false;        /* blocks double-tap NEXT skipping questions */
+var startLock = false;       /* blocks double-tap START / PLAY AGAIN */
+var nextReadyAt = 0;         /* NEXT ignores taps for ~350ms after answering */
+var questionReadyAt = 0;     /* answers ignored ~250ms after a question appears */
+var timerLast = 0;           /* last timer tick timestamp (for background freeze) */
+var soundOn = true, audioCtx = null;
+
+function $(id) { return document.getElementById(id); }
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function getBest() {
+  try { return parseInt(localStorage.getItem("zro-quiz-best") || "0", 10) || 0; }
+  catch (e) { return 0; }
+}
+function setBest(v) {
+  try { localStorage.setItem("zro-quiz-best", String(v)); } catch (e) {}
+}
+
+/* ---------- Sound (WebAudio beeps) ---------- */
+function beep(freq, dur, type, delay, vol) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+function sndCorrect() { beep(660, 0.12, "sine", 0); beep(880, 0.16, "sine", 0.1); beep(1320, 0.2, "sine", 0.2); }
+function sndWrong() { beep(220, 0.25, "sawtooth", 0, 0.07); beep(165, 0.3, "sawtooth", 0.12, 0.07); }
+function sndTick() { beep(1050, 0.05, "square", 0, 0.04); }
+function sndFinish() {
+  var notes = [523, 659, 784, 1047];
+  for (var i = 0; i < notes.length; i++) beep(notes[i], 0.22, "triangle", i * 0.14, 0.14);
+}
+$("soundBtn").addEventListener("click", function () {
+  soundOn = !soundOn;
+  this.textContent = soundOn ? "🔊" : "🔇";
+  if (soundOn) beep(880, 0.08, "sine", 0);
+});
+
+/* ---------- Game flow ---------- */
+function updatePanel() {
+  $("stScore").textContent = score.toLocaleString("en-US");
+  $("stQ").textContent = (round.length ? Math.min(qIndex + 1, TOTAL_Q) : "–") + "/" + TOTAL_Q;
+  $("stStreak").textContent = streak + " 🔥";
+}
+function show(screenId) {
+  ["startScreen", "quizScreen", "endScreen"].forEach(function (id) {
+    $(id).classList.toggle("hidden", id !== screenId);
+  });
+}
+function startGame() {
+  if (startLock) return;
+  startLock = true;
+  setTimeout(function () { startLock = false; }, 600);
+  inQuiz = true;
+  round = shuffle(QUESTIONS).slice(0, TOTAL_Q);
+  qIndex = 0; score = 0; streak = 0; bestStreak = 0; correctCount = 0;
+  show("quizScreen");
+  showQuestion();
+}
+function showQuestion() {
+  answered = false;
+  nextLock = false;
+  questionReadyAt = Date.now() + 250;
+  var item = round[qIndex];
+  $("qText").textContent = item.q;
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("nextBtn").classList.add("hidden");
+  var opts = shuffle(item.a.map(function (text, i) { return { text: text, correct: i === 0 }; }));
+  var box = $("opts");
+  box.innerHTML = "";
+  var letters = ["A", "B", "C", "D"];
+  opts.forEach(function (opt, i) {
+    var b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = letters[i] + ". " + opt.text;
+    b.addEventListener("click", function () { answer(opt.correct, b); });
+    box.appendChild(b);
+  });
+  updatePanel();
+  startTimer();
+}
+function startTimer() {
+  stopTimer();
+  timeLeft = TIME_PER_Q;
+  lastTickSec = -1;
+  drawTimer();
+  timerLast = Date.now();
+  timerId = setInterval(function () {
+    var now = Date.now();
+    if (document.hidden) { timerLast = now; return; }  /* paused in background */
+    timeLeft -= (now - timerLast) / 1000;
+    timerLast = now;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      drawTimer();
+      stopTimer();
+      if (!answered) answer(false, null, true);
+      return;
+    }
+    var sec = Math.ceil(timeLeft);
+    if (sec <= 5 && sec !== lastTickSec) { lastTickSec = sec; sndTick(); }
+    drawTimer();
+  }, 50);
+}
+function drawTimer() {
+  var bar = $("timerBar");
+  bar.style.width = (timeLeft / TIME_PER_Q * 100) + "%";
+  bar.classList.toggle("low", timeLeft <= 5);
+}
+function stopTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+}
+function answer(isCorrect, btn, timedOut) {
+  if (answered) return;
+  if (!timedOut && Date.now() < questionReadyAt) return;  /* stray double-tap */
+  answered = true;
+  stopTimer();
+  var item = round[qIndex];
+  var buttons = $("opts").children;
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].disabled = true;
+    if (buttons[i].textContent.slice(3) === item.a[0]) buttons[i].classList.add("right");
+  }
+  var fb = $("feedback");
+  if (isCorrect) {
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    correctCount++;
+    var timeBonus = Math.round(timeLeft / TIME_PER_Q * 50);
+    var streakBonus = Math.min((streak - 1) * 10, 50);
+    var gained = 100 + timeBonus + streakBonus;
+    score += gained;
+    sndCorrect();
+    fb.className = "feedback show good";
+    fb.innerHTML = "<div class=\"head\">✅ Correct! <span class=\"pts\">+" + gained + " pts</span></div>" +
+      "100 base + " + timeBonus + " time bonus" +
+      (streakBonus ? " + " + streakBonus + " streak bonus 🔥" : "") +
+      "<br>" + item.e;
+  } else {
+    if (btn) btn.classList.add("wrong");
+    streak = 0;
+    sndWrong();
+    fb.className = "feedback show bad";
+    fb.innerHTML = "<div class=\"head\">" + (timedOut ? "⏰ Time's up!" : "❌ Not quite.") + "</div>" +
+      "Correct answer: <b>" + item.a[0] + "</b><br>" + item.e;
+  }
+  updatePanel();
+  var next = $("nextBtn");
+  next.textContent = (qIndex === TOTAL_Q - 1) ? "SEE RESULTS 🏁" : "NEXT ➜";
+  next.classList.remove("hidden");
+  nextReadyAt = Date.now() + 350;
+  next.disabled = true;
+  setTimeout(function () { next.disabled = false; }, 350);
+}
+function nextQuestion() {
+  if (nextLock) return;
+  if (Date.now() < nextReadyAt) return;
+  nextLock = true;
+  var next = $("nextBtn");
+  next.disabled = true;
+  next.classList.add("hidden");
+  qIndex++;
+  if (qIndex >= TOTAL_Q) endGame();
+  else showQuestion();
+}
+function gradeFor(correct) {
+  if (correct === 10) return "🏆 Crypto Master! Perfect score!";
+  if (correct >= 8) return "🌟 Crypto Expert! Almost flawless.";
+  if (correct >= 6) return "💪 Solid knowledge! Keep stacking sats of wisdom.";
+  if (correct >= 4) return "🌱 Getting there — every expert started somewhere.";
+  return "🐣 Crypto newbie — play again and learn as you go!";
+}
+function endGame() {
+  inQuiz = false;
+  nextLock = false;
+  stopTimer();
+  show("endScreen");
+  sndFinish();
+  var best = getBest();
+  var isNewBest = score > best;
+  if (isNewBest) { best = score; setBest(best); }
+  $("endScore").textContent = score.toLocaleString("en-US");
+  $("endGrade").textContent = gradeFor(correctCount);
+  $("newBest").classList.toggle("show", isNewBest);
+  $("endCorrect").textContent = correctCount + "/" + TOTAL_Q;
+  $("endStreak").textContent = bestStreak + " 🔥";
+  $("endBest").textContent = best.toLocaleString("en-US");
+  $("bestScore").textContent = best.toLocaleString("en-US");
+  updatePanel();
+}
+$("startBtn").addEventListener("click", startGame);
+$("againBtn").addEventListener("click", startGame);
+$("nextBtn").addEventListener("click", nextQuestion);
+$("bestScore").textContent = getBest().toLocaleString("en-US");
+updatePanel();
+
+/* Leaving via footer nav mid-quiz needs confirmation (stray taps). */
+document.querySelectorAll(".nav a").forEach(function (link) {
+  link.addEventListener("click", function (e) {
+    if (inQuiz && !confirm("Leave the quiz? Your progress will be lost.")) {
+      e.preventDefault();
+    }
+  });
+});
+/* Countdown freezes while hidden; on return, restart the tick baseline
+   so background time is never subtracted. */
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) timerLast = Date.now();
+});
+
+/* ---------- Donate modal ---------- */
+(function () {
+  var ov = $("donateOverlay");
+  $("donateBtn").addEventListener("click", function () { ov.classList.add("show"); });
+  $("donateClose").addEventListener("click", function () { ov.classList.remove("show"); });
+  ov.addEventListener("click", function (e) { if (e.target === ov) ov.classList.remove("show"); });
+  var copyBtn = $("donateCopy");
+  copyBtn.addEventListener("click", function () {
+    var addr = $("donateAddr").textContent.trim();
+    function done() {
+      copyBtn.textContent = "COPIED!";
+      setTimeout(function () { copyBtn.textContent = "COPY ADDRESS"; }, 1600);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = addr; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(done, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

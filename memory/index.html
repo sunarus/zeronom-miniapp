@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeronom Memory Match</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #fff; min-height: 100vh;
+    background: radial-gradient(1100px 680px at 50% -10%, #0b4a44 0%, #06302e 55%, #031a1c 100%);
+    display: flex; justify-content: center; padding: 22px 12px 30px;
+  }
+  .wrap { width: 100%; max-width: 560px; }
+  h1 {
+    text-align: center; font-size: clamp(28px, 7vw, 42px); letter-spacing: 1px; line-height: 1.12;
+    background: linear-gradient(180deg, #ffe98a, #ffb52e 55%, #ff7b1c);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,.55));
+  }
+  .sub { text-align: center; color: #a8ddd3; font-size: 14px; margin: 7px 0 16px; line-height: 1.5; }
+  .panel {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .stat {
+    flex: 1; text-align: center; background: rgba(0,0,0,.38); border: 1.5px solid rgba(255,200,80,.4);
+    border-radius: 12px; padding: 8px 4px;
+  }
+  .stat .l { font-size: 10.5px; letter-spacing: 1.4px; font-weight: 800; color: #ffd97a; }
+  .stat .v { font-size: clamp(17px, 4.6vw, 22px); font-weight: 900; margin-top: 2px; }
+  .best { text-align: center; color: #8fc9bd; font-size: 12.5px; margin-bottom: 12px; min-height: 16px; }
+  .best b { color: #ffe98a; }
+  .diff { display: flex; gap: 8px; margin-bottom: 14px; }
+  .diff button {
+    flex: 1; padding: 10px 4px; border-radius: 999px; cursor: pointer; font-weight: 900; font-size: 13px;
+    letter-spacing: .8px; color: #c9f2e8; background: rgba(255,255,255,.08);
+    border: 1.5px solid rgba(168,221,211,.45); transition: filter .12s ease, transform .12s ease;
+  }
+  .diff button:hover { filter: brightness(1.25); }
+  .diff button.sel {
+    color: #4a2400; border-color: rgba(255,200,80,.95);
+    background: linear-gradient(180deg, #ffe98a, #ffb52e 55%, #ff8a1c);
+    box-shadow: 0 3px 0 #b95a00, 0 8px 18px rgba(0,0,0,.4);
+  }
+  .board { display: grid; gap: 9px; margin-bottom: 16px; }
+  .card { aspect-ratio: 3 / 4; perspective: 700px; cursor: pointer; }
+  .card .inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform .45s cubic-bezier(.4,.15,.3,1.25);
+  }
+  .card.flipped .inner, .card.matched .inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 13px; display: flex; align-items: center; justify-content: center;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; user-select: none;
+  }
+  .back {
+    background:
+      radial-gradient(circle at 50% 38%, rgba(255,233,138,.28), transparent 58%),
+      linear-gradient(155deg, #0e8a6d, #06402f 72%);
+    border: 2px solid rgba(255,200,80,.65);
+    box-shadow: 0 6px 16px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.28);
+    font-size: clamp(26px, 7vw, 40px); font-weight: 900; color: #ffe98a;
+    text-shadow: 0 2px 5px rgba(0,0,0,.6);
+  }
+  .card:hover .back { filter: brightness(1.18); }
+  .front {
+    transform: rotateY(180deg);
+    background: linear-gradient(160deg, #fdf6df, #f3e2ae);
+    border: 2px solid rgba(255,200,80,.8);
+    box-shadow: 0 6px 16px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.8);
+    font-size: clamp(28px, 8vw, 46px);
+  }
+  .card.matched { cursor: default; }
+  .card.matched .front {
+    background: linear-gradient(160deg, #d9ffe9, #9df0c2);
+    border-color: #2ee59d;
+    box-shadow: 0 0 18px rgba(46,229,157,.75), 0 6px 16px rgba(0,0,0,.4);
+    animation: pop .45s ease;
+  }
+  @keyframes pop { 0% { transform: rotateY(180deg) scale(1); } 45% { transform: rotateY(180deg) scale(1.14); } 100% { transform: rotateY(180deg) scale(1); } }
+  .controls { display: flex; gap: 8px; margin-bottom: 14px; }
+  .btn {
+    border: none; cursor: pointer; border-radius: 999px; font-weight: 900; letter-spacing: .8px;
+    transition: transform .12s ease, filter .12s ease;
+  }
+  .btn:active { transform: translateY(2px); }
+  .btn-main {
+    flex: 1; padding: 15px 8px; font-size: 16px; color: #4a2400;
+    background: linear-gradient(180deg, #ffe98a, #ffb52e 55%, #ff8a1c);
+    box-shadow: 0 4px 0 #b95a00, 0 10px 24px rgba(0,0,0,.45);
+  }
+  .btn-main:hover { filter: brightness(1.07); }
+  .btn-side {
+    padding: 15px 16px; font-size: 14px; color: #eafff8;
+    background: rgba(255,255,255,.1); border: 1.5px solid rgba(168,221,211,.5);
+  }
+  .btn-side:hover { filter: brightness(1.3); }
+  .donate-btn {
+    display: block; width: 100%; padding: 14px; font-size: 15px; color: #06302e;
+    background: linear-gradient(180deg, #7ef0d4, #12c2a8 55%, #078a76);
+    box-shadow: 0 4px 0 #045c4c, 0 10px 24px rgba(0,0,0,.4); margin-bottom: 18px;
+  }
+  .donate-btn:hover { filter: brightness(1.07); }
+  .nav { text-align: center; margin-bottom: 14px; }
+  .menu-pill {
+    display: inline-block; text-decoration: none; font-weight: 900; font-size: 14px; letter-spacing: 1px;
+    color: #ffe98a; background: rgba(0,0,0,.42); border: 1.5px solid rgba(255,200,80,.8);
+    padding: 9px 22px; border-radius: 999px; margin-bottom: 11px;
+  }
+  .menu-pill:hover { filter: brightness(1.35); }
+  .others { color: #7fb8ab; font-size: 12.5px; line-height: 1.9; }
+  .others a { color: #a8ddd3; text-decoration: none; }
+  .others a:hover { color: #ffe98a; text-decoration: underline; }
+  .foot { text-align: center; color: #6ea79a; font-size: 12px; line-height: 1.65; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(2,16,17,.86); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: linear-gradient(165deg, #0a3d3a, #052726); border: 2px solid rgba(255,200,80,.55);
+    border-radius: 18px; max-width: 440px; width: 100%; padding: 22px 20px; max-height: 90vh; overflow: auto;
+    box-shadow: 0 18px 44px rgba(0,0,0,.6); text-align: center;
+  }
+  .modal h2 { color: #ffe98a; font-size: 24px; letter-spacing: 1px; margin-bottom: 10px; }
+  .modal p { font-size: 13.5px; color: #c9f2e8; line-height: 1.6; }
+  .stars { font-size: 44px; letter-spacing: 6px; margin: 6px 0 2px; }
+  .stars .off { opacity: .22; filter: grayscale(1); }
+  .win-stats { display: flex; gap: 8px; margin: 14px 0 4px; }
+  .close {
+    width: 100%; margin-top: 14px; padding: 13px; border: none; border-radius: 999px; font-weight: 900;
+    cursor: pointer; font-size: 15px; letter-spacing: .8px; color: #4a2400;
+    background: linear-gradient(180deg, #ffe98a, #ffb52e 55%, #ff8a1c);
+    box-shadow: 0 4px 0 #b95a00;
+  }
+  .close:active { transform: translateY(2px); box-shadow: 0 2px 0 #b95a00; }
+  .wallet-label { font-size: 11px; letter-spacing: 1.4px; font-weight: 800; color: #a8ddd3; margin: 18px 0 8px; }
+  .wallet-addr {
+    font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all;
+    background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.2); border-radius: 10px;
+    padding: 10px; font-size: 13px; line-height: 1.5; color: #eafff8;
+  }
+  .copy-btn { background: rgba(255,255,255,.1); color: #fff; border: 1.5px solid rgba(255,255,255,.45); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ZERONOM<br>MEMORY MATCH</h1>
+  <div class="sub">Flip the cards and find all the crypto pairs.<br>Fewer moves, more stars!</div>
+
+  <div class="panel">
+    <div class="stat"><div class="l">MOVES</div><div class="v" id="moves">0</div></div>
+    <div class="stat"><div class="l">PAIRS</div><div class="v" id="pairs">0/8</div></div>
+    <div class="stat"><div class="l">TIMER</div><div class="v" id="timer">0:00</div></div>
+  </div>
+  <div class="best" id="best"></div>
+
+  <div class="diff">
+    <button type="button" data-diff="easy">EASY 4&times;3</button>
+    <button type="button" data-diff="normal" class="sel">NORMAL 4&times;4</button>
+    <button type="button" data-diff="hard">HARD 6&times;4</button>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="controls">
+    <button type="button" class="btn btn-main" id="newGame">NEW GAME</button>
+    <button type="button" class="btn btn-side" id="soundBtn" aria-label="Toggle sound">&#128266;</button>
+  </div>
+
+  <button type="button" class="btn donate-btn" id="donateBtn">DONATE</button>
+
+  <div class="nav">
+    <a class="menu-pill" href="../index.html">&#127968; MENU</a>
+    <div class="others">
+      Other games:
+      <a href="https://zeronom-game.netlify.app/">12 Word Wallet Game</a> &middot;
+      <a href="../pays/index.html">Scatter Pays</a> &middot;
+      <a href="../black/index.html">Scatter Black</a> &middot;
+      <a href="../bom/index.html">Scatter Boom</a> &middot;
+      <a href="../classic/index.html">Scatter Classic</a> &middot;
+      <a href="../quiz/index.html">Crypto Quiz</a> &middot;
+      <a href="../catch/index.html">Coin Catcher</a>
+    </div>
+  </div>
+
+  <div class="foot">
+    Fun game only — no real money involved.<br>
+    build by zeronom
+  </div>
+</div>
+
+<div class="overlay" id="winOverlay">
+  <div class="modal">
+    <h2>&#127881; YOU WIN!</h2>
+    <div class="stars" id="winStars"></div>
+    <div class="win-stats">
+      <div class="stat"><div class="l">TIME</div><div class="v" id="winTime">0:00</div></div>
+      <div class="stat"><div class="l">MOVES</div><div class="v" id="winMoves">0</div></div>
+    </div>
+    <p id="winBest"></p>
+    <button type="button" class="close" id="playAgain">PLAY AGAIN</button>
+  </div>
+</div>
+
+<div class="overlay" id="donateOverlay">
+  <div class="modal">
+    <h2>DONATE</h2>
+    <p>Donations are voluntary gifts to support zeronom. They do not buy credits and give no rewards.</p>
+    <div class="wallet-label">EVM wallet (ETH / Base / BSC)</div>
+    <div class="wallet-addr" id="donateAddr">0xbb7ae3f19aafe374eecedec0d65611d445921826</div>
+    <button type="button" class="close copy-btn" id="donateCopy">COPY ADDRESS</button>
+    <button type="button" class="close" id="donateClose">CLOSE</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SYMBOLS = ["\uD83E\uDE99", "\uD83D\uDC8E", "\uD83D\uDE80", "\uD83D\uDD10",
+                 "\u26D3\uFE0F", "\uD83D\uDC5B", "\uD83D\uDCC8", "\uD83C\uDF10",
+                 "\uD83E\uDDF1", "\uD83D\uDC02", "\uD83D\uDC3B", "\u26A1"];
+  var DIFFS = {
+    easy:   { cols: 4, pairs: 6 },
+    normal: { cols: 4, pairs: 8 },
+    hard:   { cols: 6, pairs: 12 }
+  };
+  var boardEl = document.getElementById("board");
+  var movesEl = document.getElementById("moves");
+  var pairsEl = document.getElementById("pairs");
+  var timerEl = document.getElementById("timer");
+  var bestEl = document.getElementById("best");
+
+  var difficulty = "normal";
+  var totalPairs = 8, foundPairs = 0, moves = 0;
+  var firstCard = null, lockBoard = false, started = false, finished = false;
+  var seconds = 0, timerId = null;
+
+  /* ---------- sound ---------- */
+  var soundOn = true, audioCtx = null;
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (delay || 0);
+      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(vol || 0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    } catch (e) { /* no audio */ }
+  }
+  function sndFlip()  { tone(520, 0.09, "triangle", 0.10); tone(780, 0.08, "triangle", 0.07, 0.05); }
+  function sndMatch() { tone(660, 0.12, "sine", 0.14); tone(880, 0.14, "sine", 0.14, 0.09); tone(1320, 0.18, "sine", 0.12, 0.18); }
+  function sndWrong() { tone(220, 0.16, "sawtooth", 0.06); tone(185, 0.2, "sawtooth", 0.06, 0.1); }
+  function sndWin()   { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.22, "triangle", 0.14, i * 0.13); }); }
+
+  var soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    soundBtn.innerHTML = soundOn ? "&#128266;" : "&#128263;";
+    if (soundOn) sndFlip();
+  });
+
+  /* ---------- helpers ---------- */
+  function fmtTime(s) {
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function loadBest() {
+    try {
+      var raw = localStorage.getItem("zro-memory-best");
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function showBest() {
+    var b = loadBest();
+    if (b && typeof b.moves === "number") {
+      bestEl.innerHTML = "&#127942; Best: <b>" + b.moves + " moves</b> in <b>" + fmtTime(b.time) + "</b>" +
+        (b.difficulty ? " (" + b.difficulty.toUpperCase() + ")" : "");
+    } else {
+      bestEl.textContent = "No best result yet — finish a game to set one!";
+    }
+  }
+
+  /* ---------- game ---------- */
+  function updatePanel() {
+    movesEl.textContent = moves;
+    pairsEl.textContent = foundPairs + "/" + totalPairs;
+    timerEl.textContent = fmtTime(seconds);
+  }
+  function startTimer() {
+    stopTimer();
+    timerId = setInterval(function () { seconds++; timerEl.textContent = fmtTime(seconds); }, 1000);
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+  function newGame() {
+    var cfg = DIFFS[difficulty];
+    totalPairs = cfg.pairs;
+    foundPairs = 0; moves = 0; seconds = 0;
+    firstCard = null; lockBoard = false; started = false; finished = false;
+    stopTimer();
+    document.getElementById("winOverlay").classList.remove("show");
+
+    var deck = shuffle(SYMBOLS.slice(0, totalPairs).concat(SYMBOLS.slice(0, totalPairs)));
+    boardEl.style.gridTemplateColumns = "repeat(" + cfg.cols + ", 1fr)";
+    boardEl.innerHTML = "";
+    deck.forEach(function (sym) {
+      var card = document.createElement("div");
+      card.className = "card";
+      card.dataset.symbol = sym;
+      card.innerHTML =
+        '<div class="inner">' +
+          '<div class="face back">Z</div>' +
+          '<div class="face front">' + sym + '</div>' +
+        '</div>';
+      card.addEventListener("click", function () { flipCard(card); });
+      boardEl.appendChild(card);
+    });
+    updatePanel();
+    showBest();
+  }
+
+  function flipCard(card) {
+    if (lockBoard || finished) return;
+    if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+    if (!started) { started = true; startTimer(); }
+    card.classList.add("flipped");
+    sndFlip();
+
+    if (!firstCard) { firstCard = card; return; }
+
+    moves++;
+    updatePanel();
+    var a = firstCard, b = card;
+    firstCard = null;
+
+    if (a.dataset.symbol === b.dataset.symbol) {
+      a.classList.add("matched"); b.classList.add("matched");
+      a.classList.remove("flipped"); b.classList.remove("flipped");
+      foundPairs++;
+      updatePanel();
+      sndMatch();
+      if (foundPairs === totalPairs) winGame();
+    } else {
+      lockBoard = true;
+      sndWrong();
+      setTimeout(function () {
+        a.classList.remove("flipped");
+        b.classList.remove("flipped");
+        lockBoard = false;
+      }, 800);
+    }
+  }
+
+  function winGame() {
+    finished = true;
+    stopTimer();
+    sndWin();
+
+    var stars = moves <= 14 ? 3 : (moves <= 20 ? 2 : 1);
+    var starHtml = "";
+    for (var i = 1; i <= 3; i++) {
+      starHtml += '<span' + (i <= stars ? "" : ' class="off"') + '>&#11088;</span>';
+    }
+    document.getElementById("winStars").innerHTML = starHtml;
+    document.getElementById("winTime").textContent = fmtTime(seconds);
+    document.getElementById("winMoves").textContent = moves;
+
+    var best = loadBest();
+    var isBest = !best || moves < best.moves || (moves === best.moves && seconds < best.time);
+    if (isBest) {
+      try {
+        localStorage.setItem("zro-memory-best",
+          JSON.stringify({ moves: moves, time: seconds, difficulty: difficulty }));
+      } catch (e) { /* storage unavailable */ }
+      document.getElementById("winBest").innerHTML = "&#127942; New best result!";
+    } else {
+      document.getElementById("winBest").innerHTML =
+        "Best: <b>" + best.moves + " moves</b> in <b>" + fmtTime(best.time) + "</b>";
+    }
+    showBest();
+    setTimeout(function () {
+      document.getElementById("winOverlay").classList.add("show");
+    }, 650);
+  }
+
+  document.getElementById("newGame").addEventListener("click", newGame);
+  document.getElementById("playAgain").addEventListener("click", newGame);
+
+  var diffBtns = document.querySelectorAll(".diff button");
+  diffBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      diffBtns.forEach(function (b) { b.classList.remove("sel"); });
+      btn.classList.add("sel");
+      difficulty = btn.dataset.diff;
+      newGame();
+    });
+  });
+
+  /* ---------- donate modal ---------- */
+  var donateOverlay = document.getElementById("donateOverlay");
+  document.getElementById("donateBtn").addEventListener("click", function () {
+    donateOverlay.classList.add("show");
+  });
+  document.getElementById("donateClose").addEventListener("click", function () {
+    donateOverlay.classList.remove("show");
+  });
+  donateOverlay.addEventListener("click", function (e) {
+    if (e.target === donateOverlay) donateOverlay.classList.remove("show");
+  });
+  var copyBtn = document.getElementById("donateCopy");
+  copyBtn.addEventListener("click", function () {
+    var addr = document.getElementById("donateAddr").textContent.trim();
+    function done() {
+      copyBtn.textContent = "COPIED!";
+      setTimeout(function () { copyBtn.textContent = "COPY ADDRESS"; }, 1600);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = addr; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { /* copy failed */ }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(done, fallback);
+    } else { fallback(); }
+  });
+
+  newGame();
+})();
+</script>
+</body>
+</html>

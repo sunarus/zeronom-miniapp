@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="fc:miniapp" content='{"version": "1", "imageUrl": "https://sunarus.github.io/12-word-generator-crypto-game-wallet/cover.png", "button": {"title": "Play Zeronom Games", "action": {"type": "launch_miniapp", "name": "Zeronom Games", "url": "https://sunarus.github.io/12-word-generator-crypto-game-wallet/", "splashImageUrl": "https://sunarus.github.io/12-word-generator-crypto-game-wallet/icon.png", "splashBackgroundColor": "#020617"}}}'>
+<title>12 Word & Private Generator Crypto Game Wallet</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#020617;padding:16px}.w{max-width:560px;margin:auto;background:linear-gradient(160deg,#031b3d,#0b3d91);color:#fff;border:1px solid #2563eb;border-radius:14px;padding:16px}h3{margin:0 0 4px;text-align:center}.s{color:#bfdbfe;font-size:13px;margin-bottom:10px;text-align:center}.bar{height:10px;background:#082f5f;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#60a5fa;width:100%;transition:width 1s linear}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.c{background:#1d4ed8;border:1px solid #93c5fd;border-radius:10px;padding:9px;text-align:center;font-weight:600}.c small{display:block;color:#dbeafe;font-weight:400}button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;width:100%}button:hover{background:#3b82f6}.row{display:flex;gap:8px}.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pool button{width:auto;background:#1e40af;border:1px solid #60a5fa}.pool button:disabled{opacity:.3}.m{margin-top:10px;font-weight:700}.sv{margin-top:12px;border-top:1px solid #2563eb;padding-top:10px}.item{background:#082f5f;border:1px solid #1d4ed8;border-radius:10px;padding:9px;margin-bottom:8px;font-size:13px;word-break:break-word}.item .row{margin-top:7px}.item button{padding:6px 10px;font-size:12px}
+.gm-btn{display:block;width:100%;margin:0 0 12px;padding:13px;border:0;border-radius:999px;cursor:pointer;
+font-family:system-ui;font-size:16px;font-weight:900;letter-spacing:1px;color:#4a2400;
+background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff8a1c);
+box-shadow:0 4px 0 #b95a00,0 8px 20px rgba(0,0,0,.45)}
+.gm-btn:hover{filter:brightness(1.07);background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff8a1c)}
+.gm-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b95a00}
+.gm-overlay{position:fixed;inset:0;background:rgba(2,6,23,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+.gm-overlay.gm-show{display:flex}
+.gm-card{background:linear-gradient(160deg,#031b3d,#0b3d91);border:2px solid rgba(255,200,80,.85);border-radius:16px;
+max-width:440px;width:100%;padding:18px;max-height:90vh;overflow:auto;color:#fff;font-family:system-ui;
+box-shadow:0 18px 44px rgba(0,0,0,.6)}
+.gm-card h2{margin:0 0 14px;text-align:center;color:#ffe98a;font-size:22px;letter-spacing:1px}
+.gm-link{display:block;text-decoration:none;color:#fff;border:1.5px solid rgba(147,197,253,.65);border-radius:12px;
+padding:13px 14px;margin-bottom:10px;background:rgba(8,47,95,.75)}
+.gm-link:hover,.gm-link:active{filter:brightness(1.25)}
+.gm-link .gm-t{display:block;font-weight:900;font-size:16px;letter-spacing:.4px}
+.gm-link .gm-d{display:block;font-size:13px;color:#bfdbfe;margin-top:3px;line-height:1.45}
+.gm-note{text-align:center;font-size:12.5px;color:#93c5fd;margin:12px 0 4px;line-height:1.5}
+.gm-close{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:999px;cursor:pointer;
+font-family:system-ui;font-size:15px;font-weight:900;letter-spacing:1px;color:#4a2400;
+background:linear-gradient(180deg,#ffe98a,#ffb52e)}
+.gm-close:hover{filter:brightness(1.07);background:linear-gradient(180deg,#ffe98a,#ffb52e)}
+</style></head>
+<body><div class="w"><h3>12 Word & Private Generator Crypto Game Wallet</h3><div class="s">Memorize in 20 seconds, then tap in order. Save up to 10 lists. This is just a game — not a seed phrase. Find the real seed phrase if you lucky.</div><div style="text-align:center;color:#ffe98a;font-size:14px;line-height:1.55;margin:10px 0 2px">Welcome to Zeronom Games! &#127918;<br>Tap <b>GAME MENU</b> to play 7 free crypto games.</div><button type="button" class="gm-btn" id="gm-open">&#127918; GAME MENU</button><div class="row"><button id="gen">Generate 12 Words</button><button id="copy" style="display:none">Copy</button><button id="save" style="display:none">Save</button></div><div class="bar" style="display:none" id="barwrap"><i id="bar"></i></div><div class="g" id="grid"></div><div id="play"></div><div class="m" id="msg"></div><div class="sv"><div class="s" style="margin:0 0 8px"><b>Ethereum Private Key Wallet</b></div><div class="row"><button id="geneth">Generate Private Key</button><button id="saveeth" style="display:none" >Save Private Key</button></div><div id="ethsaved" style="margin-top:10px"></div><div id="ethout" class="m" style="word-break:break-all;font-size:13px"></div></div><div class="sv"><div class="s" style="margin:0 0 8px"><b>Saved Words (max 10)</b></div><div id="saved"></div></div></div>
+<script>
+const W="apple river mountain tiger ocean castle dragon forest silver thunder garden crystal shadow ember falcon harbor island jungle kite lantern meadow needle orchid palace quartz rocket saddle temple umbrella valley whisper yellow zephyr anchor beacon cinder dolphin eclipse feather glacier horizon ivory juniper lagoon magnet nectar onyx pioneer quiver raven saffron tundra urban velvet willow xenon yonder zenith".split(" ");
+let phrase=[],step=0,timer=null;const $=id=>document.getElementById(id);
+let saved=[];try{saved=JSON.parse(localStorage.getItem("game12saved")||"[]")}catch(e){}
+function persist(){try{localStorage.setItem("game12saved",JSON.stringify(saved))}catch(e){}}
+function renderSaved(){$("saved").innerHTML=saved.length?saved.map((s,i)=>`<div class="item"><small style="color:#93c5fd">${s.date}</small><br>${s.words}<div class="row"><button data-copy="${i}">Copy</button><button data-del="${i}">Delete</button></div></div>`).join(""):'<div class="s">Nothing saved yet.</div>';
+$("saved").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(saved[+b.dataset.copy].words,b));
+$("saved").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{saved.splice(+b.dataset.del,1);persist();renderSaved()})}
+async function copyText(text,btn){try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}const old=btn.textContent;btn.textContent="Copied ✓";setTimeout(()=>btn.textContent=old,1500)}
+function render(show){$("grid").innerHTML=phrase.map((w,i)=>`<div class="c"><small>${i+1}</small>${show?w:"•••"}</div>`).join("")}
+$("gen").onclick=()=>{clearInterval(timer);const pool=[...W];phrase=[];for(let i=0;i<12;i++)phrase.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);render(true);$("copy").style.display="block";$("save").style.display="block";$("play").innerHTML="";let t=20;$("barwrap").style.display="block";$("bar").style.width="100%";$("msg").textContent="Memorize… 20 seconds";
+timer=setInterval(()=>{t--;$("bar").style.width=(t/20*100)+"%";$("msg").textContent="Memorize… "+t+" seconds";if(t<=0){clearInterval(timer);start()}},1000)};
+$("copy").onclick=()=>copyText(phrase.join(" "),$("copy"));
+$("save").onclick=()=>{if(!phrase.length)return;saved.unshift({words:phrase.join(" "),date:new Date().toLocaleString("en-US")});saved=saved.slice(0,10);persist();renderSaved();$("msg").textContent="Saved ✓ (max 10)"};
+function start(){render(false);step=0;const shuffled=[...phrase].sort(()=>Math.random()-.5);
+$("play").innerHTML=`<div class="s">Tap in order 1–12:</div><div class="pool">${shuffled.map(w=>`<button data-w="${w}">${w}</button>`).join("")}</div>`;
+$("msg").textContent="Start! Word #1?";
+$("play").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.w===phrase[step]){b.disabled=true;step++;$("msg").textContent=step>=12?"Perfect! 12/12 🎉":"Correct! Next word #"+(step+1);if(step>=12)render(true)}else{$("msg").textContent=`Wrong — word #${step+1} is "${phrase[step]}". Score ${step}/12.`;render(true);$("play").querySelectorAll("button").forEach(x=>x.disabled=true)}})}
+// secp256k1 + keccak256 (pure JS, BigInt)
+const P=0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn,N=0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n,Gx=0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n,Gy=0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n;
+const mod=(a,m=P)=>((a%m)+m)%m;
+function inv(a){let e=P-2n,r=1n,b=mod(a);while(e){if(e&1n)r=mod(r*b);b=mod(b*b);e>>=1n}return r}
+function add(p,q){if(!p)return q;if(!q)return p;let l;if(p[0]===q[0]){if(mod(p[1]+q[1])===0n)return null;l=mod(3n*p[0]*p[0]*inv(2n*p[1]))}else l=mod((q[1]-p[1])*inv(q[0]-p[0]));const x=mod(l*l-p[0]-q[0]);return[x,mod(l*(p[0]-x)-p[1])]}
+function mul(k){let r=null,a=[Gx,Gy];while(k){if(k&1n)r=add(r,a);a=add(a,a);k>>=1n}return r}
+const RC=[0x1n,0x8082n,0x800000000000808an,0x8000000080008000n,0x808bn,0x80000001n,0x8000000080008081n,0x8000000000008009n,0x8an,0x88n,0x80008009n,0x8000000an,0x8000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x80000001n,0x8000000080008008n];
+const R=[[0,36,3,41,18],[1,44,10,45,2],[62,6,43,15,61],[28,55,25,21,56],[27,20,39,8,14]];
+const M64=(1n<<64n)-1n,rot=(x,n)=>n===0n?x:(((x<<n)|(x>>(64n-n)))&M64);
+function keccak(bytes){const rate=136,st=new Array(25).fill(0n);const buf=[...bytes,0x01];while(buf.length%rate!==rate-1)buf.push(0);buf.push(0x80);
+for(let o=0;o<buf.length;o+=rate){for(let i=0;i<rate;i++){st[(i/8)|0]^=BigInt(buf[o+i])<<(8n*BigInt(i%8))}
+for(let round=0;round<24;round++){const C=[],D=[];for(let x=0;x<5;x++)C[x]=st[x]^st[x+5]^st[x+10]^st[x+15]^st[x+20];
+for(let x=0;x<5;x++)D[x]=C[(x+4)%5]^rot(C[(x+1)%5],1n);
+for(let x=0;x<5;x++)for(let y=0;y<5;y++)st[x+5*y]^=D[x];
+const B=new Array(25).fill(0n);
+for(let x=0;x<5;x++)for(let y=0;y<5;y++)B[y+5*((2*x+3*y)%5)]=rot(st[x+5*y],BigInt(R[x][y]));
+for(let x=0;x<5;x++)for(let y=0;y<5;y++)st[x+5*y]=B[x+5*y]^((~B[(x+1)%5+5*y])&B[(x+2)%5+5*y])&M64;
+st[0]^=RC[round]}}
+const out=[];for(let i=0;i<32;i++)out.push(Number((st[(i/8)|0]>>(8n*BigInt(i%8)))&0xffn));return out}
+function ethWallet(){const b=new Uint8Array(32);crypto.getRandomValues(b);let k=0n;for(const x of b)k=(k<<8n)|BigInt(x);k=k%(N-1n)+1n;
+const[x,y]=mul(k);const pub=[];for(const v of[x,y])for(let i=31;i>=0;i--)pub.push(Number((v>>(8n*BigInt(i)))&0xffn));
+const addr=keccak(pub).slice(12).map(v=>v.toString(16).padStart(2,"0")).join("");
+const hash=keccak([...addr].map(c=>c.charCodeAt(0))).map(v=>v.toString(16).padStart(2,"0")).join("");
+let cs="0x";for(let i=0;i<40;i++)cs+=parseInt(hash[i],16)>=8?addr[i].toUpperCase():addr[i];
+return{priv:"0x"+k.toString(16).padStart(64,"0"),addr:cs}}
+
+let lastEth=null,ethSaved=[];try{ethSaved=JSON.parse(localStorage.getItem("game12eth")||"[]")}catch(e){}
+function renderEthSaved(){$("ethsaved").innerHTML=ethSaved.length?'<div class="s"><b>Saved Private Keys (max 10)</b></div>'+ethSaved.map((e,i)=>`<div class="item"><small style="color:#93c5fd">${e.date}</small><br>${e.addr}<br>${e.priv}<div class="row"><button data-ecopy="${i}">Copy</button><button data-edel="${i}">Delete</button></div></div>`).join(""):"";
+$("ethsaved").querySelectorAll("[data-ecopy]").forEach(b=>b.onclick=()=>copyText(ethSaved[+b.dataset.ecopy].priv,b));
+$("ethsaved").querySelectorAll("[data-edel]").forEach(b=>b.onclick=()=>{ethSaved.splice(+b.dataset.edel,1);try{localStorage.setItem("game12eth",JSON.stringify(ethSaved))}catch(e){}renderEthSaved()})}
+$("geneth").onclick=()=>{lastEth=ethWallet();$("saveeth").style.display="block";$("ethout").innerHTML="Address: "+lastEth.addr+"<br>Private key: "+lastEth.priv+"<br><small>⚠️ Anyone holding this private key controls the wallet.</small>"};
+$("saveeth").onclick=()=>{if(!lastEth)return;ethSaved.unshift({addr:lastEth.addr,priv:lastEth.priv,date:new Date().toLocaleString("en-US")});ethSaved=ethSaved.slice(0,10);try{localStorage.setItem("game12eth",JSON.stringify(ethSaved))}catch(e){}renderEthSaved();$("ethout").innerHTML+=" <b>Saved ✓</b>"};
+renderEthSaved();
+renderSaved();
+</script><p style="text-align:center;font-family:system-ui"><small style="color:#475569">Crypto tip (ETH/USDT): 0xbb7ae3f19aafe374eecedec0d65611d445921826</small></p>
+<div class="gm-overlay" id="gm-overlay">
+  <div class="gm-card">
+    <h2>&#127918; GAME MENU</h2>
+    <a class="gm-link" href="pays/index.html"><span class="gm-t">&#127775; SCATTER PAYS</span><span class="gm-d">6&times;5 scatter pays, multiplier orbs, 15 free spins</span></a>
+    <a class="gm-link" href="black/index.html"><span class="gm-t">&#127761; SCATTER BLACK</span><span class="gm-d">Mahjong Ways style, gold tiles become wilds</span></a>
+    <a class="gm-link" href="bom/index.html"><span class="gm-t">&#128163; SCATTER BOOM</span><span class="gm-d">Multiplier bombs, ante bet, buy free spin</span></a>
+    <a class="gm-link" href="classic/index.html"><span class="gm-t">&#11088; SCATTER CLASSIC</span><span class="gm-d">Classic 5&times;3, 20 paylines, wilds</span></a>
+    <a class="gm-link" href="quiz/index.html"><span class="gm-t">&#129504; CRYPTO QUIZ</span><span class="gm-d">10 crypto questions, beat the timer</span></a>
+    <a class="gm-link" href="memory/index.html"><span class="gm-t">&#127183; MEMORY MATCH</span><span class="gm-d">Match the crypto card pairs</span></a>
+    <a class="gm-link" href="catch/index.html"><span class="gm-t">&#129689; COIN CATCHER</span><span class="gm-d">Catch coins and gems, dodge the bombs</span></a>
+    <a class="gm-link" href="bonus/index.html"><span class="gm-t">&#127873; BONUS $defisniper</span><span class="gm-d">Connect Base wallet, claim bonus tokens (coming soon)</span></a>
+    <div class="gm-note">Free play credits (dSNIPE) &mdash; fun games only, no real money.</div>
+    <button type="button" class="gm-close" id="gm-close">CLOSE</button>
+  </div>
+</div>
+<script>
+(function(){
+  var ov=document.getElementById("gm-overlay");
+  document.getElementById("gm-open").addEventListener("click",function(){ov.classList.add("gm-show")});
+  document.getElementById("gm-close").addEventListener("click",function(){ov.classList.remove("gm-show")});
+  ov.addEventListener("click",function(e){if(e.target===ov)ov.classList.remove("gm-show")});
+})();
+</script>
+
+<script type="module">
+/* Farcaster Mini App test stage: only runs inside a Farcaster client iframe.
+   In a normal browser this does nothing and must never error. */
+try {
+  if (window.parent !== window) {
+    const { sdk } = await import("https://esm.sh/@farcaster/miniapp-sdk");
+    await sdk.actions.ready();
+  }
+} catch (e) { /* not in Farcaster or SDK unavailable: ignore */ }
+</script>
+</body></html>

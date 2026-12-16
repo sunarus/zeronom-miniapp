@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeronom Scatter Classic</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #17458f 0%, #0a2450 55%, #040f28 100%);
+    color: #fff; min-height: 100vh; display: flex; justify-content: center; padding: 14px 10px 22px;
+  }
+  .wrap { width: 100%; max-width: 560px; }
+  h1 {
+    text-align: center; font-size: clamp(26px, 6.5vw, 40px); letter-spacing: 1px; line-height: 1.1;
+    background: linear-gradient(180deg, #ffe98a, #ffb52e 55%, #ff7b1c);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,.55));
+  }
+  .sub { text-align: center; color: #bcd0f5; font-size: 13px; margin: 4px 0 12px; }
+  .banner {
+    min-height: 30px; text-align: center; font-weight: 700; font-size: 16px; color: #ffe98a;
+    text-shadow: 0 1px 4px rgba(0,0,0,.6); margin-bottom: 6px;
+  }
+  .board {
+    background: rgba(255,255,255,.06); border: 2px solid rgba(255,200,80,.55); border-radius: 16px;
+    padding: 10px; box-shadow: 0 10px 34px rgba(0,0,0,.5), inset 0 0 40px rgba(20,70,180,.35);
+  }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .cell {
+    aspect-ratio: 1 / 1.05; border-radius: 12px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; position: relative; overflow: hidden;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -6px 10px rgba(0,0,0,.28), 0 3px 6px rgba(0,0,0,.35);
+    user-select: none;
+  }
+  .cell .sym { font-size: clamp(26px, 8vw, 42px); line-height: 1; font-weight: 800; text-shadow: 0 2px 3px rgba(0,0,0,.45); }
+  .cell .sym svg.coinlogo { height: 1em; width: auto; vertical-align: -.08em; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+  td svg.coinlogo { height: 1.05em; width: auto; vertical-align: -.18em; }
+  .cell .lbl { font-size: clamp(9px, 2.4vw, 11px); font-weight: 700; letter-spacing: .6px; opacity: .92; margin-top: 3px; }
+  .cell.spinning .sym, .cell.spinning .lbl { filter: blur(1.6px); animation: reelshake .11s linear infinite alternate; }
+  @keyframes reelshake { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+  .cell.win { outline: 3px solid #ffe14d; outline-offset: -3px; animation: pulse .42s ease-in-out infinite alternate; z-index: 2; }
+  @keyframes pulse { from { transform: scale(1); filter: brightness(1); } to { transform: scale(1.09); filter: brightness(1.35); } }
+  .cell.scatter { outline: 3px solid #ffd700; outline-offset: -3px; box-shadow: 0 0 16px 4px rgba(255,215,0,.75), inset 0 2px 0 rgba(255,255,255,.5); }
+  .cell.wild { box-shadow: 0 0 14px 3px rgba(200,110,255,.65), inset 0 2px 0 rgba(255,255,255,.5); }
+  .panel { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; margin-top: 12px; }
+  .stat { background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 7px 6px; text-align: center; }
+  .stat .k { font-size: 10px; letter-spacing: 1.4px; color: #9db8e8; font-weight: 700; }
+  .stat .v { font-size: clamp(15px, 4.2vw, 20px); font-weight: 800; color: #ffe98a; }
+  .betrow { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .betbtn {
+    width: 30px; height: 30px; border-radius: 50%; border: none; cursor: pointer; font-size: 18px; font-weight: 900;
+    background: linear-gradient(180deg, #2f7fe0, #17479e); color: #fff; box-shadow: 0 3px 0 #0b2c66;
+  }
+  .betbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b2c66; }
+  .controls { display: flex; gap: 8px; margin-top: 12px; align-items: stretch; }
+  .spin {
+    flex: 1.6; border: none; cursor: pointer; border-radius: 999px; padding: 15px 10px;
+    font-size: clamp(18px, 5vw, 23px); font-weight: 900; letter-spacing: 1px; color: #4a2400;
+    background: linear-gradient(180deg, #ffe98a, #ffb52e 55%, #ff8a1c);
+    box-shadow: 0 5px 0 #b95a00, 0 10px 22px rgba(0,0,0,.45);
+  }
+  .spin:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #b95a00; }
+  .spin:disabled { filter: grayscale(.55) brightness(.75); cursor: default; }
+  .spin.stopping { background: linear-gradient(180deg, #ff9a8a, #f0442e 55%, #c81e1e); color: #fff; }
+  .side {
+    flex: 1; border: 1px solid rgba(255,255,255,.22); cursor: pointer; border-radius: 999px; padding: 10px 6px;
+    font-size: 13px; font-weight: 800; color: #fff; background: rgba(255,255,255,.1);
+  }
+  .side.on { background: linear-gradient(180deg, #37d67a, #149a4c); border-color: transparent; }
+
+  .pause-btn { flex: 1.1; white-space: nowrap; padding: 10px 4px; }
+  .pause-btn:disabled { filter: grayscale(.6) brightness(.7); cursor: default; }
+  .board { position: relative; }
+  .paused-ind {
+    display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 5; pointer-events: none; padding: 10px 26px; border-radius: 999px;
+    background: rgba(0,0,0,.68); border: 2px solid rgba(255,233,138,.85); color: #ffe98a;
+    font-size: clamp(18px, 5vw, 24px); font-weight: 900; letter-spacing: 2px;
+    text-shadow: 0 2px 6px rgba(0,0,0,.7); box-shadow: 0 8px 24px rgba(0,0,0,.55);
+  }
+  .paused-ind.show { display: block; }
+  body.paused .board *, body.paused .bigwin { animation-play-state: paused !important; }
+  .deposit-btn { background: linear-gradient(180deg, #2f7fe0, #17479e); border-color: rgba(255,200,80,.65); color: #ffe98a; box-shadow: 0 3px 0 #0b2c66; }
+  .deposit-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b2c66; }
+  .dep-note { text-align: center; color: #aef3c1; font-weight: 700; font-size: 13.5px; line-height: 1.55; margin-bottom: 14px; }
+  .dep-label { font-size: 10px; letter-spacing: 1.4px; color: #9db8e8; font-weight: 700; margin: 12px 0 7px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    flex: 1 1 auto; border: 1px solid rgba(255,255,255,.25); cursor: pointer; border-radius: 999px;
+    padding: 9px 10px; font-size: 13px; font-weight: 800; color: #cfddf7; background: rgba(255,255,255,.07);
+    text-align: center; white-space: nowrap;
+  }
+  .chip.sel { background: linear-gradient(180deg, #ffe98a, #ffb52e); border-color: transparent; color: #4a2400; box-shadow: 0 3px 0 #b95a00; }
+  .dep-now {
+    width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 999px; font-weight: 900; cursor: pointer;
+    background: linear-gradient(180deg, #37d67a, #149a4c); color: #fff; font-size: 16px; letter-spacing: .6px;
+    box-shadow: 0 4px 0 #0b6b32;
+  }
+  .dep-now:active { transform: translateY(2px); box-shadow: 0 2px 0 #0b6b32; }
+  .dep-cancel {
+    width: 100%; margin-top: 9px; padding: 11px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px;
+    font-weight: 800; cursor: pointer; background: transparent; color: #cfddf7; font-size: 14px;
+  }
+  .icon { flex: 0 0 48px; font-size: 18px; }
+  .msg { text-align: center; min-height: 24px; margin-top: 10px; font-weight: 700; color: #aef3c1; font-size: 15px; }
+  .foot { text-align: center; color: #7d93c4; font-size: 11.5px; margin-top: 8px; line-height: 1.55; }
+  .game-nav { text-align: center; margin-top: 16px; }
+  .game-nav .menu-btn { display: inline-block; padding: 9px 26px; border-radius: 999px; border: 1.5px solid rgba(255,233,138,.85); background: rgba(0,0,0,.38); color: #ffe98a; font-weight: 900; font-size: 14px; letter-spacing: 1.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: filter .15s ease, transform .15s ease; }
+  .game-nav .menu-btn:hover { filter: brightness(1.18); transform: translateY(-1px); }
+  .game-nav .other { margin-top: 10px; font-size: 12.5px; color: #7d93c4; }
+  .game-nav .other a { color: #7d93c4; text-decoration: none; }
+  .game-nav .other a:hover { text-decoration: underline; color: #ffe98a; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(2,6,24,.85); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .overlay.show { display: flex; }
+  .card { background: #0d2149; border: 2px solid rgba(255,200,80,.55); border-radius: 16px; max-width: 440px; width: 100%; padding: 18px; max-height: 88vh; overflow: auto; }
+  .card h2 { text-align: center; color: #ffe98a; margin-bottom: 10px; font-size: 20px; }
+  .card table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .card td, .card th { padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: center; }
+  .card p { font-size: 13px; color: #cfddf7; line-height: 1.6; margin-top: 10px; }
+  .close { width: 100%; margin-top: 14px; padding: 11px; border: none; border-radius: 999px; font-weight: 900; cursor: pointer;
+    background: linear-gradient(180deg, #ffe98a, #ffb52e); color: #4a2400; font-size: 15px; }
+  .bigwin { animation: bigwin .5s ease-in-out infinite alternate; }
+  @keyframes bigwin { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+  .donate-btn { font-size: 13px; font-weight: 900; letter-spacing: .6px; padding: 10px 4px; }
+  .don-note { text-align: center; }
+  .wallet-label { text-align: center; font-size: 11px; letter-spacing: 1.4px; font-weight: 700; opacity: .85; margin: 18px 0 8px; }
+  .wallet-addr { font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; text-align: center;
+    background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.5; }
+  .copy-btn { background: rgba(255,255,255,.1); color: #fff; border: 1.5px solid rgba(255,255,255,.45); }
+  .donate-btn { background: linear-gradient(180deg, #ffe98a, #ffb52e); border-color: transparent; color: #4a2400; box-shadow: 0 3px 0 #b95a00; }
+  .donate-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b95a00; }
+
+  /* Scatter lightning: bolt strikes the TOP of the scatter symbol */
+  .bolt-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+  .bolt-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bolt-flash { position: fixed; inset: 0; pointer-events: none; z-index: 59;
+    background: radial-gradient(circle at 50% 42%, rgba(235,245,255,.95) 0%, rgba(165,210,255,.55) 45%, rgba(110,160,255,.18) 75%, rgba(110,160,255,0) 100%);
+    animation: boltFlash .38s ease-out both; }
+  @keyframes boltFlash { 0% { opacity: 0; } 14% { opacity: var(--flash-o, .2); } 100% { opacity: 0; } }
+  .bolt-hit { position: fixed; pointer-events: none; z-index: 61; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.98) 0%, rgba(165,215,255,.85) 32%, rgba(90,140,255,.32) 58%, rgba(90,140,255,0) 72%);
+    animation: boltHit .5s ease-out both; }
+  @keyframes boltHit {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.35); }
+    18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+  }
+  .cell.zap { animation: zapTop .55s ease-out; }
+  @keyframes zapTop {
+    0% { box-shadow: 0 -16px 28px 9px rgba(170,215,255,.95), 0 0 16px 4px rgba(255,215,0,.75), inset 0 12px 18px rgba(255,255,255,.92); filter: brightness(1.7); }
+    100% { box-shadow: 0 0 16px 4px rgba(255,215,0,.75), inset 0 2px 0 rgba(255,255,255,.5); filter: brightness(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bolt-hit, .bolt-flash { animation-duration: .01s; }
+    .cell.zap { animation: none; }
+  }
+  /* Zeronom features (mobile-first) */
+  .feature-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px auto 4px;max-width:560px;width:100%;box-sizing:border-box;padding:0 6px}
+  .feat{flex:1 1 30%;min-height:44px;min-width:96px;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,215,0,.55);background:rgba(20,16,40,.85);color:#ffe97a;font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}
+  .feat.on{background:#ffd700;color:#241a00}
+  .feat:disabled{opacity:.55;cursor:default}
+  .records-panel{display:none;max-width:560px;width:calc(100% - 12px);box-sizing:border-box;margin:8px auto;padding:12px 14px;border-radius:14px;background:rgba(12,10,28,.92);border:1px solid rgba(255,215,0,.4);color:#fff;font-size:15px;text-align:left}
+  .records-panel.show{display:block}
+  .best-line{font-weight:900;color:#ffd700;font-size:16px}
+  .hist-title{margin-top:8px;font-weight:800}
+  .hist-list{margin:4px 0 0;padding-left:20px;line-height:1.5}
+  body.turbo .cell.drop{animation-duration:.14s}
+  .wc-share{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+  .wc-share button{min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid #ffd700;background:rgba(0,0,0,.55);color:#fff;font-weight:900;font-size:15px;cursor:pointer;touch-action:manipulation}
+  .wheel-card{text-align:center}
+  .wheel-wrap{position:relative;width:min(280px,78vw);height:min(280px,78vw);margin:12px auto}
+  .wheel-pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid #ffd700;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+  .wheel{position:absolute;inset:0;border-radius:50%;border:6px solid #ffd700;box-shadow:0 8px 30px rgba(0,0,0,.55),inset 0 0 0 4px rgba(0,0,0,.35);background:conic-gradient(#7b2ff7 0 45deg,#f107a3 45deg 90deg,#ff8c42 90deg 135deg,#ffd700 135deg 180deg,#14f195 180deg 225deg,#19b5fe 225deg 270deg,#9945ff 270deg 315deg,#ff3860 315deg 360deg)}
+  .wheel span{position:absolute;top:50%;left:50%;margin:-11px 0 0 -22px;width:44px;text-align:center;font-weight:900;font-size:15px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .wheel-result{font-size:16px;font-weight:800;min-height:22px}
+  @media (max-width:420px){.feat{flex-basis:30%;font-size:13px;min-width:88px}.records-panel{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ZERONOM<br>SCATTER CLASSIC</h1>
+  <div class="sub">Classic 5&times;3 slot &bull; 20 paylines &bull; 3+ SCATTER = 10 FREE SPINS</div>
+  <div class="banner" id="banner"></div>
+  <div class="board"><div class="grid" id="grid"></div><div class="paused-ind" id="pausedInd">&#9208; PAUSED</div></div>
+
+  <div class="panel">
+    <div class="stat"><div class="k">BALANCE dSNIPE</div><div class="v" id="balance">0</div></div>
+    <div class="stat"><div class="k">BET dSNIPE</div>
+      <div class="betrow">
+        <button class="betbtn" id="betMinus" aria-label="Decrease bet">&minus;</button>
+        <div class="v" id="bet">0</div>
+        <button class="betbtn" id="betPlus" aria-label="Increase bet">+</button>
+      </div>
+    </div>
+    <div class="stat"><div class="k">WIN dSNIPE</div><div class="v" id="win">0</div></div>
+  </div>
+
+  <div class="controls">
+    <button class="side" id="autoBtn">AUTO</button>
+    <button class="spin" id="spinBtn">SPIN</button>
+    <button class="side pause-btn" id="pauseBtn" disabled>&#9208; PAUSE</button>
+    <button class="side deposit-btn" id="depositBtn">DEPOSIT</button>
+    <button class="side donate-btn" id="donateBtn">DONATE</button>
+    <button class="side icon" id="infoBtn" aria-label="Info">&#9432;</button>
+    <button class="side icon" id="musicBtn" aria-label="Music">&#127925;</button>
+    <button class="side icon" id="soundBtn" aria-label="Sound">&#128266;</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="feature-bar">
+    <button class="feat" id="turboBtn">TURBO</button>
+    <button class="feat" data-auto="10">AUTO 10</button>
+    <button class="feat" data-auto="50">AUTO 50</button>
+    <button class="feat" data-auto="100">AUTO 100</button>
+    <button class="feat" id="dailyBtn">DAILY BONUS</button>
+    <button class="feat" id="recordsBtn">BEST / HISTORY</button>
+    <button class="feat" id="fsBtn" aria-label="Fullscreen">&#9974; FULLSCREEN</button>
+  </div>
+  <div class="records-panel" id="recordsPanel">
+    <div class="best-line" id="bestWinLine">BEST WIN: -</div>
+    <div class="hist-title">Recent wins</div>
+    <ul class="hist-list" id="histList"></ul>
+  </div>
+  <div class="overlay" id="wheelOverlay">
+    <div class="card wheel-card">
+      <h2>DAILY BONUS</h2>
+      <div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel" id="wheel">
+        <span style="transform:rotate(22.5deg) translateY(-92px)">5K</span><span style="transform:rotate(67.5deg) translateY(-92px)">10K</span><span style="transform:rotate(112.5deg) translateY(-92px)">25K</span><span style="transform:rotate(157.5deg) translateY(-92px)">50K</span><span style="transform:rotate(202.5deg) translateY(-92px)">100K</span><span style="transform:rotate(247.5deg) translateY(-92px)">250K</span><span style="transform:rotate(292.5deg) translateY(-92px)">500K</span><span style="transform:rotate(337.5deg) translateY(-92px)">1M</span>
+      </div></div>
+      <p class="wheel-result" id="wheelResult">Spin the wheel for free dSNIPE!</p>
+      <button class="dep-go" id="wheelSpinBtn">SPIN WHEEL</button>
+      <button class="close" id="wheelClose">CLOSE</button>
+      <p class="dep-note">Free play credits, once a day. Cannot be cashed out.</p>
+    </div>
+  </div>
+
+  <nav class="game-nav">
+    <a class="menu-btn" href="../index.html">&#127968; MENU</a>
+    <div class="other">Other games: <a href="../pays/index.html">Scatter Pays</a> &middot; <a href="../black/index.html">Scatter Black</a> &middot; <a href="../bom/index.html">Scatter Boom</a> &middot; <a href="https://zeronom-game.netlify.app/">12 Word Wallet Game</a></div>
+  </nav>
+  <div class="foot">
+    Fun game only &mdash; dSNIPE are play credits only, not real tokens and cannot be cashed out.<br>
+    build by zeronom
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h2>Paytable</h2>
+    <table id="payTable"></table>
+    <p>Numbers in the table are multiples of the <b>line bet</b> (total bet divided by 20) for 3 / 4 / 5 matching symbols in a row from the leftmost reel on one of the <b>20 fixed paylines</b>.</p>
+    <p><b>WILD &#127183;</b> substitutes for all regular symbols (not scatter) and also pays on its own at the highest value.</p>
+    <p><b>SCATTER &#127775;</b> pays anywhere: 3 = 2&times;, 4 = 10&times;, 5+ = 50&times; total bet, plus <b>10 free spins</b> with all line wins multiplied by 3. During free spins, 3+ scatters add 10 more free spins.</p>
+    <button class="close" id="closeBtn">CLOSE</button>
+  </div>
+</div>
+
+<div class="overlay" id="depositOverlay">
+  <div class="card">
+    <h2>DEPOSIT dSNIPE</h2>
+    <div class="dep-note">Play coin &mdash; free, cannot be cashed out for real money.</div>
+    <div class="dep-label">NETWORK</div>
+    <div class="chips" id="networkChips">
+      <button class="chip sel" data-network="SOLANA">SOLANA</button>
+      <button class="chip" data-network="BASE">BASE</button>
+      <button class="chip" data-network="BSC">BSC</button>
+    </div>
+    <div class="dep-label">AMOUNT</div>
+    <div class="chips" id="amountChips">
+      <button class="chip" data-amount="1">1 dSNIPE</button>
+      <button class="chip" data-amount="10">10 dSNIPE</button>
+      <button class="chip" data-amount="100">100 dSNIPE</button>
+      <button class="chip" data-amount="1000">1,000 dSNIPE</button>
+      <button class="chip sel" data-amount="10000">10,000 dSNIPE</button>
+      <button class="chip" data-amount="100000">100,000 dSNIPE</button>
+    </div>
+    <button class="dep-now" id="depositNowBtn">DEPOSIT NOW</button>
+    <button class="dep-cancel" id="depositCloseBtn">CLOSE</button>
+  </div>
+</div>
+
+<div class="overlay" id="donateOverlay">
+  <div class="card">
+    <h2>DONATE</h2>
+    <p class="don-note">Donations are voluntary gifts to support zeronom. They do not buy credits and give no rewards.</p>
+    <div class="wallet-label">EVM wallet (ETH / Base / BSC)</div>
+    <div class="wallet-addr" id="donateAddr">0xbb7ae3f19aafe374eecedec0d65611d445921826</div>
+    <button class="close copy-btn" id="donateCopy">COPY ADDRESS</button>
+    <button class="close" id="donateClose">CLOSE</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const COLS = 5, ROWS = 3, CELLS = COLS * ROWS;
+// 20 fixed paylines: row index (0 top, 1 middle, 2 bottom) for each reel
+const PAYLINES = [
+  [1,1,1,1,1], [0,0,0,0,0], [2,2,2,2,2], [0,1,2,1,0], [2,1,0,1,2],
+  [0,0,1,0,0], [2,2,1,2,2], [1,0,0,0,1], [1,2,2,2,1], [1,0,1,0,1],
+  [1,2,1,2,1], [0,1,1,1,0], [2,1,1,1,2], [1,1,0,1,1], [1,1,2,1,1],
+  [0,1,0,1,0], [2,1,2,1,2], [0,0,1,2,2], [2,2,1,0,0], [1,2,0,2,1]
+];
+const SYMBOLS = [
+  { id:"WILD",    sym:"\uD83C\uDCCF", label:"WILD",    w:4.5, pay:[10, 50, 250],    bg:"linear-gradient(160deg,#ff8ad8,#8b2ff7 55%,#4b21b8)" },
+  { id:"BTC",     sym:"\u20BF", label:"BTC",     w:2.5, pay:[5, 25, 100],     bg:"linear-gradient(160deg,#ffb52e,#f7931a 60%,#c96a00)" },
+  { id:"ETH",     sym:'<svg class="coinlogo eth" viewBox="0 0 100 100" aria-label="Ethereum" role="img"><path fill="#D9DEEF" d="M50 2 16 52l34-13z"/><path fill="#8A92B2" d="M50 2v37l34 13z"/><path fill="#8A92B2" d="M16 60l34 38V72z"/><path fill="#565F82" d="M84 60 50 98V72z"/></svg>', label:"ETH",     w:4,   pay:[3, 15, 60],      bg:"linear-gradient(160deg,#9db4ff,#627eea 60%,#3d55b8)" },
+  { id:"SOL",     sym:'<svg class="coinlogo sol" viewBox="0 0 100 88" aria-label="Solana" role="img"><defs><linearGradient id="solGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset=".55" stop-color="#19B5FE"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><path fill="url(#solGrad)" d="M22 4h62L68 24H6z"/><path fill="url(#solGrad)" d="M6 34h62l16 20H22z"/><path fill="url(#solGrad)" d="M22 64h62L68 84H6z"/></svg>', label:"SOL",     w:5.5, pay:[2.5, 10, 40],    bg:"linear-gradient(160deg,#3b1d6e,#1c1038 60%,#0d0a1f)" },
+  { id:"DOGE",    sym:"\u00D0", label:"DOGE",    w:7,   pay:[2, 8, 30],       bg:"linear-gradient(160deg,#f2d38a,#c2a633 60%,#8f7414)" },
+  { id:"XRP",     sym:"\u2715", label:"XRP",     w:8.5, pay:[1.5, 6, 25],     bg:"linear-gradient(160deg,#c9d4e3,#7d8ca3 60%,#4d5a70)" },
+  { id:"ADA",     sym:"\u20B3", label:"ADA",     w:10,  pay:[1.2, 5, 20],     bg:"linear-gradient(160deg,#6ea8ff,#2f6fe4 60%,#17479e)" },
+  { id:"GEM",     sym:"\uD83D\uDC8E", label:"GEM", w:12,  pay:[1, 4, 15],     bg:"linear-gradient(160deg,#7ef0ff,#22b8e6 60%,#0d7ea8)" },
+  { id:"STAR",    sym:"\u2B50", label:"STAR",    w:16,  pay:[0.8, 3, 12],     bg:"linear-gradient(160deg,#ffe066,#f5b301 60%,#b97e00)" },
+  { id:"BELL",    sym:"\uD83D\uDD14", label:"BELL", w:27, pay:[0.6, 2.5, 10],  bg:"linear-gradient(160deg,#ffb3c7,#f06292 60%,#b81f5c)" },
+  { id:"SCATTER", sym:"\uD83C\uDF1F", label:"SCATTER", w:3, pay:null,          bg:"linear-gradient(160deg,#fff3b0,#ffd700 55%,#e09a00)" }
+];
+const BY_ID = Object.fromEntries(SYMBOLS.map(s => [s.id, s]));
+const TOTAL_W = SYMBOLS.reduce((a, s) => a + s.w, 0);
+const BETS = [100, 200, 500, 1000, 2000, 5000, 10000];
+
+let balance = 1000000, betIdx = 2, grid = [], busy = false, auto = false, autoLeft = 0, autoTotal = 0, soundOn = true;
+let freeSpins = 0, fsTotal = 0;
+
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("en-US");
+// Quick stop: pressing STOP fast-forwards the current spin to its result.
+// Pending sleeps resolve at once and new sleeps are near-instant while
+// quickStop is set; it resets at the start of every spin.
+let quickStop = false;
+let turboOn = false;
+try { turboOn = sessionStorage.getItem("zeronomTurbo") === "on"; } catch (e) {}
+// Pause: pressing PAUSE freezes the sequence mid-spin. Pending sleeps hold
+// their remaining time and resume exactly where they left off; the grid,
+// pending result and balances are untouched.
+let paused = false;
+const sleepers = new Set();
+let pauseWaiters = [];
+function waitWhilePaused() {
+  return paused ? new Promise(r => pauseWaiters.push(r)) : Promise.resolve();
+}
+const sleep = ms => new Promise(resolve => {
+  if (quickStop) { setTimeout(resolve, 10); return; }
+  let remaining = turboOn ? Math.max(10, ms * 0.35) : ms, started = 0, timer = null;
+  const done = () => { sleepers.delete(done); resolve(); };
+  const arm = () => {
+    if (quickStop) { done(); return; }
+    if (paused) { waitWhilePaused().then(arm); return; }
+    started = Date.now();
+    timer = setTimeout(done, remaining);
+  };
+  done.cancel = () => { if (timer) clearTimeout(timer); timer = null; done(); };
+  done.hold = () => {
+    if (timer) {
+      clearTimeout(timer); timer = null;
+      remaining = Math.max(0, remaining - (Date.now() - started));
+      waitWhilePaused().then(arm);
+    }
+  };
+  sleepers.add(done);
+  arm();
+});
+function setPaused(v) {
+  paused = v;
+  if (paused) [...sleepers].forEach(d => d.hold());
+  else { const w = pauseWaiters; pauseWaiters = []; w.forEach(r => r()); }
+  updatePauseUI();
+}
+function updatePauseUI() {
+  const btn = $("pauseBtn");
+  if (btn) {
+    btn.disabled = !busy;
+    btn.innerHTML = paused ? "&#9654; RESUME" : "&#9208; PAUSE";
+    btn.classList.toggle("on", paused);
+  }
+  const ind = $("pausedInd");
+  if (ind) ind.classList.toggle("show", paused);
+  document.body.classList.toggle("paused", paused);
+}
+function setQuickStop() {
+  quickStop = true;
+  if (paused) setPaused(false); // STOP while paused: unpause first, never deadlock
+  [...sleepers].forEach(d => d.cancel());
+}
+
+function randSymbol() {
+  let r = Math.random() * TOTAL_W;
+  for (const s of SYMBOLS) { r -= s.w; if (r < 0) return s.id; }
+  return "BELL";
+}
+function newGrid() { return Array.from({ length: CELLS }, randSymbol); }
+
+function render(cells, winSet, spinCols) {
+  const g = $("grid"); g.innerHTML = "";
+  cells.forEach((id, i) => {
+    const s = BY_ID[id];
+    const d = document.createElement("div");
+    d.className = "cell"
+      + (id === "SCATTER" ? " scatter" : "")
+      + (id === "WILD" ? " wild" : "")
+      + (winSet && winSet.has(i) ? " win" : "")
+      + (spinCols && spinCols.has(i % COLS) ? " spinning" : "");
+    d.style.background = s.bg;
+    d.innerHTML = '<div class="sym">' + s.sym + '</div><div class="lbl">' + s.label + "</div>";
+    g.appendChild(d);
+  });
+}
+
+function updatePanel(winVal) {
+  $("balance").textContent = fmt(balance);
+  $("bet").textContent = fmt(BETS[betIdx]);
+  if (winVal !== undefined) $("win").textContent = fmt(winVal);
+}
+function banner(t) { $("banner").textContent = t || ""; }
+function msg(t) { $("msg").textContent = t || ""; }
+
+let audioCtx = null;
+function beep(freq, dur, type, vol) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.06, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) { /* sound is optional */ }
+}
+const sSpin = () => { beep(520, .12, "triangle"); setTimeout(() => beep(760, .12, "triangle"), 90); };
+const sStop = () => beep(320, .09, "square", .045);
+const sWin  = () => { [660, 880, 1100].forEach((f, i) => setTimeout(() => beep(f, .16, "sine", .07), i * 95)); };
+const sScatter = () => { sFanfare(); lightningStorm(); };
+// --- Scatter signature sounds (synthesized, no audio files; respects mute) ---
+function tone(freq, dur, type, vol, delay, slideTo) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t0 = audioCtx.currentTime + (delay || 0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.07, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  } catch (e) { /* sound is optional */ }
+}
+// Deep thud + rising chime each time a scatter lands; pitch climbs per scatter.
+const sScatterLand = (n) => {
+  const notes = [523, 659, 784, 1046, 1318, 1568, 2093];
+  tone(110, .28, "sine", .16, 0, 42);                       // dentuman
+  tone(notes[Math.min(n - 1, notes.length - 1)], .3, "triangle", .09, .02);
+  tone(notes[Math.min(n - 1, notes.length - 1)] * 2, .18, "sine", .04, .05);
+};
+// Tense anticipation once 2 scatters are in and more reels are still to come.
+const sAnticipation = () => {
+  tone(196, .85, "sawtooth", .028, 0, 784);                 // rising tension
+  tone(392, .85, "triangle", .035, 0, 1568);
+  [0, .28, .52].forEach((d, i) => tone(82, .16, "sine", .13, d, 48)); // heartbeat
+};
+// Free-spin fanfare.
+const sFanfare = () => {
+  tone(98, .4, "sine", .16, 0, 40);
+  [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .34, "triangle", .09, i * .13));
+  [1046, 1318, 1568].forEach(f => tone(f, .55, "sine", .06, .68));
+};
+// Big-win jingle.
+const sBigWin = () => {
+  tone(98, .45, "sine", .16, 0, 40);
+  [784, 988, 1175, 1568, 1175, 1568, 2093].forEach((f, i) => tone(f, .3, "triangle", .09, i * .14));
+  [1568, 2093, 2637].forEach(f => tone(f, .7, "sine", .06, 1.0));
+};
+
+// --- Background music: original WebAudio synthesis, no audio files ---
+// Starts on first user interaction (autoplay policy); separate MUSIC mute.
+let musicOn = true;
+try { musicOn = sessionStorage.getItem("zeronomMusic") !== "off"; } catch (e) {}
+let musicFast = false, musicStarted = false, musicStep = 0, musicNextT = 0, musicTimer = null, musicGain = null;
+function musicCtx() {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  if (!musicGain) { musicGain = audioCtx.createGain(); musicGain.gain.value = 0.3; musicGain.connect(audioCtx.destination); }
+  return audioCtx;
+}
+function mPluck(freq, t, amp, decay, harm) {
+  const ctx = audioCtx;
+  [[1, 1, 1], [2, 0.45, 1.8], [3, 0.22, 2.6]].forEach(([m, a, d]) => {
+    if (m > 1 && !harm) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = freq * m;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(amp * a, 0.0002), t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2 / (decay * d));
+    o.connect(g).connect(musicGain);
+    o.start(t); o.stop(t + 3.4 / (decay * d));
+  });
+}
+function mDrum(t, amp) {
+  const ctx = audioCtx, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(195, t);
+  o.frequency.exponentialRampToValueAtTime(55, t + 0.22);
+  g.gain.setValueAtTime(amp, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+  o.connect(g).connect(musicGain);
+  o.start(t); o.stop(t + 0.36);
+}
+function mGong(t, amp, freqs) {
+  const ctx = audioCtx;
+  freqs.forEach(f => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(amp / freqs.length, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+    o.connect(g).connect(musicGain);
+    o.start(t); o.stop(t + 2.3);
+  });
+}
+function mWood(t, amp) {
+  const ctx = audioCtx, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "sine"; o.frequency.value = 880;
+  g.gain.setValueAtTime(amp, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  o.connect(g).connect(musicGain);
+  o.start(t); o.stop(t + 0.09);
+}
+
+// Festive Chinese pentatonic (G A B D E): pipa-style plucked melody with
+// tremolo echo, low drum, guzheng glissando, coin sparkle and gong.
+const MUSIC_SCALE = [392.0, 440.0, 493.88, 587.33, 659.25, 783.99, 880.0, 987.77, 1174.66];
+const MUSIC_MELODY = [4,5,6,5,4,3,4,5,4,3,2,3,4,4,5,6,8,7,6,5,6,5,4,3,4,5,4,3,2,1,2,3];
+function musicScheduleStep(i, t, stepDur) {
+  const f = MUSIC_SCALE[MUSIC_MELODY[i]];
+  mPluck(f, t, 0.085, 5.0, true);
+  mPluck(f, t + stepDur * 0.25, 0.035, 5.0, false);       // pipa tremolo echo
+  mDrum(t, i % 2 === 0 ? 0.10 : 0.04);
+  if (musicFast && i % 2 === 1) mWood(t + stepDur * 0.5, 0.03); // extra percussion in free spins
+  if (i % 8 === 0) {
+    mPluck(MUSIC_SCALE[0] / 2, t, 0.06, 2.5, true);       // bass pluck
+    for (let k = 0; k < 6; k++) mPluck(MUSIC_SCALE[k + 1], t + k * 0.06, 0.028, 6.0, false); // glissando
+  }
+  if (i % 8 === 7) {                                        // coin sparkle
+    mPluck(1567.98, t + stepDur * 0.5, 0.024, 9.0, false);
+    mPluck(2093.0, t + stepDur * 0.5 + 0.07, 0.024, 9.0, false);
+  }
+  if (i === 0) mGong(t, 0.055, [261.6, 392.4, 523.9, 698.5]);
+  if (i === 16) mGong(t, 0.045, [261.6, 392.4, 523.9, 698.5]);
+}
+
+function musicTick() {
+  if (!musicOn || !audioCtx) return;
+  const stepDur = musicFast ? 0.42 : 0.5;
+  while (musicNextT < audioCtx.currentTime + 0.35) {
+    if (musicNextT < audioCtx.currentTime) musicNextT = audioCtx.currentTime + 0.05;
+    musicScheduleStep(musicStep, musicNextT, stepDur);
+    musicStep = (musicStep + 1) % 32;
+    musicNextT += stepDur;
+  }
+}
+function musicStart() {
+  if (musicStarted || !musicOn) return;
+  try {
+    musicCtx();
+    musicStarted = true;
+    musicStep = 0;
+    musicNextT = audioCtx.currentTime + 0.08;
+    musicTimer = setInterval(musicTick, 90);
+    musicTick();
+  } catch (e) { /* music is optional */ }
+}
+function musicStop() {
+  musicStarted = false;
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+}
+["pointerdown", "keydown", "touchstart"].forEach(ev =>
+  document.addEventListener(ev, () => musicStart(), { passive: true }));
+
+// --- Tiered win celebration: BIG WIN >=15x bet, MEGA WIN >=35x, MAX WIN >=500x ---
+// Pure presentation: never changes balance or result. Click/tap skips.
+function winTier(amount, bet) {
+  if (!bet || amount < bet * 15) return 0;
+  if (amount >= bet * 500) return 3;
+  if (amount >= bet * 35) return 2;
+  return 1;
+}
+const WIN_CSS = `
+.win-celebrate{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,5,0,.45);cursor:pointer;overflow:hidden}
+.win-celebrate .wc-title{font-weight:900;letter-spacing:2px;text-align:center;color:#ffd700;text-shadow:0 0 18px rgba(255,180,0,.9),0 4px 0 #b96a00,0 8px 24px rgba(0,0,0,.6);animation:wcGrow .55s cubic-bezier(.2,1.6,.4,1) both}
+.win-celebrate.tier1 .wc-title{font-size:clamp(44px,11vw,84px)}
+.win-celebrate.tier2 .wc-title{font-size:clamp(54px,13vw,104px);color:#ffe97a;text-shadow:0 0 30px rgba(255,200,0,1),0 0 60px rgba(255,140,0,.8),0 5px 0 #b96a00}
+.win-celebrate.tier3 .wc-title{font-size:clamp(60px,15vw,124px);background:linear-gradient(180deg,#fff6c9,#ffd700 45%,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent;animation:wcGrow .55s cubic-bezier(.2,1.6,.4,1) both,wcPulse .7s .55s ease-in-out infinite alternate}
+.win-celebrate .wc-amount{margin-top:10px;font-size:clamp(26px,6vw,44px);font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.win-celebrate .wc-hint{margin-top:14px;font-size:13px;color:rgba(255,255,255,.75)}
+.wc-coin{position:absolute;top:-40px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd700 55%,#c98a00);box-shadow:0 2px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#8a5a00;animation:wcFall linear forwards}
+.wc-confetti{position:absolute;top:-16px;width:9px;height:15px;animation:wcFall linear forwards}
+@keyframes wcGrow{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes wcPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes wcFall{to{transform:translateY(112vh) rotate(560deg)}}
+`;
+let winCssDone = false;
+function winFanfare(tier) {
+  if (!soundOn) return;
+  tone(98, .45, "sine", .16, 0, 40);
+  const notes = tier >= 3 ? [523,659,784,1046,1318,1568,2093] : tier === 2 ? [523,659,784,1046,1318,1568] : [523,659,784,1046];
+  notes.forEach((f, i) => tone(f, .36, "triangle", .09, i * .13));
+  [1046,1318,1568].forEach(f => tone(f, .6, "sine", .06, notes.length * .13));
+  if (tier >= 2) [1568,2093,2637].forEach(f => tone(f, .7, "sine", .05, notes.length * .13 + .35));
+}
+async function winCelebration(amount, bet) {
+  const tier = winTier(amount, bet);
+  if (!tier) return;
+  const label = tier === 3 ? "MAX WIN" : tier === 2 ? "MEGA WIN" : "BIG WIN";
+  if (!winCssDone) { const st = document.createElement("style"); st.textContent = WIN_CSS; document.head.appendChild(st); winCssDone = true; }
+  const ov = document.createElement("div");
+  ov.className = "win-celebrate tier" + tier;
+  ov.innerHTML = '<div class="wc-title">' + label + '</div><div class="wc-amount">0 dSNIPE</div><div class="wc-share"><button data-share="x">SHARE ON X</button><button data-share="wa">SHARE ON WHATSAPP</button></div><div class="wc-hint">tap to continue</div>';
+  document.body.appendChild(ov);
+  wireShareButtons(ov, label, amount, bet);
+  const amtEl = ov.querySelector(".wc-amount");
+  const dur = reducedMotion ? 700 : tier === 3 ? 4200 : tier === 2 ? 3400 : 2600;
+  let musicWasOn = false;
+  if (tier === 3 && musicStarted) { musicWasOn = true; musicStop(); }
+  winFanfare(tier);
+  if (tier >= 2 && !reducedMotion) { try { lightningStorm(); } catch (e) {} }
+  if (tier === 3 && !reducedMotion) setTimeout(() => { try { lightningStorm(); } catch (e) {} }, 900);
+  if (!reducedMotion) {
+    const coins = tier === 3 ? 90 : tier === 2 ? 55 : 34;
+    for (let i = 0; i < coins; i++) {
+      const c = document.createElement("div");
+      c.className = "wc-coin"; c.textContent = "Z";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
+      c.style.animationDelay = (Math.random() * (dur / 1000 - 1.2)) + "s";
+      ov.appendChild(c);
+    }
+    if (tier >= 2) {
+      const colors = ["#ffd700","#ff5d8f","#4dd0ff","#7CFC00","#ff8c42","#c77dff"];
+      for (let i = 0; i < 70; i++) {
+        const c = document.createElement("div");
+        c.className = "wc-confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = colors[i % colors.length];
+        c.style.animationDuration = (1.8 + Math.random() * 1.8) + "s";
+        c.style.animationDelay = (Math.random() * (dur / 1000 - 1.2)) + "s";
+        ov.appendChild(c);
+      }
+    }
+  }
+  await new Promise(resolve => {
+    const t0 = Date.now();
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      amtEl.textContent = fmt(amount) + " dSNIPE";
+      ov.remove();
+      if (musicWasOn) musicStart();
+      resolve();
+    };
+    ov.addEventListener("pointerdown", finish);
+    const iv = setInterval(() => {
+      const p = Math.min(1, (Date.now() - t0) / (dur * 0.75));
+      amtEl.textContent = fmt(amount * p) + " dSNIPE";
+      if (p >= 1) clearInterval(iv);
+    }, 40);
+    setTimeout(() => { clearInterval(iv); finish(); }, dur);
+  });
+}
+// --- Scatter lightning: bolt strikes the TOP of the scatter symbol ---
+const reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function boltLayer() {
+  let l = document.querySelector(".bolt-layer");
+  if (!l) { l = document.createElement("div"); l.className = "bolt-layer"; document.body.appendChild(l); }
+  return l;
+}
+function lightningStrike(cellIndex, n) {
+  try {
+    const el = document.querySelectorAll("#grid .cell")[cellIndex];
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const tx = r.left + r.width / 2, ty = r.top + 2; // top edge of the scatter symbol
+    el.classList.remove("zap"); void el.offsetWidth; el.classList.add("zap");
+    setTimeout(() => el.classList.remove("zap"), 600);
+    if (reducedMotion) return;
+    const power = Math.min(n || 1, 5);
+    const layer = boltLayer();
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
+    // one jagged path from above down to the top of the symbol
+    const pts = [], segs = 7;
+    let x = tx + (Math.random() * 90 - 45);
+    pts.push([x, -10]);
+    for (let i = 1; i < segs; i++) {
+      const y = (ty + 10) * i / segs - 10;
+      x += (tx - x) * (i / segs) * 0.55 + (Math.random() * 44 - 22);
+      pts.push([x, y]);
+    }
+    pts.push([tx, ty]);
+    const drawBolt = (points, width, color, opacity) => {
+      const pl = document.createElementNS(NS, "polyline");
+      pl.setAttribute("points", points.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
+      pl.setAttribute("fill", "none");
+      pl.setAttribute("stroke", color);
+      pl.setAttribute("stroke-width", width);
+      pl.setAttribute("stroke-linejoin", "round");
+      pl.setAttribute("stroke-linecap", "round");
+      pl.setAttribute("opacity", opacity);
+      pl.style.filter = "drop-shadow(0 0 6px rgba(140,190,255,.95)) drop-shadow(0 0 16px rgba(80,130,255,.7))";
+      svg.appendChild(pl);
+    };
+    drawBolt(pts, 5 + power * 1.7, "rgba(110,170,255,.55)", .85); // outer glow
+    drawBolt(pts, 1.8 + power * .8, "#ffffff", 1);                 // white core
+    if (power >= 2) { // forked branch from mid-bolt
+      const mid = pts[3];
+      const dir = Math.random() < .5 ? -1 : 1;
+      drawBolt([mid,
+        [mid[0] + dir * (26 + power * 7), mid[1] + (ty - mid[1]) * .45],
+        [mid[0] + dir * (14 + power * 5), mid[1] + (ty - mid[1]) * .8]],
+        1.4 + power * .5, "rgba(190,225,255,.9)", .8);
+    }
+    layer.appendChild(svg);
+    // whole-screen flash, brighter with each scatter
+    const flash = document.createElement("div");
+    flash.className = "bolt-flash";
+    flash.style.setProperty("--flash-o", Math.min(.10 + power * .07, .45));
+    layer.appendChild(flash);
+    setTimeout(() => flash.remove(), 420);
+    // glow burst centred on the strike point at the top of the symbol
+    const hit = document.createElement("div");
+    hit.className = "bolt-hit";
+    const size = 52 + power * 17;
+    hit.style.width = size + "px"; hit.style.height = size + "px";
+    hit.style.left = tx + "px"; hit.style.top = ty + "px";
+    layer.appendChild(hit);
+    setTimeout(() => { svg.remove(); hit.remove(); }, 480);
+  } catch (e) { /* effect is optional */ }
+}
+// Free-spin storm: repeated strikes on the tops of the landed scatters.
+function lightningStorm() {
+  try {
+    const cells = [...document.querySelectorAll("#grid .cell")];
+    if (!cells.length) return;
+    const sc = cells.map((el, i) => el.classList.contains("scatter") ? i : -1).filter(i => i >= 0);
+    const targets = sc.length ? sc : [Math.floor(cells.length / 2)];
+    const strikes = Math.max(4, targets.length + 2);
+    for (let k = 0; k < strikes; k++) {
+      const idx = targets[k % targets.length];
+      setTimeout(() => lightningStrike(idx, Math.min(k + 1, 5)), k * 115);
+    }
+  } catch (e) { /* effect is optional */ }
+}
+// Schedule landing thuds for the scatters on the initial grid (drop games),
+// in column order to match the drop animation; anticipation after the 2nd.
+function scatterLandingSounds(cells, colDelayMs) {
+  const sorted = cells.slice().sort((a, b) => (a % COLS) - (b % COLS) || a - b);
+  sorted.forEach((cell, k) => {
+    setTimeout(() => { sScatterLand(k + 1); lightningStrike(cell, k + 1); }, 140 + (cell % COLS) * colDelayMs + k * 110);
+  });
+  if (sorted.length >= 2) {
+    const second = sorted[1];
+    setTimeout(sAnticipation, 140 + (second % COLS) * colDelayMs + 110 + 160);
+  }
+}
+
+
+async function countWin(from, to) {
+  const steps = 14;
+  for (let i = 1; i <= steps; i++) {
+    if (quickStop) break;
+    $("win").textContent = fmt(from + (to - from) * i / steps);
+    await sleep(28);
+  }
+  $("win").textContent = fmt(to);
+}
+
+// value of one line: return the best {pay (multiple of line bet), count}
+function evalLine(ids) {
+  let wilds = 0;
+  while (wilds < COLS && ids[wilds] === "WILD") wilds++;
+  let best = { pay: 0, count: 0 };
+  if (wilds >= 3) best = { pay: BY_ID.WILD.pay[wilds - 3], count: wilds };
+  if (wilds < COLS && ids[wilds] !== "SCATTER") {
+    const target = ids[wilds];
+    let count = 0;
+    while (count < COLS && (ids[count] === target || ids[count] === "WILD")) count++;
+    if (count >= 3) {
+      const pay = BY_ID[target].pay[count - 3];
+      if (pay > best.pay) best = { pay, count };
+    }
+  }
+  return best;
+}
+
+async function animateReels(finalGrid) {
+  sSpin();
+  const stopAt = [520, 700, 880, 1060, 1240]; // reels stop one by one, ~180ms apart
+  const stopped = [false, false, false, false, false];
+  let scattersLanded = 0, anticipationPlayed = false;
+  let elapsed = 0, lastTick = performance.now();
+  while (!stopped.every(Boolean)) {
+    if (quickStop) break; // land all reels at once
+    await waitWhilePaused(); // hold the current frame while paused
+    const nowTick = performance.now();
+    // cap the delta so paused time does not advance the stop schedule
+    elapsed += Math.min(nowTick - lastTick, 100);
+    lastTick = nowTick;
+    const spinCols = new Set();
+    const display = finalGrid.slice();
+    for (let c = 0; c < COLS; c++) {
+      if (!stopped[c] && elapsed >= stopAt[c]) {
+        stopped[c] = true; sStop();
+        // scatter landing thud(s) for this reel, pitch climbing per scatter
+        for (let r = 0; r < ROWS; r++) {
+          if (finalGrid[r * COLS + c] === "SCATTER") { scattersLanded++; sScatterLand(scattersLanded); const zi = r * COLS + c, zn = scattersLanded; setTimeout(() => lightningStrike(zi, zn), 40); }
+        }
+        // anticipation: 2+ scatters in while later reels still spin
+        if (scattersLanded >= 2 && !anticipationPlayed && !stopped.every(Boolean)) {
+          anticipationPlayed = true; sAnticipation();
+        }
+      }
+      if (!stopped[c]) {
+        spinCols.add(c);
+        for (let r = 0; r < ROWS; r++) display[r * COLS + c] = randSymbol();
+      }
+    }
+    render(display, null, spinCols);
+    if (!stopped.every(Boolean)) await sleep(70);
+  }
+  render(finalGrid, null, null);
+  // quick-stop: reels landed at once, still play any unheard scatter thuds
+  const scatterIdx = finalGrid.map((id, i) => id === "SCATTER" ? i : -1).filter(i => i >= 0);
+  while (scattersLanded < scatterIdx.length) {
+    scattersLanded++;
+    const n = scattersLanded, zi = scatterIdx[n - 1];
+    setTimeout(() => { sScatterLand(n); lightningStrike(zi, n); }, (n - 1) * 140);
+  }
+}
+
+async function playSpin(inFree) {
+  quickStop = false; // STOP fast-forwards one spin at a time
+  const bet = BETS[betIdx];
+  const lineBet = bet / PAYLINES.length;
+  grid = newGrid();
+  await animateReels(grid);
+  await sleep(160);
+
+  let lineWin = 0;
+  const winCells = new Set(), winLines = [];
+  PAYLINES.forEach((line, li) => {
+    const ids = line.map((row, c) => grid[row * COLS + c]);
+    const res = evalLine(ids);
+    if (res.pay > 0) {
+      lineWin += res.pay * lineBet;
+      winLines.push(li + 1);
+      for (let c = 0; c < res.count; c++) winCells.add(line[c] * COLS + c);
+    }
+  });
+  if (inFree) lineWin *= 3;
+
+  const scatterCells = [];
+  grid.forEach((id, i) => { if (id === "SCATTER") scatterCells.push(i); });
+  const scatters = scatterCells.length;
+  const scatterPay = scatters >= 5 ? 50 * bet : scatters === 4 ? 10 * bet : scatters === 3 ? 2 * bet : 0;
+
+  const total = lineWin + scatterPay;
+  if (winCells.size || scatters >= 3) {
+    const highlight = new Set(winCells);
+    if (scatters >= 3) scatterCells.forEach(i => highlight.add(i));
+    render(grid, highlight, null);
+  }
+  if (total > 0) {
+    if (scatters >= 3) sScatter(); else sWin();
+    await countWin(0, total);
+    await sleep(420);
+  }
+
+  const parts = [];
+  if (winLines.length) parts.push("Lines " + winLines.join(", ") + " win!");
+  if (scatters >= 3) parts.push(scatters + " SCATTER!");
+  if (parts.length) msg(parts.join(" "));
+  else if (!inFree) msg("No win yet, try again!");
+  else msg("");
+
+  return { win: total, scatters };
+}
+
+async function runFreeSpins() {
+  freeSpins = 10; fsTotal = 0;
+  banner("\uD83C\uDF1F FREE SPINS STARTED \uD83C\uDF1F");
+  musicFast = true;
+  sScatter();
+  await sleep(1100);
+  while (freeSpins > 0) {
+    banner("FREE SPIN \u2022 " + freeSpins + " left \u2022 total win " + fmt(fsTotal));
+    freeSpins--;
+    updatePanel(0);
+    const res = await playSpin(true);
+    fsTotal += res.win;
+    balance += res.win;
+    updatePanel(res.win);
+    if (res.scatters >= 3) {
+      freeSpins += 10;
+      msg("Retrigger! +10 free spin");
+      sScatter();
+      await sleep(800);
+    }
+    banner("FREE SPIN \u2022 " + freeSpins + " left \u2022 total win " + fmt(fsTotal));
+    await sleep(420);
+  }
+  musicFast = false;
+  banner("");
+  msg("Total free spin win: " + fmt(fsTotal) + " dSNIPE!");
+  recordWin(fsTotal, BETS[betIdx]); await winCelebration(fsTotal, BETS[betIdx]);
+}
+
+async function spinOnce() {
+  const bet = BETS[betIdx];
+  if (balance < bet) {
+    msg("Insufficient balance. Topped up with 1,000,000 credits \u2014 good luck!");
+    balance += 1000000; updatePanel();
+    await sleep(700);
+  }
+  balance -= bet; updatePanel(0); msg("");
+  const res = await playSpin(false);
+  balance += res.win; updatePanel(res.win);
+  recordWin(res.win, BETS[betIdx]); await winCelebration(res.win, BETS[betIdx]);
+  if (res.scatters >= 3) await runFreeSpins();
+  updatePanel();
+}
+
+async function mainLoop() {
+  if (busy) return;
+  busy = true;
+  quickStop = false;
+  setPaused(false);
+  if (typeof setControls === "function") setControls();
+  else { $("spinBtn").textContent = "STOP"; $("spinBtn").classList.add("stopping"); }
+  while (true) {
+    if (auto && balance < (typeof effBet === "function" ? effBet() : BETS[betIdx])) {
+      auto = false; autoLeft = 0; updateAutoBtn();
+      msg("Auto stopped: insufficient balance.");
+      break;
+    }
+    await spinOnce(); // includes free-spin round + win overlay: auto pauses through both
+    if (!auto) break;
+    autoLeft--; updateAutoBtn();
+    if (autoLeft <= 0) { auto = false; updateAutoBtn(); break; }
+    await sleep(turboOn ? 120 : 350);
+    if (!auto) break;
+  }
+  busy = false;
+  quickStop = false;
+  setPaused(false);
+  if (typeof setControls === "function") setControls();
+  else { $("spinBtn").textContent = "SPIN"; $("spinBtn").classList.remove("stopping"); }
+}
+
+$("pauseBtn").addEventListener("click", () => {
+  if (!busy) return; // PAUSE only works while a sequence is running
+  setPaused(!paused);
+});
+$("spinBtn").addEventListener("click", () => {
+  if (busy) { setQuickStop(); return; } // STOP: fast-forward the current spin
+  auto = false; autoLeft = 0; updateAutoBtn();
+  mainLoop();
+});
+$("autoBtn").addEventListener("click", () => { if (auto) stopAuto(true); else startAuto(10); });
+$("betMinus").addEventListener("click", () => { if (!busy && betIdx > 0) { betIdx--; updatePanel(); } });
+$("betPlus").addEventListener("click", () => { if (!busy && betIdx < BETS.length - 1) { betIdx++; updatePanel(); } });
+$("soundBtn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  $("soundBtn").innerHTML = soundOn ? "&#128266;" : "&#128263;";
+});
+$("musicBtn").textContent = musicOn ? "\uD83C\uDFB5" : "\uD83D\uDD07";
+$("musicBtn").addEventListener("click", () => {
+  musicOn = !musicOn;
+  try { sessionStorage.setItem("zeronomMusic", musicOn ? "on" : "off"); } catch (e) {}
+  $("musicBtn").textContent = musicOn ? "\uD83C\uDFB5" : "\uD83D\uDD07";
+  if (musicOn) musicStart(); else musicStop();
+});
+$("infoBtn").addEventListener("click", () => $("overlay").classList.add("show"));
+$("closeBtn").addEventListener("click", () => $("overlay").classList.remove("show"));
+$("overlay").addEventListener("click", e => { if (e.target === $("overlay")) $("overlay").classList.remove("show"); });
+
+// dSNIPE play-coin deposit (free, no real transfer)
+let depositAmount = 10000;
+function selectChip(container, btn) {
+  container.querySelectorAll(".chip").forEach(c => c.classList.remove("sel"));
+  btn.classList.add("sel");
+}
+$("networkChips").addEventListener("click", e => {
+  const btn = e.target.closest(".chip");
+  if (btn) selectChip($("networkChips"), btn);
+});
+$("amountChips").addEventListener("click", e => {
+  const btn = e.target.closest(".chip");
+  if (!btn) return;
+  selectChip($("amountChips"), btn);
+  depositAmount = Number(btn.dataset.amount);
+});
+$("depositBtn").addEventListener("click", () => $("depositOverlay").classList.add("show"));
+$("depositCloseBtn").addEventListener("click", () => $("depositOverlay").classList.remove("show"));
+$("depositOverlay").addEventListener("click", e => { if (e.target === $("depositOverlay")) $("depositOverlay").classList.remove("show"); });
+$("depositNowBtn").addEventListener("click", () => {
+  balance += depositAmount;
+  updatePanel();
+  $("depositOverlay").classList.remove("show");
+  msg("Deposit of " + fmt(depositAmount) + " dSNIPE successful (play coin)");
+  sWin();
+});
+
+// paytable
+$("payTable").innerHTML =
+  "<tr><th>Symbol</th><th>3</th><th>4</th><th>5</th></tr>" +
+  SYMBOLS.filter(s => s.pay).map(s =>
+    "<tr><td>" + s.sym + " " + s.label + "</td><td>" + s.pay[0] + "&times;</td><td>" +
+    s.pay[1] + "&times;</td><td>" + s.pay[2] + "&times;</td></tr>").join("");
+
+grid = newGrid();
+render(grid, null, null);
+updatePanel(0);
+
+// donation modal (voluntary gifts only; no credits or rewards)
+(function () {
+  var ov = document.getElementById("donateOverlay");
+  document.getElementById("donateBtn").addEventListener("click", function () { ov.classList.add("show"); });
+  document.getElementById("donateClose").addEventListener("click", function () { ov.classList.remove("show"); });
+  ov.addEventListener("click", function (e) { if (e.target === ov) ov.classList.remove("show"); });
+  var copyBtn = document.getElementById("donateCopy");
+  copyBtn.addEventListener("click", function () {
+    var addr = document.getElementById("donateAddr").textContent.trim();
+    function done() {
+      copyBtn.textContent = "COPIED!";
+      setTimeout(function () { copyBtn.textContent = "COPY ADDRESS"; }, 1600);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = addr; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(done, fallback);
+    } else { fallback(); }
+  });
+})();
+// --- Zeronom features: turbo, counted auto, best/history, daily bonus wheel, share, fullscreen ---
+const GAME_SLUG = "classic", GAME_NAME = "Zeronom Scatter Classic";
+const LS_BEST = "zeronom_best_" + GAME_SLUG, LS_HIST = "zeronom_hist_" + GAME_SLUG, LS_DAILY = "zeronom_daily_" + GAME_SLUG;
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function todayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function recordWin(amount, bet) {
+  if (!amount || amount <= 0) return;
+  const mult = bet ? Math.round(amount / bet * 10) / 10 : 0;
+  const entry = { amount: Math.round(amount), mult: mult, date: todayKey() };
+  const best = lsGet(LS_BEST, null);
+  if (!best || entry.amount > best.amount) lsSet(LS_BEST, entry);
+  const hist = lsGet(LS_HIST, []); hist.unshift(entry); lsSet(LS_HIST, hist.slice(0, 10));
+  renderRecords();
+}
+function renderRecords() {
+  const best = lsGet(LS_BEST, null), hist = lsGet(LS_HIST, []);
+  const b = $("bestWinLine"), h = $("histList");
+  if (b) b.textContent = best ? ("BEST WIN: " + fmt(best.amount) + " dSNIPE (" + best.mult + "x) - " + best.date) : "BEST WIN: no wins yet - good luck!";
+  if (h) h.innerHTML = hist.length ? hist.map(e => "<li>" + fmt(e.amount) + " dSNIPE (" + e.mult + "x) - " + e.date + "</li>").join("") : "<li>No wins recorded yet.</li>";
+}
+function shareWin(label, amount, bet) {
+  const mult = bet ? Math.round(amount / bet) : 0;
+  const text = "I just hit a " + label + " " + mult + "x (" + fmt(amount) + " dSNIPE) on " + GAME_NAME + "! Play free:";
+  const url = "https://zeronom.itch.io/zeronom-games";
+  return {
+    text: text, url: url,
+    x: "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url),
+    wa: "https://wa.me/?text=" + encodeURIComponent(text + " " + url)
+  };
+}
+function wireShareButtons(ov, label, amount, bet) {
+  ov.querySelectorAll("[data-share]").forEach(btn => {
+    btn.addEventListener("pointerdown", e => e.stopPropagation());
+    btn.addEventListener("click", e => {
+      e.stopPropagation(); e.preventDefault();
+      const s = shareWin(label, amount, bet);
+      window.open(btn.dataset.share === "wa" ? s.wa : s.x, "_blank", "noopener");
+    });
+  });
+}
+function updateAutoBtn() {
+  const b = $("autoBtn");
+  if (b) { b.classList.toggle("on", auto); b.textContent = auto ? ("STOP " + autoLeft) : "AUTO"; }
+  document.querySelectorAll("[data-auto]").forEach(x => x.classList.toggle("on", auto && Number(x.dataset.auto) === autoTotal));
+}
+function stopAuto(fast) {
+  auto = false; autoLeft = 0; updateAutoBtn();
+  if (fast && busy) setQuickStop();
+}
+function startAuto(n) {
+  if (auto) { stopAuto(true); return; }
+  if (busy) return;
+  auto = true; autoLeft = n; autoTotal = n; updateAutoBtn(); mainLoop();
+}
+function updateTurboBtn() {
+  const b = $("turboBtn");
+  if (b) { b.classList.toggle("on", turboOn); b.textContent = turboOn ? "TURBO ON" : "TURBO"; }
+  document.body.classList.toggle("turbo", turboOn);
+}
+// Daily bonus wheel
+const WHEEL_PRIZES = [5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+const WHEEL_W = [30, 25, 18, 12, 7, 4, 2.5, 1.5];
+function pickPrize() {
+  let r = Math.random() * 100;
+  for (let i = 0; i < WHEEL_PRIZES.length; i++) { r -= WHEEL_W[i]; if (r < 0) return i; }
+  return 0;
+}
+function dailyClaimed() { return lsGet(LS_DAILY, "") === todayKey(); }
+function msToMidnight() { const n = new Date(), m = new Date(n); m.setHours(24,0,0,0); return m - n; }
+function updateDailyBtn() {
+  const b = $("dailyBtn"); if (!b) return;
+  if (dailyClaimed()) {
+    const ms = msToMidnight(), hh = Math.floor(ms/3600000), mm = Math.floor(ms%3600000/60000);
+    b.disabled = true; b.textContent = "DAILY BONUS " + hh + "h " + String(mm).padStart(2,"0") + "m";
+  } else { b.disabled = false; b.textContent = "DAILY BONUS"; }
+}
+let wheelSpinning = false, wheelDeg = 0;
+function openWheel() {
+  const ov = $("wheelOverlay"); if (!ov) return;
+  $("wheelResult").textContent = dailyClaimed() ? "Already claimed today. Come back tomorrow!" : "Spin the wheel for free dSNIPE!";
+  $("wheelSpinBtn").disabled = dailyClaimed() || wheelSpinning;
+  ov.classList.add("show");
+}
+function spinWheel() {
+  if (wheelSpinning || dailyClaimed()) return;
+  wheelSpinning = true;
+  lsSet(LS_DAILY, todayKey()); // claim first: a second claim today is refused
+  const idx = pickPrize(), prize = WHEEL_PRIZES[idx];
+  const seg = 360 / WHEEL_PRIZES.length;
+  const target = 360 * 6 + (360 - (idx * seg + seg / 2));
+  wheelDeg += target - (wheelDeg % 360);
+  const wheel = $("wheel");
+  wheel.style.transition = reducedMotion ? "none" : "transform 4s cubic-bezier(.12,.8,.08,1)";
+  wheel.style.transform = "rotate(" + wheelDeg + "deg)";
+  $("wheelSpinBtn").disabled = true;
+  $("wheelResult").textContent = "Spinning...";
+  setTimeout(() => {
+    wheelSpinning = false;
+    balance += prize; updatePanel();
+    $("wheelResult").textContent = "You won " + fmt(prize) + " dSNIPE free credits!";
+    msg("Daily bonus: +" + fmt(prize) + " dSNIPE!");
+    try { winFanfare(1); } catch (e) {}
+    updateDailyBtn();
+  }, reducedMotion ? 60 : 4100);
+}
+(function initFeatures() {
+  document.querySelectorAll("[data-auto]").forEach(b => b.addEventListener("click", () => startAuto(Number(b.dataset.auto))));
+  const tb = $("turboBtn");
+  if (tb) tb.addEventListener("click", () => {
+    turboOn = !turboOn;
+    try { sessionStorage.setItem("zeronomTurbo", turboOn ? "on" : "off"); } catch (e) {}
+    updateTurboBtn();
+  });
+  updateTurboBtn(); updateAutoBtn(); renderRecords(); updateDailyBtn();
+  setInterval(updateDailyBtn, 30000);
+  const rb = $("recordsBtn"), rp = $("recordsPanel");
+  if (rb && rp) rb.addEventListener("click", () => { rp.classList.toggle("show"); renderRecords(); });
+  const db = $("dailyBtn"); if (db) db.addEventListener("click", openWheel);
+  const ws = $("wheelSpinBtn"); if (ws) ws.addEventListener("click", spinWheel);
+  const wc = $("wheelClose"); if (wc) wc.addEventListener("click", () => $("wheelOverlay").classList.remove("show"));
+  const wo = $("wheelOverlay"); if (wo) wo.addEventListener("click", e => { if (e.target === wo && !wheelSpinning) wo.classList.remove("show"); });
+  const fb = $("fsBtn");
+  if (fb) {
+    if (!document.documentElement.requestFullscreen) fb.style.display = "none";
+    fb.addEventListener("click", () => {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else { const p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => msg("Fullscreen is not available here.")); }
+      } catch (e) { msg("Fullscreen is not available here."); }
+    });
+  }
+})();
+</script>
+</body>
+</html>
