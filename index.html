@@ -38,11 +38,23 @@ background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff8a1c);box-shadow:0 4px 
 .menu .bonus .gm-d{color:#6b3a00;font-weight:600}
 .gm-note{margin-top:14px}
 @media(max-width:360px){.hero{height:230px}.menu{gap:8px}.menu .gm-t{font-size:14px}}
+
+.wallet{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px;border:1.5px solid rgba(255,200,80,.7);
+border-radius:12px;background:rgba(8,47,95,.75)}
+.wallet .info{flex:1;min-width:0;font-size:13px;color:#bfdbfe;line-height:1.4;word-break:break-all}
+.wallet .info b{color:#ffe98a;font-size:14px}
+.wallet button{width:auto;flex:none;padding:10px 14px;border-radius:999px}
+#disconnectBtn{background:#7f1d1d}
 </style></head>
 <body><div class="w">
 <img class="hero" src="cover.jpg" alt="Catsniper Game cover" loading="eager">
 <h3 style="font-size:26px;color:#ffe98a">🎮 CATSNIPER GAME</h3>
 <div class="s">Free crypto games hub. Play credits (dSNIPE) only, no real money.</div>
+<div class="wallet" id="walletBar">
+<div class="info" id="walletInfo">Wallet not connected</div>
+<button id="connectBtn" type="button">CONNECT WALLET</button>
+<button id="disconnectBtn" type="button" style="display:none">DISCONNECT</button>
+</div>
 <nav class="menu">
 <a class="gm-link" href="word/index.html"><span class="gm-t">🔤 12 WORD GAME</span><span class="gm-d">Memorize 12 words in 20 seconds, tap them back in order</span></a>
 <a class="gm-link" href="pays/index.html"><span class="gm-t">🌟 SCATTER PAYS</span><span class="gm-d">6×5 scatter pays, multiplier orbs, 15 free spins</span></a>
@@ -63,5 +75,70 @@ try {
     await sdk.actions.ready();
   }
 } catch (e) {}
+</script>
+
+<script type="module">
+const TOKEN="0x7525ea950c5b53dcf6fc15e7dc9cb5e8b204fa44";
+const info=document.getElementById("walletInfo"), cBtn=document.getElementById("connectBtn"), dBtn=document.getElementById("disconnectBtn");
+let provider=null, account=null;
+async function getProvider(){
+  if(window.parent!==window){
+    try{ const {sdk}=await import("https://esm.sh/@farcaster/miniapp-sdk");
+      if(sdk.wallet&&sdk.wallet.getEthereumProvider) return await sdk.wallet.getEthereumProvider();
+    }catch(e){}
+  }
+  return window.ethereum||null;
+}
+function short(a){return a.slice(0,6)+"…"+a.slice(-4)}
+function show(){
+  if(account){ info.innerHTML="<b>"+short(account)+"</b><br><span id='bal'>$defisniper: …</span>";
+    cBtn.style.display="none"; dBtn.style.display=""; }
+  else{ info.textContent="Wallet not connected"; cBtn.style.display=""; dBtn.style.display="none"; }
+}
+async function balance(){
+  if(!provider||!account) return;
+  try{
+    const data="0x70a08231"+"000000000000000000000000"+account.slice(2).toLowerCase();
+    const [raw,dec]=await Promise.all([
+      provider.request({method:"eth_call",params:[{to:TOKEN,data},"latest"]}),
+      provider.request({method:"eth_call",params:[{to:TOKEN,data:"0x313ce567"},"latest"]})]);
+    const d=parseInt(dec,16)||18, v=BigInt(raw);
+    const whole=v/(10n**BigInt(d)), frac=(v%(10n**BigInt(d))).toString().padStart(d,"0").slice(0,2);
+    const el=document.getElementById("bal");
+    if(el) el.textContent="$defisniper: "+whole.toLocaleString("en-US")+"."+frac;
+  }catch(e){ const el=document.getElementById("bal"); if(el) el.textContent="$defisniper: switch to Base to view"; }
+}
+async function connect(){
+  provider=await getProvider();
+  if(!provider){ info.textContent="No wallet found. Open in Farcaster or install a Base wallet."; return; }
+  try{
+    const accs=await provider.request({method:"eth_requestAccounts"});
+    if(!accs||!accs[0]) return;
+    account=accs[0];
+    try{ await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x2105"}]}); }catch(e){}
+    localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
+    show(); balance();
+    if(provider.on){ provider.on("accountsChanged",a=>{ account=a&&a[0]?a[0]:null;
+      if(account) localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
+      else localStorage.removeItem("catsniper-wallet");
+      show(); balance(); }); }
+  }catch(e){ info.textContent="Connection cancelled."; }
+}
+function disconnect(){
+  account=null; localStorage.removeItem("catsniper-wallet"); show();
+}
+cBtn.addEventListener("click",connect);
+dBtn.addEventListener("click",disconnect);
+(async()=>{
+  try{ const saved=JSON.parse(localStorage.getItem("catsniper-wallet")||"null");
+    if(saved&&saved.address){ provider=await getProvider();
+      if(provider){ const accs=await provider.request({method:"eth_accounts"}).catch(()=>[]);
+        if(accs&&accs.map(a=>a.toLowerCase()).includes(saved.address.toLowerCase())){
+          account=saved.address; show(); balance(); return; } }
+      localStorage.removeItem("catsniper-wallet");
+    }
+  }catch(e){}
+  show();
+})();
 </script>
 </body></html>
