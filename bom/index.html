@@ -204,6 +204,24 @@
   .wheel span{position:absolute;top:50%;left:50%;margin:-11px 0 0 -22px;width:44px;text-align:center;font-weight:900;font-size:15px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
   .wheel-result{font-size:16px;font-weight:800;min-height:22px}
   @media (max-width:420px){.feat{flex-basis:30%;font-size:13px;min-width:88px}.records-panel{font-size:14px}}
+
+  /* Narrow screens (phone / Farcaster miniapp): the single controls row
+     (AUTO DEPOSIT DONATE SPIN PAUSE info music sound) has a min-content
+     width of ~560px, so the right-hand icon buttons overflowed off-screen.
+     Two rows instead: SPIN+AUTO+PAUSE, then DEPOSIT+DONATE+icons. */
+  .controls > *, .controls2 > * { min-width: 0; }
+  @media (max-width: 600px) {
+    .controls { flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .controls .spin { order: 1; flex: 1 1 52%; padding: 14px 6px; }
+    .controls #autoBtn { order: 2; flex: 1 1 20%; }
+    .controls .pause-btn { order: 3; flex: 1 1 20%; white-space: normal; }
+    .controls .deposit, .controls .deposit-btn, .controls #depositBtn { order: 4; flex: 1 1 26%; }
+    .controls .donate-btn { order: 5; flex: 1 1 26%; }
+    .controls .icon { order: 6; flex: 1 1 12%; max-width: 56px; min-height: 44px; padding: 10px 2px; }
+    .controls .side, .controls .deposit { padding-left: 2px; padding-right: 2px; font-size: 12.5px; }
+    .controls2 { flex-wrap: wrap; }
+    .controls2 > * { flex: 1 1 45%; }
+  }
 </style>
 </head>
 <body>
