@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Catsniper Zombie Defense</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:#fff;min-height:100vh;background:radial-gradient(1200px 700px at 50% -10%,#2a3a0a 0%,#162005 55%,#0d0312 100%);display:flex;justify-content:center;padding:20px 12px 28px}
+.wrap{width:100%;max-width:640px}
+h1{text-align:center;font-size:clamp(28px,7vw,42px);letter-spacing:1px;background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff7b1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
+.sub{text-align:center;color:#e8d9f2;font-size:14px;margin:7px 0 16px;line-height:1.55}
+.hud{display:flex;gap:10px;margin-bottom:10px}
+.box{flex:1;background:rgba(20,10,40,.78);border:1.5px solid rgba(255,200,80,.45);border-radius:14px;padding:8px 6px 7px;text-align:center}
+.lbl{font-size:10.5px;font-weight:800;letter-spacing:1.6px;color:#d8c8e8}
+.val{font-size:clamp(19px,5.4vw,25px);font-weight:900;color:#ffe98a}
+canvas{width:100%;aspect-ratio:4/5;display:block;border-radius:16px;border:1.5px solid rgba(255,200,80,.5);background:#160a24;touch-action:none;cursor:crosshair}
+.btns{display:flex;gap:10px;margin-top:12px}
+button{flex:1;padding:14px;border:0;border-radius:14px;font-size:16px;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#ffe98a,#ffb52e);color:#4a2400}
+button.ghost{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,200,80,.5)}
+.foot{text-align:center;color:#c9b8d8;font-size:13px;margin-top:16px;line-height:1.6}
+#msg{text-align:center;min-height:24px;font-weight:800;color:#7CFC9A;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>🧟 ZOMBIE DEFENSE</h1>
+<div class="sub">Zombies march to your base. Stop them all!<br>僵尸向基地进军，阻止它们！</div>
+<div class="hud">
+<div class="box"><div class="lbl">SCORE 分数</div><div class="val" id="score">0</div></div>
+<div class="box"><div class="lbl" id="midLbl">TIME 时间</div><div class="val" id="time">60</div></div>
+<div class="box"><div class="lbl">BEST 最高</div><div class="val" id="best">0</div></div>
+</div>
+<canvas id="cv" width="640" height="800"></canvas>
+<div id="msg">Tap START. 点击开始！</div>
+<div class="btns"><button id="start">▶ START 开始</button><button class="ghost" onclick="location.href='../index.html'">🏠 MENU 菜单</button></div>
+<div class="foot">Free play only, no real money. 免费畅玩，无真钱。<br>build by defisniper</div>
+</div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let playing=false,score=0,timeLeft=60,items=[],shots=[],scope={x:320,y:400},last=0,spawnT=0,timer=null,combo=0,extra=3;
+let best=+localStorage.getItem('zombieBest')||0;document.getElementById('best').textContent=best;
+
+function spawn(){const hp=Math.random()<.25?2:1;items.push({x:660,y:90+Math.random()*620,r:38,hp,vx:-(55+Math.random()*75+score/60)});}
+function update(dt){spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.45,1.15-score/2500);}
+ for(const t of items)t.x+=t.vx*dt;
+ const before=items.length;items=items.filter(t=>t.x>70);
+ const leaked=before-items.length;
+ if(leaked){extra-=leaked;document.getElementById('time').textContent='❤️'.repeat(Math.max(0,extra));
+  document.getElementById('msg').textContent='🧟 Zombie reached base! 僵尸到达基地！';
+  if(extra<=0)endGame('💀 Base fallen! 基地陷落！');}}
+function draw(){baseDraw('#1a2a05','#0c1602');
+ ctx.fillStyle='rgba(255,200,80,.25)';ctx.fillRect(0,0,64,800);
+ ctx.font='44px serif';ctx.textAlign='center';ctx.fillText('🏰',32,410);
+ for(const t of items){ctx.font='64px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🧟',t.x,t.y);
+  if(t.hp>1){ctx.fillStyle='#ff4757';ctx.fillRect(t.x-26,t.y-48,52,7);ctx.fillStyle='#7CFC9A';ctx.fillRect(t.x-26,t.y-48,26*t.hp,7);}}
+ scopeDraw();overlay('ZOMBIE DEFENSE');}
+function shoot(){let hit=-1,hd=1e9;items.forEach((t,i)=>{const d=Math.hypot(t.x-scope.x,t.y-scope.y);if(d<t.r+12&&d<hd){hd=d;hit=i;}});
+ const msg=document.getElementById('msg');
+ if(hit>=0){const t=items[hit];t.hp--;
+  if(t.hp<=0){score+=150;items.splice(hit,1);msg.textContent='💥 Zombie down! 击倒僵尸 +150';}
+  else msg.textContent='Hit! 再打一次！';}
+ else msg.textContent='Miss! 未命中';
+ document.getElementById('score').textContent=score;}
+
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*640/r.width,y:(e.clientY-r.top)*800/r.height};}
+cv.addEventListener('pointermove',e=>{scope=pos(e);if(!playing)draw();});
+cv.addEventListener('pointerdown',e=>{scope=pos(e);if(!playing)return;shots.push({x:scope.x,y:scope.y,r:6,a:1});shoot();});
+function baseDraw(c1,c2){ctx.clearRect(0,0,640,800);const g=ctx.createLinearGradient(0,0,0,800);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,640,800);
+ctx.strokeStyle='rgba(255,255,255,.06)';for(let i=0;i<640;i+=64){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,800);ctx.stroke();}for(let i=0;i<800;i+=64){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(640,i);ctx.stroke();}
+for(const s of shots){ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.strokeStyle='rgba(255,233,138,'+s.a+')';ctx.lineWidth=3;ctx.stroke();}}
+function scopeDraw(){ctx.strokeStyle='#7CFC9A';ctx.lineWidth=3;ctx.beginPath();ctx.arc(scope.x,scope.y,40,0,7);ctx.stroke();
+ctx.beginPath();ctx.moveTo(scope.x-54,scope.y);ctx.lineTo(scope.x-12,scope.y);ctx.moveTo(scope.x+12,scope.y);ctx.lineTo(scope.x+54,scope.y);
+ctx.moveTo(scope.x,scope.y-54);ctx.lineTo(scope.x,scope.y-12);ctx.moveTo(scope.x,scope.y+12);ctx.lineTo(scope.x,scope.y+54);ctx.stroke();
+ctx.beginPath();ctx.arc(scope.x,scope.y,3,0,7);ctx.fillStyle='#7CFC9A';ctx.fill();}
+function overlay(t){if(!playing){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,640,800);ctx.fillStyle='#ffe98a';ctx.font='900 42px sans-serif';ctx.textAlign='center';ctx.fillText(t,320,380);ctx.font='700 24px sans-serif';ctx.fillStyle='#fff';ctx.fillText('Tap START 开始',320,425);}}
+function loop(ts){if(!playing)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;update(dt);
+shots=shots.filter(s=>(s.r+=260*dt,s.a-=.03,s.a>0));draw();requestAnimationFrame(loop);}
+function endGame(txt){clearInterval(timer);playing=false;if(score>best){best=score;localStorage.setItem('zombieBest',best);document.getElementById('best').textContent=best;}
+document.getElementById('msg').textContent=txt+' Final score '+score+' 最终分数 '+score;draw();}
+document.getElementById('start').onclick=()=>{score=0;timeLeft=9999;items=[];shots=[];combo=0;extra=3;playing=true;last=performance.now();spawnT=0;
+document.getElementById('score').textContent=0;document.getElementById('time').textContent='❤️❤️❤️';
+document.getElementById('msg').textContent='Shoot! 射击！';clearInterval(timer);document.getElementById('midLbl').textContent='BASE 基地';
+timer=setInterval(()=>{timeLeft--;if(false)document.getElementById('time').textContent=timeLeft;if(timeLeft<=0)endGame('⏰ Time up! 时间到！');},1000);
+requestAnimationFrame(loop);};
+draw();
+</script></body></html>
