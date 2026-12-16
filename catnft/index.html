@@ -36,11 +36,15 @@
     font-size:14px;font-weight:800;cursor:pointer;margin-top:10px}
   #status{font-size:13.5px;color:#c7d2f2;text-align:center;margin-top:12px;min-height:20px;line-height:1.6;word-break:break-word}
   #status a{color:#8ab4ff}
-  .coll{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-  .coll figure{margin:0;width:76px;text-align:center;cursor:pointer}
-  .coll figure:active img{border-color:#ffe98a}
-  .coll img{width:76px;height:76px;border-radius:10px;border:1.5px solid #3b4a7d}
-  .coll figcaption{font-size:11px;color:#9fb0d8;margin-top:3px;word-break:break-word}
+  .coll{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .coll figure{margin:0;width:94px;text-align:center;padding:7px;border:1.5px solid #26325c;border-radius:12px;background:#0b1020}
+  .coll figure.sel{border-color:#ffe98a;box-shadow:0 0 0 2px #ffb52e}
+  .coll img{width:76px;height:76px;border-radius:10px;border:1.5px solid #3b4a7d;cursor:pointer}
+  .coll figcaption{font-size:11px;color:#9fb0d8;margin-top:3px;word-break:break-word;line-height:1.45}
+  .coll .selBtn,.coll .mintBtn{width:100%;margin-top:6px;padding:7px 3px;border-radius:8px;font-size:11.5px;font-weight:900;cursor:pointer}
+  .coll .selBtn{background:#1e40af;color:#fff;border:1px solid #60a5fa}
+  .coll .mintBtn{background:linear-gradient(180deg,#ffe98a,#ffb52e);color:#4a2400;border:0}
+  .coll .mintBtn:disabled{opacity:.6;cursor:not-allowed;background:#334155;color:#cbd5e1}
   .foot{text-align:center;font-size:13px;color:#7c8cbc;margin-top:18px;line-height:1.7}
   .foot a{color:#8ab4ff}
 </style>
@@ -77,6 +81,7 @@
 
   <div class="card" id="collCard" style="display:none">
     <div class="lbl">MY CATS 我的猫咪</div>
+    <div style="font-size:12.5px;color:#9fb0d8;line-height:1.55">Select a saved cat, then mint it. Minted cats are locked so they cannot be minted twice.<br>选择保存的猫咪后铸造。已铸造的猫咪会被锁定，避免重复铸造。</div>
     <div class="coll" id="coll"></div>
   </div>
 
@@ -108,6 +113,7 @@
   var t = { gender: 0, fur: 0, eyes: 0, acc: 1, glasses: 0, bg: 0, outfit: 1 };
   var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
   var statusEl = document.getElementById("status");
+  var selectedCat = -1, minting = false;
   function catName() {
     var n = (document.getElementById("catName").value || "")
       .replace(/[<>&"\\\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 24);
@@ -277,6 +283,7 @@
     ctx.fillText("🐱 " + name, 200, 374);
     ctx.restore();
     document.getElementById("rarity").textContent = rarity();
+    refreshMintState();
   }
 
   // ---- controls ----
@@ -345,39 +352,86 @@
     t.bg = Math.floor(p / 1920) % 6;
     t.outfit = Math.floor(p / 11520) % 6;
   }
+  function isMinted(c) { return !!(c && (c.minted || c.tx)); }
+  function currentMinted() {
+    var list = loadColl();
+    for (var i = 0; i < list.length; i++) {
+      if (isMinted(list[i]) && list[i].traits === packed() && list[i].name === catName()) return list[i];
+    }
+    return null;
+  }
+  function refreshMintState() {
+    var b = document.getElementById("mint");
+    if (!b) return;
+    if (selectedCat >= 0) {
+      var sel = loadColl()[selectedCat];
+      if (!sel || sel.traits !== packed() || sel.name !== catName()) {
+        selectedCat = -1;
+        Array.prototype.forEach.call(document.querySelectorAll("#coll figure"), function (fig) {
+          fig.classList.remove("sel");
+        });
+      }
+    }
+    var done = currentMinted();
+    if (minting) { b.disabled = true; return; }
+    if (done) {
+      b.disabled = true;
+      b.textContent = done.pending ? "⏳ MINT PENDING 铸造确认中" : "✅ ALREADY MINTED 已铸造";
+    } else {
+      b.disabled = false;
+      b.textContent = "🪙 MINT NFT 铸造";
+    }
+  }
   function loadSavedCat(i) {
     var c = loadColl()[i];
     if (!c) return;
+    selectedCat = i;
     unpack(c.traits);
     document.getElementById("catName").value = c.name || "Sniper Cat";
-    buildControls(); draw();
-    statusEl.textContent = c.tx
-      ? "Loaded your saved cat \"" + catName() + "\" — it was minted before, tap MINT NFT to mint it again. 已加载保存的猫咪，它之前已铸造，点击 MINT NFT 可再次铸造。"
-      : "Loaded your saved cat \"" + catName() + "\" — tap MINT NFT to mint it. 已加载保存的猫咪，点击 MINT NFT 铸造。";
+    buildControls(); draw(); showColl();
+    statusEl.textContent = isMinted(c)
+      ? "Selected \"" + catName() + "\" — already minted, so it is locked and cannot be minted again. Edit the name or traits to make a new cat. 已选择，它已铸造并被锁定，不能重复铸造。修改名字或特征可创建新猫咪。"
+      : "Selected \"" + catName() + "\" — tap MINT on this cat or MINT NFT above to mint it. 已选择，点击这只猫的 MINT 或上方 MINT NFT 铸造。";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function showColl() {
     var list = loadColl();
     document.getElementById("collCard").style.display = list.length ? "" : "none";
     document.getElementById("coll").innerHTML = list.map(function (c, i) {
-      return "<figure data-i='" + i + "' title='Tap to load 点击加载'><img src='" + c.img + "' alt='cat'><figcaption>" +
+      var done = isMinted(c);
+      return "<figure data-i='" + i + "'" + (i === selectedCat ? " class='sel'" : "") + ">" +
+        "<img src='" + c.img + "' alt='cat' title='Select 选择'><figcaption>" +
         String(c.name || "").replace(/[<>&"]/g, "") +
-        (c.tx ? "<br>✅ minted 已铸造" : "<br>👆 tap to mint 点击铸造") + "</figcaption></figure>";
+        (done ? (c.pending ? "<br>⏳ mint pending 确认中" : "<br>✅ minted 已铸造") : "<br>not minted 未铸造") +
+        "</figcaption>" +
+        "<button type='button' class='selBtn' data-sel='" + i + "'>👆 SELECT 选择</button>" +
+        "<button type='button' class='mintBtn' data-mint='" + i + "'" + (done ? " disabled" : "") + ">" +
+        (done ? (c.pending ? "⏳ PENDING" : "✅ MINTED 已铸造") : "🪙 MINT 铸造") + "</button></figure>";
     }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll("#coll figure"), function (fig) {
-      fig.addEventListener("click", function () { loadSavedCat(parseInt(fig.dataset.i, 10)); });
+    Array.prototype.forEach.call(document.querySelectorAll("#coll figure img, #coll .selBtn"), function (el) {
+      el.addEventListener("click", function () {
+        var fig = el.closest("figure");
+        loadSavedCat(parseInt(fig.dataset.i, 10));
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#coll .mintBtn"), function (btn) {
+      btn.addEventListener("click", function () {
+        var i = parseInt(btn.dataset.mint, 10);
+        if (isMinted(loadColl()[i])) return; // anti-double lock
+        loadSavedCat(i);
+        mintCat();
+      });
     });
   }
-  function saveCat(tx) {
+  function saveCat(tx, pending) {
     var list = loadColl();
-    if (tx) { // minting a previously saved cat: mark that entry, no duplicate
-      for (var i = 0; i < list.length; i++) {
-        if (!list[i].tx && list[i].traits === packed() && list[i].name === catName()) {
-          list[i].tx = tx;
-          localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
-          showColl();
-          return;
-        }
+    for (var i = 0; i < list.length; i++) { // same cat: update it, never duplicate
+      if (list[i].traits === packed() && list[i].name === catName()) {
+        if (tx) { list[i].tx = tx; list[i].minted = !pending; list[i].pending = !!pending; }
+        selectedCat = i;
+        localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
+        showColl(); refreshMintState();
+        return;
       }
     }
     var thumb = document.createElement("canvas");
@@ -385,15 +439,29 @@
     thumb.getContext("2d").drawImage(cv, 0, 0, 150, 150);
     list.unshift({
       name: catName(),
-      traits: packed(), tx: tx || "",
+      traits: packed(), tx: tx || "", minted: !!tx && !pending, pending: !!pending,
       img: thumb.toDataURL("image/jpeg", 0.72)
     });
+    selectedCat = 0;
     localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
-    showColl();
+    showColl(); refreshMintState();
+  }
+  function clearPendingMint(tx) { // tx failed on-chain: unlock so the player can retry
+    var list = loadColl();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].tx === tx && list[i].pending) {
+        list[i].tx = ""; list[i].minted = false; list[i].pending = false;
+      }
+    }
+    localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
+    showColl(); refreshMintState();
   }
   document.getElementById("save").addEventListener("click", function () {
+    var done = currentMinted();
     saveCat("");
-    statusEl.textContent = "Saved to My Cats 💾 Tap it in My Cats below anytime to load and mint it. 已保存到我的猫咪，随时点击下方猫咪即可加载并铸造。";
+    statusEl.textContent = done
+      ? "This cat is already minted and locked in My Cats — it cannot be minted again. 这只猫已铸造并锁定，不能重复铸造。"
+      : "Saved to My Cats 💾 Use SELECT and MINT on it below anytime. 已保存到我的猫咪，随时可用下方 SELECT 和 MINT。";
   });
   showColl();
 
@@ -421,8 +489,14 @@
   }
 
   var mintBtn = document.getElementById("mint");
-  mintBtn.addEventListener("click", function () {
-    mintBtn.disabled = true;
+  function mintCat() {
+    if (minting) return;
+    if (currentMinted()) { // anti-double: same name + traits already minted
+      statusEl.textContent = "This cat is already minted — it cannot be minted again. Edit the name or traits to make a new cat. 这只猫已铸造，不能重复铸造。修改名字或特征可创建新猫咪。";
+      refreshMintState();
+      return;
+    }
+    minting = true; refreshMintState();
     getProvider().then(function (p) {
       if (!p) throw new Error("No wallet found. Open in Farcaster or a Base wallet browser to mint. You can still download your cat PNG. 未找到钱包，请在 Farcaster 或 Base 钱包浏览器中打开铸造。你仍然可以下载猫咪图片。");
       statusEl.textContent = "Connecting wallet... 正在连接钱包...";
@@ -436,7 +510,7 @@
       if (!CONTRACT) {
         statusEl.innerHTML = "Wallet connected ✅ — mint contract is being prepared. " +
           "Save or download your cat now, mint opens soon!<br>钱包已连接 ✅ — 铸造合约准备中，先保存或下载你的猫咪，铸造即将开放！";
-        mintBtn.disabled = false;
+        minting = false; refreshMintState();
         return null;
       }
       var name = catName();
@@ -454,26 +528,29 @@
       });
     }).then(function (txHash) {
       if (!txHash) return;
+      saveCat(txHash, true); // lock immediately while confirming, anti-double
       var link = '<a href="https://basescan.org/tx/' + txHash + '" target="_blank" rel="noopener">' + txHash + "</a>";
       statusEl.innerHTML = "Mint sent! Waiting for confirmation... 铸造已发送，等待确认...<br>Tx: " + link;
       return waitReceipt(txHash, 20).then(function (receipt) {
         if (receipt && receipt.status === "0x1") {
-          saveCat(txHash);
-          mintBtn.textContent = "🎉 MINTED! MINT ANOTHER 已铸造！再铸造一只";
-          statusEl.innerHTML = "🎉 Your cat NFT \"" + catName() + "\" is minted to your wallet! 你的猫咪 NFT 已铸造到钱包！<br>Tx: " + link;
+          saveCat(txHash, false);
+          statusEl.innerHTML = "🎉 Your cat NFT \"" + catName() + "\" is minted to your wallet! It is now locked in My Cats and cannot be minted again. 你的猫咪 NFT 已铸造到钱包！它已在我的猫咪中锁定，不能重复铸造。<br>Tx: " + link;
         } else if (receipt) {
+          clearPendingMint(txHash);
           statusEl.innerHTML = "Mint transaction failed on-chain. Try again. 链上铸造失败，请重试。<br>Tx: " + link;
         } else {
-          statusEl.innerHTML = "Mint sent, confirmation is taking a while. Check the tx: 铸造已发送，确认需要一点时间，请查看交易：<br>" + link;
+          statusEl.innerHTML = "Mint sent, confirmation is taking a while. This cat stays locked meanwhile. Check the tx: 铸造已发送，确认需要一点时间，这只猫会保持锁定。请查看交易：<br>" + link;
         }
-        mintBtn.disabled = false;
+        minting = false; refreshMintState();
       });
     }).catch(function (err) {
-      mintBtn.disabled = false;
+      minting = false; refreshMintState();
       if (err && err.code === 4001) statusEl.textContent = "Mint cancelled in the wallet. Nothing was minted. 已在钱包中取消，未铸造任何 NFT。";
       else statusEl.textContent = err && err.message ? err.message : "Mint failed. Try again. 铸造失败，请重试。";
     });
-  });
+  }
+  mintBtn.addEventListener("click", mintCat);
+  refreshMintState();
 })();
 </script>
 </body>
