@@ -2,7 +2,11 @@
 
 Free crypto game hub — play credits only, no real money. Just fun!
 
-**Play now:** https://zeronom-game.netlify.app/
+**Play now:** https://sunarus.github.io/ · https://zeronom.itch.io/zeronom-games
+
+![Catsniper Game cover](cover.jpg)
+
+🎬 Promo video: 12 free games — scatter, mini games and 4 shooter games. Watch on Threads @zerocatsniper and itch.io Zeronom Games.
 
 ## Games
 
@@ -15,6 +19,10 @@ Free crypto game hub — play credits only, no real money. Just fun!
 | [Scatter Classic](https://zeronom-game.netlify.app/classic/) | Classic 5×3, 20 paylines, WILD and scatter free spins at 3× |
 | [Crypto Quiz](https://zeronom-game.netlify.app/quiz/) | 10 crypto questions per round, 20 seconds each |
 | [Memory Match](https://zeronom-game.netlify.app/memory/) | Flip and match crypto card pairs — easy, normal and hard |
+| Sniper Scope | Aim the scope and shoot moving targets |
+| Coin Shooter | Shoot falling coins and gems, avoid bombs |
+| Target Range | Fast pop-up targets, bullseye bonus |
+| Zombie Defense | Shoot zombies before they reach the base |
 | [Coin Catcher](https://zeronom-game.netlify.app/catch/) | Catch coins, gems and golden stars, dodge bombs — reach 9,000 points! |
 
 All scatter games start with 1,000,000 dSNIPE free play credits, with STOP and PAUSE buttons. No deposits, no withdrawals, no wallet connect.
