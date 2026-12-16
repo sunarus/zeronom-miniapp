@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zeronom Scatter Black</title>
+<title>Catsniper Scatter Black</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -156,7 +156,7 @@
     .bolt-hit, .bolt-flash { animation-duration: .01s; }
     .cell.zap { animation: none; }
   }
-  /* Zeronom features (mobile-first) */
+  /* Catsniper features (mobile-first) */
   .feature-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px auto 4px;max-width:560px;width:100%;box-sizing:border-box;padding:0 6px}
   .feat{flex:1 1 30%;min-height:44px;min-width:96px;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,215,0,.55);background:rgba(20,16,40,.85);color:#ffe97a;font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}
   .feat.on{background:#ffd700;color:#241a00}
@@ -180,7 +180,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>ZERONOM<br>SCATTER BLACK</h1>
+  <h1>CATSNIPER<br>SCATTER BLACK</h1>
   <div class="sub">Matching symbols on consecutive reels from the left = win &bull; 3+ SCATTER BLACK = 10 FREE SPINS</div>
   <div class="banner" id="banner"></div>
   <div class="board"><div class="grid" id="grid"></div><div class="paused-ind" id="pausedInd">&#9208; PAUSED</div></div>
@@ -287,7 +287,7 @@
 <div class="overlay" id="donateOverlay">
   <div class="card">
     <h2>DONATE</h2>
-    <p class="don-note">Donations are voluntary gifts to support zeronom. They do not buy credits and give no rewards.</p>
+    <p class="don-note">Donations are voluntary gifts to support catsniper. They do not buy credits and give no rewards.</p>
     <div class="wallet-label">EVM wallet (ETH / Base / BSC)</div>
     <div class="wallet-addr" id="donateAddr">0xbb7ae3f19aafe374eecedec0d65611d445921826</div>
     <button class="close copy-btn" id="donateCopy">COPY ADDRESS</button>
@@ -1039,8 +1039,8 @@ updatePanel(0);
     } else { fallback(); }
   });
 })();
-// --- Zeronom features: turbo, counted auto, best/history, daily bonus wheel, share, fullscreen ---
-const GAME_SLUG = "black", GAME_NAME = "Zeronom Scatter Black";
+// --- Catsniper features: turbo, counted auto, best/history, daily bonus wheel, share, fullscreen ---
+const GAME_SLUG = "black", GAME_NAME = "Catsniper Scatter Black";
 const LS_BEST = "zeronom_best_" + GAME_SLUG, LS_HIST = "zeronom_hist_" + GAME_SLUG, LS_DAILY = "zeronom_daily_" + GAME_SLUG;
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }

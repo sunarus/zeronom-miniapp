@@ -1,15 +1,15 @@
-# Zeronom Games — Farcaster Mini App (tahap tes)
+# Catsniper Game — Farcaster Mini App (tahap tes)
 
 Status: **tes bertahap di GitHub saja**. Belum live di Farcaster, belum di-sign siapa pun.
 itch.io dan Netlify tidak disentuh untuk fitur ini.
 
 ## Yang sudah disiapkan
 
-- `.well-known/farcaster.json` — template manifest: nama "Zeronom Games",
+- `.well-known/farcaster.json` — template manifest: nama "Catsniper Game",
   kategori `games`, subtitle/description tanpa emoji, homeUrl placeholder
   GitHub Pages. `accountAssociation` masih **kosong** (TODO di bawah).
 - `index.html` — meta embed `fc:miniapp` (gambar cover, tombol
-  "Play Zeronom Games", action `launch_miniapp`) dan script SDK
+  "Play Catsniper Game", action `launch_miniapp`) dan script SDK
   `@farcaster/miniapp-sdk` dengan guard: hanya jalan kalau di dalam iframe
   Farcaster (`window.parent !== window`), memanggil `actions.ready()`
   dalam try/catch. Di browser biasa tidak melakukan apa-apa dan tidak error.
