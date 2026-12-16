@@ -47,6 +47,7 @@
   .coll .mintBtn:disabled{opacity:.6;cursor:not-allowed;background:#334155;color:#cbd5e1}
   .coll .delBtn{background:#3b1220;color:#fda4af;border:1px solid #9f1239}
   .coll .delBtn:disabled{opacity:.55;cursor:not-allowed;background:#1e293b;color:#94a3b8;border-color:#334155}
+  .coll .delBtn.arm{background:#9f1239;color:#fff;border-color:#fda4af}
   .foot{text-align:center;font-size:13px;color:#7c8cbc;margin-top:18px;line-height:1.7}
   .foot a{color:#8ab4ff}
 </style>
@@ -116,6 +117,7 @@
   var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
   var statusEl = document.getElementById("status");
   var selectedCat = -1, minting = false;
+  var pendingDelete = -1, pendingDeleteTimer = null;
   function catName() {
     var n = (document.getElementById("catName").value || "")
       .replace(/[<>&"\\\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 24);
@@ -388,6 +390,7 @@
     var c = loadColl()[i];
     if (!c) return;
     selectedCat = i;
+    pendingDelete = -1;
     unpack(c.traits);
     document.getElementById("catName").value = c.name || "Sniper Cat";
     buildControls(); draw(); showColl();
@@ -409,8 +412,8 @@
         "<button type='button' class='selBtn' data-sel='" + i + "'>👆 SELECT 选择</button>" +
         "<button type='button' class='mintBtn' data-mint='" + i + "'" + (done ? " disabled" : "") + ">" +
         (done ? (c.pending ? "⏳ PENDING" : "✅ MINTED 已铸造") : "🪙 MINT 铸造") + "</button>" +
-        "<button type='button' class='delBtn' data-del='" + i + "'" + (done ? " disabled" : "") + ">" +
-        (done ? "🔒 DELETE 删除" : "🗑️ DELETE 删除") + "</button></figure>";
+        "<button type='button' class='delBtn" + (!done && i === pendingDelete ? " arm" : "") + "' data-del='" + i + "'" + (done ? " disabled" : "") + ">" +
+        (done ? "🔒 DELETE 删除" : (i === pendingDelete ? "⚠️ TAP AGAIN TO DELETE 再点一次删除" : "🗑️ DELETE 删除")) + "</button></figure>";
     }).join("");
     Array.prototype.forEach.call(document.querySelectorAll("#coll figure img, #coll .selBtn"), function (el) {
       el.addEventListener("click", function () {
@@ -436,7 +439,16 @@
           statusEl.textContent = "\"" + (c.name || "") + "\" is already minted, so it cannot be deleted. 已铸造的猫咪不能删除。";
           return;
         }
-        if (!window.confirm("Delete \"" + (c.name || "") + "\" from My Cats? This cat is not minted yet.\n删除这只未铸造的猫咪？")) return;
+        if (pendingDelete !== i) { // inline confirm: native confirm() is blocked in miniapp WebViews
+          pendingDelete = i;
+          clearTimeout(pendingDeleteTimer);
+          pendingDeleteTimer = setTimeout(function () { pendingDelete = -1; showColl(); }, 6000);
+          showColl();
+          statusEl.textContent = "Tap DELETE again to confirm deleting \"" + (c.name || "") + "\" from My Cats. 再点一次 DELETE 确认删除这只未铸造的猫咪。";
+          return;
+        }
+        clearTimeout(pendingDeleteTimer);
+        pendingDelete = -1;
         list.splice(i, 1);
         if (selectedCat === i) selectedCat = -1;
         else if (selectedCat > i) selectedCat--;
@@ -487,6 +499,27 @@
       : "Saved to My Cats 💾 Use SELECT and MINT on it below anytime. 已保存到我的猫咪，随时可用下方 SELECT 和 MINT。";
   });
   showColl();
+  (function resolvePending() { // a mint left "pending" (app closed) would lock delete+mint forever
+    var list = loadColl(), changed = false, jobs = [];
+    list.forEach(function (c) {
+      if (!c.pending || !c.tx) return;
+      jobs.push(fetch("https://mainnet.base.org", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getTransactionReceipt", params: [c.tx] })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        var rc = j && j.result;
+        if (!rc) return; // still pending on-chain, keep locked
+        if (rc.status === "0x1") { c.minted = true; c.pending = false; }
+        else { c.tx = ""; c.minted = false; c.pending = false; } // failed tx: unlock delete+mint
+        changed = true;
+      }).catch(function () {}));
+    });
+    if (jobs.length) Promise.all(jobs).then(function () {
+      if (!changed) return;
+      localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
+      showColl(); refreshMintState();
+    });
+  })();
 
   // ---- mint ----
   var provider = null, account = null;
