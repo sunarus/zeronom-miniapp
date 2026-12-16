@@ -59,8 +59,9 @@
 
   <div class="card">
     <div class="row">
-      <div class="lbl">CAT NAME 名字</div>
-      <input type="text" id="catName" maxlength="24" value="Sniper Cat">
+      <div class="lbl">✏️ CAT NAME 名字 — tap to edit 点击编辑</div>
+      <input type="text" id="catName" maxlength="24" value="Sniper Cat" placeholder="Type your cat name 输入名字" autocomplete="off">
+      <div style="font-size:12.5px;color:#9fb0d8;text-align:center;margin-top:6px">Your cat name shows on the NFT image and in its metadata.<br>名字会显示在 NFT 图片和元数据中。</div>
     </div>
     <button class="act" id="random" type="button">🎲 RANDOMIZE 随机</button>
     <button class="act" id="mint" type="button">🪙 MINT NFT 铸造</button>
@@ -104,6 +105,11 @@
   var t = { gender: 0, fur: 0, eyes: 0, acc: 1, glasses: 0, bg: 0, outfit: 1 };
   var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
   var statusEl = document.getElementById("status");
+  function catName() {
+    var n = (document.getElementById("catName").value || "")
+      .replace(/[<>&"\\\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 24);
+    return n || "Sniper Cat";
+  }
 
   function packed() {
     return t.gender + t.fur * 2 + t.eyes * 16 + t.acc * 96 +
@@ -255,11 +261,15 @@
       ctx.beginPath(); ctx.moveTo(262, 214); ctx.quadraticCurveTo(280, 254, 264, 290); ctx.stroke();
     }
     // name plate
-    var name = (document.getElementById("catName").value || "Sniper Cat").slice(0, 24);
+    var name = catName();
     ctx.fillStyle = "rgba(2,6,23,.55)";
     ctx.beginPath(); ctx.roundRect(70, 356, 260, 34, 17); ctx.fill();
     ctx.fillStyle = "#ffe98a";
-    ctx.font = "bold 19px system-ui, sans-serif";
+    var fs = 19;
+    ctx.font = "bold " + fs + "px system-ui, sans-serif";
+    while (ctx.measureText("🐱 " + name).width > 238 && fs > 11) {
+      fs -= 1; ctx.font = "bold " + fs + "px system-ui, sans-serif";
+    }
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText("🐱 " + name, 200, 374);
     ctx.restore();
@@ -312,7 +322,7 @@
 
   document.getElementById("download").addEventListener("click", function () {
     var a = document.createElement("a");
-    a.download = "catsniper-cat.png";
+    a.download = catName().toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, "-").replace(/^-|-$/g, "") + "-cat.png";
     a.href = cv.toDataURL("image/png");
     a.click();
   });
@@ -336,7 +346,7 @@
     thumb.width = thumb.height = 150;
     thumb.getContext("2d").drawImage(cv, 0, 0, 150, 150);
     list.unshift({
-      name: document.getElementById("catName").value || "Sniper Cat",
+      name: catName(),
       traits: packed(), tx: tx || "",
       img: thumb.toDataURL("image/jpeg", 0.72)
     });
@@ -391,9 +401,15 @@
         mintBtn.disabled = false;
         return null;
       }
-      statusEl.textContent = "Confirm the mint in your wallet (free mint, small Base gas)...";
-      // mint(uint256 packedTraits), selector 0xa0712d68
-      var data = "0xa0712d68" + pad32(packed().toString(16));
+      var name = catName();
+      statusEl.textContent = "Confirm the mint in your wallet (free mint, small Base gas). Cat name: " + name;
+      // mint(uint256 packedTraits, string catName), selector 0x77097fc8
+      var nameBytes = new TextEncoder().encode(name);
+      var nameHex = "";
+      nameBytes.forEach(function (b) { nameHex += ("0" + b.toString(16)).slice(-2); });
+      while (nameHex.length % 64) nameHex += "0";
+      var data = "0x77097fc8" + pad32(packed().toString(16)) + pad32("40") +
+        pad32(nameBytes.length.toString(16)) + nameHex;
       return provider.request({
         method: "eth_sendTransaction",
         params: [{ from: account, to: CONTRACT, data: data }]
@@ -406,7 +422,7 @@
         if (receipt && receipt.status === "0x1") {
           saveCat(txHash);
           mintBtn.textContent = "🎉 MINTED! MINT ANOTHER";
-          statusEl.innerHTML = "🎉 Your cat NFT is minted to your wallet!<br>Tx: " + link;
+          statusEl.innerHTML = "🎉 Your cat NFT \"" + catName() + "\" is minted to your wallet!<br>Tx: " + link;
         } else if (receipt) {
           statusEl.innerHTML = "Mint transaction failed on-chain. Try again.<br>Tx: " + link;
         } else {
