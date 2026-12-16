@@ -26,11 +26,24 @@ font-family:system-ui;font-size:15px;font-weight:900;letter-spacing:1px;color:#4
 background:linear-gradient(180deg,#ffe98a,#ffb52e)}
 .gm-close:hover{filter:brightness(1.07);background:linear-gradient(180deg,#ffe98a,#ffb52e)}
 
-body{background:#020617}.hero{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 14px}</style></head>
+body{background:#020617}.hero{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 14px}
+.w{padding:12px}
+.hero{height:270px;object-fit:cover;object-position:50% 30%;margin-bottom:12px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu .gm-link{margin:0;min-height:82px;display:flex;flex-direction:column;justify-content:center;padding:12px}
+.menu .gm-t{font-size:15px;line-height:1.25}
+.menu .gm-d{font-size:12px}
+.menu .bonus{grid-column:1/-1;min-height:64px;text-align:center;color:#4a2400;border:0;
+background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff8a1c);box-shadow:0 4px 0 #b95a00}
+.menu .bonus .gm-d{color:#6b3a00;font-weight:600}
+.gm-note{margin-top:14px}
+@media(max-width:360px){.hero{height:230px}.menu{gap:8px}.menu .gm-t{font-size:14px}}
+</style></head>
 <body><div class="w">
 <img class="hero" src="cover.jpg" alt="Catsniper Game cover" loading="eager">
 <h3 style="font-size:26px;color:#ffe98a">🎮 CATSNIPER GAME</h3>
 <div class="s">Free crypto games hub. Play credits (dSNIPE) only, no real money.</div>
+<nav class="menu">
 <a class="gm-link" href="word/index.html"><span class="gm-t">🔤 12 WORD GAME</span><span class="gm-d">Memorize 12 words in 20 seconds, tap them back in order</span></a>
 <a class="gm-link" href="pays/index.html"><span class="gm-t">🌟 SCATTER PAYS</span><span class="gm-d">6×5 scatter pays, multiplier orbs, 15 free spins</span></a>
 <a class="gm-link" href="black/index.html"><span class="gm-t">🌑 SCATTER BLACK</span><span class="gm-d">Mahjong Ways style, gold tiles become wilds</span></a>
@@ -39,7 +52,8 @@ body{background:#020617}.hero{display:block;width:100%;height:auto;border-radius
 <a class="gm-link" href="quiz/index.html"><span class="gm-t">🧠 CRYPTO QUIZ</span><span class="gm-d">10 crypto questions, beat the timer</span></a>
 <a class="gm-link" href="memory/index.html"><span class="gm-t">🃏 MEMORY MATCH</span><span class="gm-d">Match the crypto card pairs</span></a>
 <a class="gm-link" href="catch/index.html"><span class="gm-t">🪙 COIN CATCHER</span><span class="gm-d">Catch coins and gems, dodge the bombs</span></a>
-<a class="gm-link" href="bonus/index.html"><span class="gm-t">🎁 BONUS $defisniper</span><span class="gm-d">Connect Base wallet, claim bonus tokens (coming soon)</span></a>
+<a class="gm-link bonus" href="bonus/index.html"><span class="gm-t">🎁 BONUS $defisniper</span><span class="gm-d">Connect Base wallet, claim bonus tokens (coming soon)</span></a>
+</nav>
 <div class="gm-note">Free play credits (dSNIPE) &mdash; fun games only, no real money.<br>build by zeronom</div>
 </div>
 <script type="module">
