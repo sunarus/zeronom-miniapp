@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Catsniper Sniper Scope</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:#fff;min-height:100vh;background:radial-gradient(1200px 700px at 50% -10%,#3a0a2e 0%,#1c0620 55%,#0d0312 100%);display:flex;justify-content:center;padding:20px 12px 28px}
+.wrap{width:100%;max-width:640px}
+h1{text-align:center;font-size:clamp(28px,7vw,42px);letter-spacing:1px;background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff7b1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
+.sub{text-align:center;color:#e8b9f2;font-size:14px;margin:7px 0 16px;line-height:1.55}
+.hud{display:flex;gap:10px;margin-bottom:10px}
+.box{flex:1;background:rgba(30,6,44,.78);border:1.5px solid rgba(255,200,80,.45);border-radius:14px;padding:8px 6px 7px;text-align:center}
+.lbl{font-size:10.5px;font-weight:800;letter-spacing:1.6px;color:#d8a8e8}
+.val{font-size:clamp(19px,5.4vw,25px);font-weight:900;color:#ffe98a}
+canvas{width:100%;aspect-ratio:4/5;display:block;border-radius:16px;border:1.5px solid rgba(255,200,80,.5);background:#160a24;touch-action:none;cursor:crosshair}
+.btns{display:flex;gap:10px;margin-top:12px}
+button{flex:1;padding:14px;border:0;border-radius:14px;font-size:16px;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#ffe98a,#ffb52e);color:#4a2400}
+button.ghost{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,200,80,.5)}
+.foot{text-align:center;color:#c9a8d8;font-size:13px;margin-top:16px;line-height:1.6}
+.foot a{color:#fbbf24;font-weight:700;text-decoration:none}
+#msg{text-align:center;min-height:24px;font-weight:800;color:#7CFC9A;margin-top:10px}
+</style></head><body><div class="wrap">
+<h1>🎯 SNIPER SCOPE</h1>
+<div class="sub">Aim the scope and tap to shoot moving targets. Bullseye = bonus!<br>瞄准移动目标，点击射击。命中靶心有奖励！</div>
+<div class="hud">
+<div class="box"><div class="lbl">SCORE 分数</div><div class="val" id="score">0</div></div>
+<div class="box"><div class="lbl">TIME 时间</div><div class="val" id="time">60</div></div>
+<div class="box"><div class="lbl">BEST 最高</div><div class="val" id="best">0</div></div>
+</div>
+<canvas id="cv" width="640" height="800"></canvas>
+<div id="msg">Tap START, then tap targets to shoot. 点击开始射击！</div>
+<div class="btns"><button id="start">▶ START 开始</button><button class="ghost" onclick="location.href='../index.html'">🏠 MENU 菜单</button></div>
+<div class="foot">Free play only, no real money. 免费畅玩，无真钱。<br>build by defisniper</div>
+</div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let playing=false,score=0,timeLeft=60,targets=[],shots=[],scope={x:320,y:400},combo=0,last=0,spawnT=0,timer=null;
+let best=+localStorage.getItem('sniperBest')||0;document.getElementById('best').textContent=best;
+function spawn(){const r=34+Math.random()*26;targets.push({x:r+Math.random()*(640-2*r),y:r+Math.random()*(800-2*r),r,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,gold:Math.random()<.18});}
+function draw(){
+ ctx.clearRect(0,0,640,800);
+ const g=ctx.createLinearGradient(0,0,0,800);g.addColorStop(0,'#2a1240');g.addColorStop(1,'#12061f');ctx.fillStyle=g;ctx.fillRect(0,0,640,800);
+ ctx.strokeStyle='rgba(255,255,255,.06)';for(let i=0;i<640;i+=64){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,800);ctx.stroke();}for(let i=0;i<800;i+=64){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(640,i);ctx.stroke();}
+ for(const t of targets){
+   const rings=t.gold?['#ffe98a','#ffb52e','#fff3c4','#ff7b1c']:['#ff4757','#ffffff','#ff4757','#ffffff'];
+   [1,.72,.45,.2].forEach((s,i)=>{ctx.beginPath();ctx.arc(t.x,t.y,t.r*s,0,7);ctx.fillStyle=rings[i];ctx.fill();});
+   ctx.beginPath();ctx.arc(t.x,t.y,4,0,7);ctx.fillStyle='#111';ctx.fill();
+ }
+ for(const s of shots){ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.strokeStyle='rgba(255,233,138,'+s.a+')';ctx.lineWidth=3;ctx.stroke();}
+ // scope
+ ctx.strokeStyle='#7CFC9A';ctx.lineWidth=3;ctx.beginPath();ctx.arc(scope.x,scope.y,46,0,7);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(scope.x-62,scope.y);ctx.lineTo(scope.x-14,scope.y);ctx.moveTo(scope.x+14,scope.y);ctx.lineTo(scope.x+62,scope.y);
+ ctx.moveTo(scope.x,scope.y-62);ctx.lineTo(scope.x,scope.y-14);ctx.moveTo(scope.x,scope.y+14);ctx.lineTo(scope.x,scope.y+62);ctx.stroke();
+ ctx.beginPath();ctx.arc(scope.x,scope.y,3,0,7);ctx.fillStyle='#7CFC9A';ctx.fill();
+ if(!playing){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,640,800);ctx.fillStyle='#ffe98a';ctx.font='900 44px sans-serif';ctx.textAlign='center';ctx.fillText('SNIPER SCOPE',320,380);ctx.font='700 24px sans-serif';ctx.fillStyle='#fff';ctx.fillText('Tap START 开始',320,425);}
+}
+function loop(ts){if(!playing)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;spawnT-=dt;
+ if(spawnT<=0&&targets.length<5){spawn();spawnT=.7;}
+ for(const t of targets){t.x+=t.vx*dt;t.y+=t.vy*dt;if(t.x<t.r||t.x>640-t.r)t.vx*=-1;if(t.y<t.r||t.y>800-t.r)t.vy*=-1;t.x=Math.max(t.r,Math.min(640-t.r,t.x));t.y=Math.max(t.r,Math.min(800-t.r,t.y));}
+ shots=shots.filter(s=>(s.r+=260*dt,s.a-=.03,s.a>0));
+ draw();requestAnimationFrame(loop);}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*640/r.width,y:(e.clientY-r.top)*800/r.height};}
+cv.addEventListener('pointermove',e=>{scope=pos(e);if(!playing)draw();});
+cv.addEventListener('pointerdown',e=>{scope=pos(e);if(!playing)return;shots.push({x:scope.x,y:scope.y,r:6,a:1});
+ let hit=-1,hd=1e9;targets.forEach((t,i)=>{const d=Math.hypot(t.x-scope.x,t.y-scope.y);if(d<t.r&&d<hd){hd=d;hit=i;}});
+ const msg=document.getElementById('msg');
+ if(hit>=0){const t=targets[hit];combo++;let pts=t.gold?300:100;if(hd<t.r*.2){pts+=200;msg.textContent='🎯 BULLSEYE! 靶心 +'+pts;}else msg.textContent='💥 Hit! 命中 +'+pts+(combo>2?'  Combo x'+combo:'');
+   score+=pts+(combo>2?(combo-2)*20:0);targets.splice(hit,1);}
+ else{combo=0;msg.textContent='Miss! 未命中';}
+ document.getElementById('score').textContent=score;});
+document.getElementById('start').onclick=()=>{score=0;timeLeft=60;targets=[];shots=[];combo=0;playing=true;last=performance.now();spawnT=0;
+ document.getElementById('score').textContent=0;document.getElementById('time').textContent=60;
+ document.getElementById('msg').textContent='Shoot! 射击！';clearInterval(timer);
+ timer=setInterval(()=>{timeLeft--;document.getElementById('time').textContent=timeLeft;
+  if(timeLeft<=0){clearInterval(timer);playing=false;if(score>best){best=score;localStorage.setItem('sniperBest',best);document.getElementById('best').textContent=best;}
+   document.getElementById('msg').textContent='⏰ Time up! Final score '+score+' 时间到！最终分数 '+score;draw();}},1000);
+ requestAnimationFrame(loop);};
+draw();
+</script></body></html>
