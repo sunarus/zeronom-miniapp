@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Create Cat NFT — Catsniper Game</title>
+<title>Create Cat NFT 创建猫咪NFT — Catsniper Game</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#020617;color:#e8ecf8;min-height:100vh}
@@ -46,13 +46,15 @@
 </head>
 <body>
 <div class="w">
-  <h1>🐱 CREATE CAT NFT</h1>
-  <div class="sub">Design your own cat, then mint it as an NFT to your wallet on <b>Base</b>.<br>
-  设计你的猫咪，铸造为 NFT。Free mint — you only pay a small Base gas fee.</div>
+  <h1>🐱 CREATE CAT NFT<br>创建猫咪 NFT</h1>
+  <div class="sub">Design your own cat, give it a name, then mint it as an NFT to your wallet on <b>Base</b>.<br>
+  设计属于你的猫咪，给它起名字，再铸造为 NFT 到你的 Base 钱包。<br>
+  Free mint, as many as you like — you only pay a small Base gas fee.<br>
+  免费铸造，想铸造多少都可以，只需支付少量 Base Gas 费。</div>
 
   <div class="stage">
     <canvas id="cv" width="600" height="600"></canvas>
-    <div class="badge" id="rarity">COMMON</div>
+    <div class="badge" id="rarity">COMMON 普通</div>
   </div>
 
   <div class="card" id="controls"></div>
@@ -66,10 +68,10 @@
     <button class="act" id="random" type="button">🎲 RANDOMIZE 随机</button>
     <button class="act" id="mint" type="button">🪙 MINT NFT 铸造</button>
     <div class="half">
-      <button id="download" type="button">⬇ DOWNLOAD PNG</button>
-      <button id="save" type="button">💾 SAVE CAT</button>
+      <button id="download" type="button">⬇ DOWNLOAD PNG 下载图片</button>
+      <button id="save" type="button">💾 SAVE CAT 保存猫咪</button>
     </div>
-    <div id="status">Pick a style, randomize, then mint your cat.</div>
+    <div id="status">Pick a style, randomize, then mint your cat.<br>选择造型，随机搭配，然后铸造你的猫咪。</div>
   </div>
 
   <div class="card" id="collCard" style="display:none">
@@ -78,8 +80,8 @@
   </div>
 
   <div class="foot">
-    <a href="../index.html">🏠 Back to Catsniper Game</a><br>
-    NFT image is generated on-chain (SVG) — light and permanent.<br>
+    <a href="../index.html">🏠 Back to Catsniper Game 返回游戏</a><br>
+    NFT image is generated on-chain (SVG) — light and permanent.<br>NFT 图片在链上生成 (SVG)，轻量且永久保存。<br>
     build by defisniper
   </div>
 </div>
@@ -91,16 +93,16 @@
   var BASE_CHAIN_ID = "0x2105"; // 8453
 
   var FURS = ["#f59e0b", "#9ca3af", "#1f2937", "#f8fafc", "#b45309", "#f9a8d4", "#93c5fd", "#c4b5fd"];
-  var FUR_NAMES = ["Orange", "Grey", "Black", "White", "Brown", "Pink", "Blue", "Purple"];
+  var FUR_NAMES = ["Orange 橙色", "Grey 灰色", "Black 黑色", "White 白色", "Brown 棕色", "Pink 粉色", "Blue 蓝色", "Purple 紫色"];
   var EYES = ["#16a34a", "#2563eb", "#b45309", "#7c3aed", "#ec4899", "#eab308"];
-  var EYE_NAMES = ["Green", "Blue", "Amber", "Violet", "Pink", "Gold"];
+  var EYE_NAMES = ["Green 绿色", "Blue 蓝色", "Amber 琥珀色", "Violet 紫罗兰", "Pink 粉色", "Gold 金色"];
   var BGS = ["#0b3d91", "#312e81", "#831843", "#064e3b", "#7c2d12", "#111827"];
-  var BG_NAMES = ["Ocean", "Night", "Rose", "Forest", "Sunset", "Space"];
+  var BG_NAMES = ["Ocean 海洋", "Night 夜空", "Rose 玫瑰", "Forest 森林", "Sunset 日落", "Space 太空"];
   var OUTS = ["#dc2626", "#2563eb", "#16a34a", "#9333ea", "#eab308", "#ec4899"];
-  var OUT_NAMES = ["Red", "Blue", "Green", "Purple", "Gold", "Pink"];
-  var GLASSES = ["None", "Round", "Shades", "Monocle"];
-  var ACC_M = ["None", "Cap", "Crown", "Scope Band", "Star Clip"];
-  var ACC_F = ["None", "Bow", "Tiara", "Flower", "Star Clip"];
+  var OUT_NAMES = ["Red 红色", "Blue 蓝色", "Green 绿色", "Purple 紫色", "Gold 金色", "Pink 粉色"];
+  var GLASSES = ["None 无", "Round 圆框", "Shades 墨镜", "Monocle 单片镜"];
+  var ACC_M = ["None 无", "Cap 鸭舌帽", "Crown 皇冠", "Scope Band 瞄准带", "Star Clip 星星发夹"];
+  var ACC_F = ["None 无", "Bow 蝴蝶结", "Tiara 公主冠", "Flower 花朵", "Star Clip 星星发夹"];
 
   var t = { gender: 0, fur: 0, eyes: 0, acc: 1, glasses: 0, bg: 0, outfit: 1 };
   var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
@@ -119,7 +121,7 @@
     var score = (t.fur >= 5 ? 2 : 0) + (t.eyes >= 3 ? 2 : 0) +
       (t.acc === 2 ? 3 : t.acc > 0 ? 1 : 0) + (t.glasses === 3 ? 3 : t.glasses > 0 ? 1 : 0) +
       (t.bg === 5 ? 2 : 0);
-    return score >= 8 ? "LEGENDARY ⭐" : score >= 5 ? "EPIC" : score >= 3 ? "RARE" : "COMMON";
+    return score >= 8 ? "LEGENDARY ⭐ 传奇" : score >= 5 ? "EPIC 史诗" : score >= 3 ? "RARE 稀有" : "COMMON 普通";
   }
 
   function draw() {
@@ -303,7 +305,7 @@
     controls.appendChild(row("ACCESSORY 配饰", "acc", t.gender === 0 ? ACC_M : ACC_F));
     controls.appendChild(row("GLASSES 眼镜", "glasses", GLASSES));
     controls.appendChild(row("BACKGROUND 背景", "bg", BG_NAMES));
-    controls.appendChild(row("OUTFIT 服装", "outfit", OUTS, true));
+    controls.appendChild(row("OUTFIT 服装 — " + OUT_NAMES[t.outfit], "outfit", OUTS, true));
   }
   buildControls(); draw();
   document.getElementById("catName").addEventListener("input", draw);
@@ -317,7 +319,7 @@
     t.bg = Math.floor(Math.random() * 6);
     t.outfit = Math.floor(Math.random() * 6);
     buildControls(); draw();
-    statusEl.textContent = "Random cat! Rarity: " + rarity() + ". Mint it or randomize again.";
+    statusEl.textContent = "Random cat! Rarity: " + rarity() + ". Mint it or randomize again. 随机猫咪！可以铸造，或再随机一次。";
   });
 
   document.getElementById("download").addEventListener("click", function () {
@@ -337,7 +339,7 @@
     document.getElementById("collCard").style.display = list.length ? "" : "none";
     document.getElementById("coll").innerHTML = list.map(function (c) {
       return "<figure><img src='" + c.img + "' alt='cat'><figcaption>" +
-        c.name.replace(/[<>&"]/g, "") + (c.tx ? "<br>✅ minted" : "") + "</figcaption></figure>";
+        c.name.replace(/[<>&"]/g, "") + (c.tx ? "<br>✅ minted 已铸造" : "") + "</figcaption></figure>";
     }).join("");
   }
   function saveCat(tx) {
@@ -355,7 +357,7 @@
   }
   document.getElementById("save").addEventListener("click", function () {
     saveCat("");
-    statusEl.textContent = "Saved to My Cats 💾";
+    statusEl.textContent = "Saved to My Cats 💾 已保存到我的猫咪";
   });
   showColl();
 
@@ -386,23 +388,23 @@
   mintBtn.addEventListener("click", function () {
     mintBtn.disabled = true;
     getProvider().then(function (p) {
-      if (!p) throw new Error("No wallet found. Open in Farcaster or a Base wallet browser to mint. You can still download your cat PNG.");
-      statusEl.textContent = "Connecting wallet...";
+      if (!p) throw new Error("No wallet found. Open in Farcaster or a Base wallet browser to mint. You can still download your cat PNG. 未找到钱包，请在 Farcaster 或 Base 钱包浏览器中打开铸造。你仍然可以下载猫咪图片。");
+      statusEl.textContent = "Connecting wallet... 正在连接钱包...";
       return p.request({ method: "eth_requestAccounts" });
     }).then(function (accs) {
-      if (!accs || !accs[0]) throw new Error("No account selected.");
+      if (!accs || !accs[0]) throw new Error("No account selected. 未选择账户。");
       account = accs[0];
       return provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BASE_CHAIN_ID }] })
         .catch(function () {});
     }).then(function () {
       if (!CONTRACT) {
         statusEl.innerHTML = "Wallet connected ✅ — mint contract is being prepared. " +
-          "Save or download your cat now, mint opens soon!";
+          "Save or download your cat now, mint opens soon!<br>钱包已连接 ✅ — 铸造合约准备中，先保存或下载你的猫咪，铸造即将开放！";
         mintBtn.disabled = false;
         return null;
       }
       var name = catName();
-      statusEl.textContent = "Confirm the mint in your wallet (free mint, small Base gas). Cat name: " + name;
+      statusEl.textContent = "Confirm the mint in your wallet (free mint, small Base gas). 请在钱包中确认铸造（免费铸造，少量 Base Gas）。Cat name 猫咪名字: " + name;
       // mint(uint256 packedTraits, string catName), selector 0x77097fc8
       var nameBytes = new TextEncoder().encode(name);
       var nameHex = "";
@@ -417,23 +419,23 @@
     }).then(function (txHash) {
       if (!txHash) return;
       var link = '<a href="https://basescan.org/tx/' + txHash + '" target="_blank" rel="noopener">' + txHash + "</a>";
-      statusEl.innerHTML = "Mint sent! Waiting for confirmation...<br>Tx: " + link;
+      statusEl.innerHTML = "Mint sent! Waiting for confirmation... 铸造已发送，等待确认...<br>Tx: " + link;
       return waitReceipt(txHash, 20).then(function (receipt) {
         if (receipt && receipt.status === "0x1") {
           saveCat(txHash);
-          mintBtn.textContent = "🎉 MINTED! MINT ANOTHER";
-          statusEl.innerHTML = "🎉 Your cat NFT \"" + catName() + "\" is minted to your wallet!<br>Tx: " + link;
+          mintBtn.textContent = "🎉 MINTED! MINT ANOTHER 已铸造！再铸造一只";
+          statusEl.innerHTML = "🎉 Your cat NFT \"" + catName() + "\" is minted to your wallet! 你的猫咪 NFT 已铸造到钱包！<br>Tx: " + link;
         } else if (receipt) {
-          statusEl.innerHTML = "Mint transaction failed on-chain. Try again.<br>Tx: " + link;
+          statusEl.innerHTML = "Mint transaction failed on-chain. Try again. 链上铸造失败，请重试。<br>Tx: " + link;
         } else {
-          statusEl.innerHTML = "Mint sent, confirmation is taking a while. Check the tx:<br>" + link;
+          statusEl.innerHTML = "Mint sent, confirmation is taking a while. Check the tx: 铸造已发送，确认需要一点时间，请查看交易：<br>" + link;
         }
         mintBtn.disabled = false;
       });
     }).catch(function (err) {
       mintBtn.disabled = false;
-      if (err && err.code === 4001) statusEl.textContent = "Mint cancelled in the wallet. Nothing was minted.";
-      else statusEl.textContent = err && err.message ? err.message : "Mint failed. Try again.";
+      if (err && err.code === 4001) statusEl.textContent = "Mint cancelled in the wallet. Nothing was minted. 已在钱包中取消，未铸造任何 NFT。";
+      else statusEl.textContent = err && err.message ? err.message : "Mint failed. Try again. 铸造失败，请重试。";
     });
   });
 })();
