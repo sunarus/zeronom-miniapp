@@ -412,8 +412,8 @@
         "<button type='button' class='selBtn' data-sel='" + i + "'>👆 SELECT 选择</button>" +
         "<button type='button' class='mintBtn' data-mint='" + i + "'" + (done ? " disabled" : "") + ">" +
         (done ? (c.pending ? "⏳ PENDING" : "✅ MINTED 已铸造") : "🪙 MINT 铸造") + "</button>" +
-        "<button type='button' class='delBtn" + (!done && i === pendingDelete ? " arm" : "") + "' data-del='" + i + "'" + (done ? " disabled" : "") + ">" +
-        (done ? "🔒 DELETE 删除" : (i === pendingDelete ? "⚠️ TAP AGAIN TO DELETE 再点一次删除" : "🗑️ DELETE 删除")) + "</button></figure>";
+        (done ? "" : "<button type='button' class='delBtn" + (i === pendingDelete ? " arm" : "") + "' data-del='" + i + "'>" +
+        (i === pendingDelete ? "⚠️ TAP AGAIN TO DELETE 再点一次删除" : "🗑️ DELETE 删除") + "</button>") + "</figure>";
     }).join("");
     Array.prototype.forEach.call(document.querySelectorAll("#coll figure img, #coll .selBtn"), function (el) {
       el.addEventListener("click", function () {
