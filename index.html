@@ -39,9 +39,9 @@ background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff8a1c);box-shadow:0 4px 
 .gm-note{margin-top:14px}
 @media(max-width:360px){.hero{height:230px}.menu{gap:8px}.menu .gm-t{font-size:14px}}
 
-.wallet{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px;border:1.5px solid rgba(255,200,80,.7);
+.wallet{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px;border:1.5px solid rgba(255,200,80,.7);
 border-radius:12px;background:rgba(8,47,95,.75)}
-.wallet .info{flex:1;min-width:0;font-size:13px;color:#bfdbfe;line-height:1.4;word-break:break-all}
+.wallet .info{flex:1 1 180px;min-width:0;font-size:13px;color:#bfdbfe;line-height:1.4;word-break:break-word}
 .wallet .info b{color:#ffe98a;font-size:14px}
 .wallet button{width:auto;flex:none;padding:10px 14px;border-radius:999px}
 #disconnectBtn{background:#7f1d1d}
@@ -53,6 +53,7 @@ border-radius:12px;background:rgba(8,47,95,.75)}
 <div class="wallet" id="walletBar">
 <div class="info" id="walletInfo">Wallet not connected</div>
 <button id="connectBtn" type="button">CONNECT WALLET</button>
+<button id="copyLinkBtn" type="button" style="display:none">COPY LINK</button>
 <button id="disconnectBtn" type="button" style="display:none">DISCONNECT</button>
 </div>
 <nav class="menu">
@@ -79,7 +80,9 @@ try {
 
 <script type="module">
 const TOKEN="0x7525ea950c5b53dcf6fc15e7dc9cb5e8b204fa44";
-const info=document.getElementById("walletInfo"), cBtn=document.getElementById("connectBtn"), dBtn=document.getElementById("disconnectBtn");
+const info=document.getElementById("walletInfo"), cBtn=document.getElementById("connectBtn"), dBtn=document.getElementById("disconnectBtn"), copyBtn=document.getElementById("copyLinkBtn");
+const GAME_LINK="https://sunarus.github.io/zeronom-miniapp/";
+function inTelegram(){ const tg=window.Telegram&&window.Telegram.WebApp; return !!(tg&&tg.initData); }
 let provider=null, account=null;
 async function getProvider(){
   if(window.parent!==window){
@@ -92,8 +95,8 @@ async function getProvider(){
 function short(a){return a.slice(0,6)+"…"+a.slice(-4)}
 function show(){
   if(account){ info.innerHTML="<b>"+short(account)+"</b><br><span id='bal'>$defisniper: …</span>";
-    cBtn.style.display="none"; dBtn.style.display=""; }
-  else{ info.textContent="Wallet not connected"; cBtn.style.display=""; dBtn.style.display="none"; }
+    cBtn.style.display="none"; copyBtn.style.display="none"; dBtn.style.display=""; }
+  else{ info.textContent="Wallet not connected"; cBtn.style.display=""; copyBtn.style.display="none"; dBtn.style.display="none"; }
 }
 async function balance(){
   if(!provider||!account) return;
@@ -110,7 +113,13 @@ async function balance(){
 }
 async function connect(){
   provider=await getProvider();
-  if(!provider){ info.textContent="No wallet found. Open in Farcaster or install a Base wallet."; return; }
+  if(!provider){
+    info.textContent = inTelegram()
+      ? "Wallet connect needs a wallet browser. Open this game in your wallet app browser or Farcaster to connect. You can keep playing without a wallet."
+      : "No wallet found. Open in Farcaster or install a Base wallet.";
+    copyBtn.style.display=""; copyBtn.textContent="COPY LINK";
+    return;
+  }
   try{
     const accs=await provider.request({method:"eth_requestAccounts"});
     if(!accs||!accs[0]) return;
@@ -128,6 +137,17 @@ function disconnect(){
   account=null; localStorage.removeItem("catsniper-wallet"); show();
 }
 cBtn.addEventListener("click",connect);
+copyBtn.addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText(GAME_LINK); }
+  catch(e){
+    const ta=document.createElement("textarea"); ta.value=GAME_LINK;
+    ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand("copy"); }catch(_){}
+    ta.remove();
+  }
+  copyBtn.textContent="COPIED ✓";
+  setTimeout(()=>{ copyBtn.textContent="COPY LINK"; },2000);
+});
 dBtn.addEventListener("click",disconnect);
 (async()=>{
   try{ const saved=JSON.parse(localStorage.getItem("catsniper-wallet")||"null");
