@@ -24,4 +24,4 @@ All scatter games start with 1,000,000 dSNIPE free play credits, with STOP and P
 Donations are voluntary gifts and do not buy credits or rewards:
 - EVM: `0xbb7ae3f19aafe374eecedec0d65611d445921826`
 
-build by zeronom
+build by defisniper
