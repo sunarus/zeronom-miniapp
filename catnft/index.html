@@ -37,7 +37,8 @@
   #status{font-size:13.5px;color:#c7d2f2;text-align:center;margin-top:12px;min-height:20px;line-height:1.6;word-break:break-word}
   #status a{color:#8ab4ff}
   .coll{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-  .coll figure{margin:0;width:76px;text-align:center}
+  .coll figure{margin:0;width:76px;text-align:center;cursor:pointer}
+  .coll figure:active img{border-color:#ffe98a}
   .coll img{width:76px;height:76px;border-radius:10px;border:1.5px solid #3b4a7d}
   .coll figcaption{font-size:11px;color:#9fb0d8;margin-top:3px;word-break:break-word}
   .foot{text-align:center;font-size:13px;color:#7c8cbc;margin-top:18px;line-height:1.7}
@@ -334,16 +335,51 @@
     try { return JSON.parse(localStorage.getItem("catnft-collection") || "[]"); }
     catch (e) { return []; }
   }
+  function unpack(p) {
+    p = Math.max(0, Math.min(69119, parseInt(p, 10) || 0));
+    t.gender = p % 2;
+    t.fur = Math.floor(p / 2) % 8;
+    t.eyes = Math.floor(p / 16) % 6;
+    t.acc = Math.floor(p / 96) % 5;
+    t.glasses = Math.floor(p / 480) % 4;
+    t.bg = Math.floor(p / 1920) % 6;
+    t.outfit = Math.floor(p / 11520) % 6;
+  }
+  function loadSavedCat(i) {
+    var c = loadColl()[i];
+    if (!c) return;
+    unpack(c.traits);
+    document.getElementById("catName").value = c.name || "Sniper Cat";
+    buildControls(); draw();
+    statusEl.textContent = c.tx
+      ? "Loaded your saved cat \"" + catName() + "\" — it was minted before, tap MINT NFT to mint it again. 已加载保存的猫咪，它之前已铸造，点击 MINT NFT 可再次铸造。"
+      : "Loaded your saved cat \"" + catName() + "\" — tap MINT NFT to mint it. 已加载保存的猫咪，点击 MINT NFT 铸造。";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   function showColl() {
     var list = loadColl();
     document.getElementById("collCard").style.display = list.length ? "" : "none";
-    document.getElementById("coll").innerHTML = list.map(function (c) {
-      return "<figure><img src='" + c.img + "' alt='cat'><figcaption>" +
-        c.name.replace(/[<>&"]/g, "") + (c.tx ? "<br>✅ minted 已铸造" : "") + "</figcaption></figure>";
+    document.getElementById("coll").innerHTML = list.map(function (c, i) {
+      return "<figure data-i='" + i + "' title='Tap to load 点击加载'><img src='" + c.img + "' alt='cat'><figcaption>" +
+        String(c.name || "").replace(/[<>&"]/g, "") +
+        (c.tx ? "<br>✅ minted 已铸造" : "<br>👆 tap to mint 点击铸造") + "</figcaption></figure>";
     }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("#coll figure"), function (fig) {
+      fig.addEventListener("click", function () { loadSavedCat(parseInt(fig.dataset.i, 10)); });
+    });
   }
   function saveCat(tx) {
     var list = loadColl();
+    if (tx) { // minting a previously saved cat: mark that entry, no duplicate
+      for (var i = 0; i < list.length; i++) {
+        if (!list[i].tx && list[i].traits === packed() && list[i].name === catName()) {
+          list[i].tx = tx;
+          localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
+          showColl();
+          return;
+        }
+      }
+    }
     var thumb = document.createElement("canvas");
     thumb.width = thumb.height = 150;
     thumb.getContext("2d").drawImage(cv, 0, 0, 150, 150);
@@ -357,7 +393,7 @@
   }
   document.getElementById("save").addEventListener("click", function () {
     saveCat("");
-    statusEl.textContent = "Saved to My Cats 💾 已保存到我的猫咪";
+    statusEl.textContent = "Saved to My Cats 💾 Tap it in My Cats below anytime to load and mint it. 已保存到我的猫咪，随时点击下方猫咪即可加载并铸造。";
   });
   showColl();
 
