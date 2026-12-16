@@ -16,7 +16,9 @@
   ul{margin:6px 0;padding-left:20px}
   button{display:block;width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
   #connect{background:linear-gradient(135deg,#f5c542,#e08a00);color:#1a1200}
-  #claim{background:#2a3357;color:#8fa0c9;cursor:not-allowed}
+  #claim{background:linear-gradient(135deg,#7ee2a0,#1f9d55);color:#04160a}
+  #claim:disabled{background:#2a3357;color:#8fa0c9;cursor:not-allowed}
+  #claimStatus{font-size:13px;color:#c7d2f2;text-align:center;margin-top:10px;min-height:18px;line-height:1.6;word-break:break-all}
   .addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;background:#0b1020;border:1px solid #26325c;border-radius:10px;padding:10px;margin-top:10px;display:none}
   .bal{font-size:22px;font-weight:800;color:#7ee2a0;margin-top:10px;display:none}
   .bal small{font-size:13px;color:#9fb0d8;font-weight:600}
@@ -65,10 +67,12 @@
     <p>Token: <code>0x7525ea950c5b53dcf6fc15e7dc9cb5e8b204fa44</code> ($defisniper, Zora creator coin on Base).</p>
   </div>
 
-  <div class="card warn">
+  <div class="card">
     <h2>3. Claim</h2>
-    <p>⏳ <b>Coming soon.</b> The bonus pool is not funded yet and the claim contract is not deployed. Claims open after the pool is funded — nothing to claim right now, and no one will ever ask for your seed phrase or private key.</p>
-    <button id="claim" type="button" disabled>CLAIM — COMING SOON</button>
+    <p>✅ <b>Claims are open.</b> The bonus pool is funded on Base. Connect your wallet, tap claim, and confirm the transaction in your wallet — you pay a small Base gas fee and receive <b>100 $defisniper</b>. Easy bonus is limited to <b>1 claim per wallet per day</b>. No one will ever ask for your seed phrase or private key.</p>
+    <p>Pool contract: <code>0x78a31a169A42cB78A1ad8f9f7b2424Ee18eDcF52</code></p>
+    <button id="claim" type="button">CLAIM EASY BONUS — 100 $defisniper</button>
+    <div id="claimStatus"></div>
   </div>
 
   <div class="foot">
@@ -81,8 +85,12 @@
 <script>
 (function () {
   var TOKEN = "0x7525ea950c5b53dcf6fc15e7dc9cb5e8b204fa44";
+  var POOL = "0x78a31a169A42cB78A1ad8f9f7b2424Ee18eDcF52";
+  var VOUCHER_URL = "https://zeronom-bonus.zeronom.workers.dev/voucher";
   var BASE_CHAIN_ID = "0x2105"; // 8453
   var connectBtn = document.getElementById("connect");
+  var claimBtn = document.getElementById("claim");
+  var claimStatusEl = document.getElementById("claimStatus");
   var addrEl = document.getElementById("addr");
   var balEl = document.getElementById("bal");
   var statusEl = document.getElementById("status");
@@ -119,7 +127,7 @@
       var decimals = Number(BigInt(res[1]));
       balEl.innerHTML = formatUnits(raw, decimals) + " <small>$defisniper</small>";
       balEl.style.display = "block";
-      setStatus("Connected on Base. Bonus claims open once the pool is funded.");
+      setStatus("Connected on Base. Claim your easy bonus below.");
     }).catch(function () {
       setStatus("Connected, but the balance could not be read. Check you are on Base network.");
     });
@@ -142,23 +150,106 @@
     });
   }
 
-  connectBtn.addEventListener("click", function () {
+  function connect() {
     if (!window.ethereum) {
       setStatus("No wallet found. Install MetaMask or another Base-compatible wallet, then reload this page.");
-      return;
+      return Promise.reject(new Error("no wallet"));
     }
     setStatus("Connecting...");
-    window.ethereum.request({ method: "eth_requestAccounts" })
+    return window.ethereum.request({ method: "eth_requestAccounts" })
       .then(function (accounts) {
         if (!accounts || !accounts.length) throw new Error("no account");
         account = accounts[0];
         return ensureBase();
       })
-      .then(showAccount)
-      .catch(function (err) {
-        if (err && err.code === 4001) setStatus("Connection rejected in the wallet.");
-        else setStatus("Could not connect. Make sure your wallet is unlocked and on Base network.");
+      .then(showAccount);
+  }
+
+  connectBtn.addEventListener("click", function () {
+    connect().catch(function (err) {
+      if (err && err.code === 4001) setStatus("Connection rejected in the wallet.");
+      else if (!err || err.message !== "no wallet")
+        setStatus("Could not connect. Make sure your wallet is unlocked and on Base network.");
+    });
+  });
+
+  function setClaimStatus(html) { claimStatusEl.innerHTML = html; }
+
+  // Manual ABI encoding for
+  // claim(address wallet,uint256 amount,uint256 nonce,uint256 deadline,bytes signature)
+  // selector 0xcf503460. No libraries.
+  function encodeClaim(wallet, amount, nonce, deadline, signature) {
+    var sig = signature.replace(/^0x/, "");
+    var sigBytes = sig.length / 2;
+    var sigPadded = sig + "0".repeat((64 - (sig.length % 64)) % 64);
+    return "0xcf503460"
+      + pad32(wallet.slice(2).toLowerCase())
+      + pad32(BigInt(amount).toString(16))
+      + pad32(BigInt(nonce).toString(16))
+      + pad32(BigInt(deadline).toString(16))
+      + pad32("a0") // offset of bytes argument (5 * 32)
+      + pad32(sigBytes.toString(16))
+      + sigPadded;
+  }
+
+  function waitReceipt(txHash, tries) {
+    return window.ethereum.request({
+      method: "eth_getTransactionReceipt", params: [txHash]
+    }).then(function (receipt) {
+      if (receipt) return receipt;
+      if (tries <= 0) return null;
+      return new Promise(function (r) { setTimeout(r, 3000); })
+        .then(function () { return waitReceipt(txHash, tries - 1); });
+    });
+  }
+
+  claimBtn.addEventListener("click", function () {
+    claimBtn.disabled = true;
+    var ready = account ? ensureBase() : connect();
+    ready.then(function () {
+      setClaimStatus("Requesting your claim voucher...");
+      return fetch(VOUCHER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wallet: account, tier: "easy" })
       });
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) {
+          if (res.status === 429)
+            throw new Error("Easy bonus already claimed today for this wallet. Try again tomorrow.");
+          throw new Error(body.error || ("Voucher request failed (" + res.status + ")."));
+        }
+        return body;
+      });
+    }).then(function (voucher) {
+      var data = encodeClaim(voucher.wallet || account, voucher.amount,
+                             voucher.nonce, voucher.deadline, voucher.signature);
+      setClaimStatus("Voucher received. Confirm the claim transaction in your wallet...");
+      return window.ethereum.request({
+        method: "eth_sendTransaction",
+        params: [{ from: account, to: POOL, data: data }]
+      });
+    }).then(function (txHash) {
+      var link = '<a href="https://basescan.org/tx/' + txHash + '" target="_blank" rel="noopener">' + txHash + "</a>";
+      setClaimStatus("Claim sent! Waiting for confirmation...<br>Tx: " + link);
+      return waitReceipt(txHash, 20).then(function (receipt) {
+        if (receipt && receipt.status === "0x1") {
+          claimBtn.textContent = "CLAIMED ✅";
+          setClaimStatus("🎉 Bonus claimed — 100 $defisniper sent to your wallet.<br>Tx: " + link);
+          refreshBalance();
+        } else if (receipt) {
+          claimBtn.disabled = false;
+          setClaimStatus("Claim transaction failed on-chain. Your voucher may still be valid — try again.<br>Tx: " + link);
+        } else {
+          setClaimStatus("Claim sent, confirmation is taking a while. Check the tx:<br>" + link);
+        }
+      });
+    }).catch(function (err) {
+      claimBtn.disabled = false;
+      if (err && err.code === 4001) setClaimStatus("Transaction rejected in the wallet. Nothing was claimed.");
+      else setClaimStatus("Claim failed: " + (err && err.message ? err.message : "unknown error"));
+    });
   });
 
   if (window.ethereum && window.ethereum.on) {
