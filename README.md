@@ -1,4 +1,4 @@
-# 🎮 Zeronom Games
+# 🎮 Catsniper Game
 
 Free crypto game hub — play credits only, no real money. Just fun!
 
