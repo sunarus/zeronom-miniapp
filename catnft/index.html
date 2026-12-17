@@ -669,7 +669,7 @@ window.__fcSdkP=(async function(){
       b.textContent = "🪙 MINT NFT";
     }
   }
-  // ---- share mint result (plain links, no SDK) ----
+  // ---- share mint result (recap-style personal share URL) ----
   function shareGameUrl() {
     return /Zeronom/.test(document.title)
       ? "https://zeronom.itch.io/zeronom-games"
@@ -692,16 +692,19 @@ window.__fcSdkP=(async function(){
     var d = mintShareData();
     if (!d) { refreshShareMint(); return; }
     var text = mintShareText(d), game = shareGameUrl();
+    var shareUrl = d.tokenId
+      ? "https://zeronom-bonus.zeronom.workers.dev/share/cat/" + d.tokenId
+      : game;
     if (kind === "farcaster") {
-      var img = d.tokenId ? "https://zeronom-bonus.zeronom.workers.dev/cat/" + d.tokenId + ".png" : "";
-      var embeds = img ? [img, game] : [game];
-      window.__fcShare(text, embeds, "https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) +
-        embeds.map(function (u) { return "&embeds[]=" + encodeURIComponent(u); }).join(""));
+      // One personal embed only: Farcaster renders its dynamic NFT card
+      // and launch button from the share page metadata.
+      window.__fcShare(text, [shareUrl], "https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) +
+        "&embeds[]=" + encodeURIComponent(shareUrl));
     } else if (kind === "facebook") {
-      window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(game) +
+      window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl) +
         "&quote=" + encodeURIComponent(text), "_blank", "noopener");
     } else {
-      var full = text + "\n" + game;
+      var full = text + "\n" + shareUrl;
       var doneCopy = function () { statusEl.textContent = "Share text copied 📋 Paste it anywhere."; };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(full).then(doneCopy).catch(function () { fallbackCopy(full, doneCopy); });
