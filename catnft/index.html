@@ -120,7 +120,22 @@ button.act{border-radius:16px;padding:15px}
 .coll img{border-radius:14px;border-color:rgba(255,255,255,.2)}
 .coll .selBtn,.coll .mintBtn,.coll .delBtn,.coll .shareBtn{border-radius:12px}
 .foot{color:#cdb2e8}
-</style></head>
+</style><link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script>/*FC-SDK-PRELOAD*/
+window.__fcSdkP=(async function(){
+  var urls=["https://esm.sh/@farcaster/miniapp-sdk","https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/+esm"];
+  for(var i=0;i<urls.length;i++){try{
+    var mod=await Promise.race([import(urls[i]),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},8000)})]);
+    var sdk=mod.sdk||mod.default;
+    if(sdk&&sdk.actions){window.__fcSdk=sdk;
+      try{if(sdk.actions.ready)await sdk.actions.ready()}catch(e){}
+      return sdk;}
+  }catch(e){}}
+  return null;
+})();
+</script>
+</head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="w">
   <h1>🐱 CREATE CAT NFT<br>创建猫咪 NFT</h1>
@@ -184,7 +199,7 @@ button.act{border-radius:16px;padding:15px}
         <button id="shareFacebook" type="button">f FACEBOOK</button>
         <button id="copyShare" type="button">📋 COPY TEXT 复制</button>
       </div>
-      <div class="shareHint">Opens a ready-to-post composer with your minted cat name and rarity.<br>打开已填好的发布窗口，包含你铸造的猫咪名字和稀有度。</div>
+      <div class="shareHint">Opens a ready-to-post composer with your minted cat image, name and rarity.<br>打开已填好的发布窗口，包含你铸造的猫咪图片、名字和稀有度。</div>
     </div>
   </div>
 
@@ -681,8 +696,10 @@ button.act{border-radius:16px;padding:15px}
     if (!d) { refreshShareMint(); return; }
     var text = mintShareText(d), game = shareGameUrl();
     if (kind === "farcaster") {
-      window.__fcShare(text, game, "https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) +
-        "&embeds[]=" + encodeURIComponent(game));
+      var img = d.tokenId ? "https://zeronom-bonus.zeronom.workers.dev/cat/" + d.tokenId + ".png" : "";
+      var embeds = img ? [img, game] : [game];
+      window.__fcShare(text, embeds, "https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) +
+        embeds.map(function (u) { return "&embeds[]=" + encodeURIComponent(u); }).join(""));
     } else if (kind === "facebook") {
       window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(game) +
         "&quote=" + encodeURIComponent(text), "_blank", "noopener");
@@ -1174,6 +1191,7 @@ button.act{border-radius:16px;padding:15px}
 </script>
 <script>/*FC-SHARE-NOTAB*/
 window.__fcShare=function(text,url,fallback){
+  var embeds=Array.isArray(url)?url:(url?[url]:[]);
   var fb=function(){window.open(fallback,"_blank","noopener")};
   (async function(){
     try{
@@ -1181,7 +1199,7 @@ window.__fcShare=function(text,url,fallback){
         if(window.__fcSdk)return window.__fcSdk;
         var urls=["https://esm.sh/@farcaster/miniapp-sdk","https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/+esm"];
         for(var i=0;i<urls.length;i++){try{
-          var mod=await Promise.race([import(urls[i]),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},3000)})]);
+          var mod=await Promise.race([import(urls[i]),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},8000)})]);
           var sdk=mod.sdk||mod.default;
           if(sdk&&sdk.actions){window.__fcSdk=sdk;return sdk}
         }catch(e){}}
@@ -1189,16 +1207,16 @@ window.__fcShare=function(text,url,fallback){
       })()}
       var sdk=await window.__fcSdkP;
       if(!sdk||!sdk.actions||!sdk.actions.composeCast)return fb();
-      var inside=false;
-      try{
-        if(sdk.isInMiniApp)inside=await Promise.race([Promise.resolve(sdk.isInMiniApp()),new Promise(function(res){setTimeout(function(){res(false)},1500)})]);
-        else{var ctx=await Promise.race([Promise.resolve(sdk.context),new Promise(function(res){setTimeout(function(){res(null)},1500)})]);
+      var inside=!!window.ReactNativeWebView;
+      if(!inside){try{
+        if(sdk.isInMiniApp)inside=await sdk.isInMiniApp(4000);
+        else{var ctx=await Promise.race([Promise.resolve(sdk.context),new Promise(function(res){setTimeout(function(){res(null)},4000)})]);
           inside=!!(ctx&&(ctx.user||ctx.client));}
-      }catch(e){}
+      }catch(e){}}
       if(!inside)return fb();
       try{if(sdk.actions.ready)await sdk.actions.ready()}catch(e){}
-      try{await sdk.actions.composeCast({text:text,embeds:url?[url]:[]});}catch(e){}
-    }catch(e){fb()}
+      await sdk.actions.composeCast({text:text,embeds:embeds});
+    }catch(e){ if(!window.ReactNativeWebView)fb(); }
   })();
 };
 </script>
