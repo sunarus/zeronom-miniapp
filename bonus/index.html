@@ -99,6 +99,30 @@
   var statusEl = document.getElementById("status");
   var account = null;
 
+  var provider = null, providerKind = null;
+  function getProvider() {
+    if (provider) return Promise.resolve(provider);
+    if (window.ethereum) { provider = window.ethereum; providerKind = "injected"; return Promise.resolve(provider); }
+    // Farcaster mobile has no injected wallet: use the miniapp SDK wallet.
+    var urls = ["https://esm.sh/@farcaster/miniapp-sdk", "https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/+esm"];
+    function tryUrl(i) {
+      if (i >= urls.length) return Promise.resolve(null);
+      return Promise.race([import(urls[i]),
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 5000); })])
+        .then(function (mod) { return mod.sdk || mod.default; })
+        .catch(function () { return tryUrl(i + 1); });
+    }
+    var sdkPromise = window.__fcSdk ? Promise.resolve(window.__fcSdk) : tryUrl(0);
+    return sdkPromise.then(function (sdk) {
+      if (sdk && sdk.wallet && sdk.wallet.getEthereumProvider) return sdk.wallet.getEthereumProvider();
+      return null;
+    }).catch(function () { return null; }).then(function (p) {
+      provider = p || window.ethereum || null;
+      if (provider) providerKind = p ? "farcaster" : "injected";
+      return provider;
+    });
+  }
+
   function setStatus(msg) { statusEl.textContent = msg; }
 
   function pad32(hexNoPrefix) {
@@ -107,7 +131,7 @@
 
   // ERC20 balanceOf(address) -> uint256, decimals() -> uint8, via eth_call. No libraries.
   function ethCall(data) {
-    return window.ethereum.request({
+    return provider.request({
       method: "eth_call",
       params: [{ to: TOKEN, data: data }, "latest"]
     });
@@ -137,6 +161,7 @@
   }
 
   function showAccount() {
+    try { localStorage.setItem("catsniper-wallet", JSON.stringify({ address: account })); } catch (e) {}
     addrEl.textContent = account;
     addrEl.style.display = "block";
     connectBtn.textContent = "WALLET CONNECTED";
@@ -144,9 +169,9 @@
   }
 
   function ensureBase() {
-    return window.ethereum.request({ method: "eth_chainId" }).then(function (chainId) {
+    return provider.request({ method: "eth_chainId" }).then(function (chainId) {
       if (chainId === BASE_CHAIN_ID) return;
-      return window.ethereum.request({
+      return provider.request({
         method: "wallet_switchEthereumChain",
         params: [{ chainId: BASE_CHAIN_ID }]
       });
@@ -154,12 +179,14 @@
   }
 
   function connect() {
-    if (!window.ethereum) {
-      setStatus("No wallet found. Install MetaMask or another Base-compatible wallet, then reload this page.");
-      return Promise.reject(new Error("no wallet"));
-    }
     setStatus("Connecting...");
-    return window.ethereum.request({ method: "eth_requestAccounts" })
+    return getProvider().then(function (p) {
+      if (!p) {
+        setStatus("No wallet found. Open in Farcaster or a Base wallet browser, then tap CONNECT WALLET again.");
+        throw new Error("no wallet");
+      }
+      return p.request({ method: "eth_requestAccounts" });
+    })
       .then(function (accounts) {
         if (!accounts || !accounts.length) throw new Error("no account");
         account = accounts[0];
@@ -196,7 +223,7 @@
   }
 
   function waitReceipt(txHash, tries) {
-    return window.ethereum.request({
+    return provider.request({
       method: "eth_getTransactionReceipt", params: [txHash]
     }).then(function (receipt) {
       if (receipt) return receipt;
@@ -229,7 +256,7 @@
       var data = encodeClaim(voucher.wallet || account, voucher.amount,
                              voucher.nonce, voucher.deadline, voucher.signature);
       setClaimStatus("Voucher received. Confirm the claim transaction in your wallet...");
-      return window.ethereum.request({
+      return provider.request({
         method: "eth_sendTransaction",
         params: [{ from: account, to: POOL, data: data }]
       });
@@ -255,18 +282,17 @@
     });
   });
 
-  if (window.ethereum && window.ethereum.on) {
-    window.ethereum.on("accountsChanged", function (accounts) {
-      account = accounts && accounts.length ? accounts[0] : null;
-      if (account) showAccount();
-      else {
-        addrEl.style.display = "none";
-        balEl.style.display = "none";
-        connectBtn.textContent = "CONNECT WALLET";
-        setStatus("Wallet disconnected.");
-      }
-    });
-    window.ethereum.on("chainChanged", function () { refreshBalance(); });
+  // Auto-connect: Farcaster miniapp wallet connects by itself on open;
+  // in a browser only reuse an already-authorized account (no popup).
+  if (localStorage.getItem("catsniper-wallet-off") !== "1") {
+    getProvider().then(function (p) {
+      if (!p) return;
+      return p.request({ method: "eth_accounts" }).catch(function () { return []; })
+        .then(function (accs) {
+          if (accs && accs[0]) { account = accs[0]; return ensureBase().then(showAccount); }
+          if (providerKind === "farcaster") return connect();
+        });
+    }).catch(function () {});
   }
 })();
 </script>

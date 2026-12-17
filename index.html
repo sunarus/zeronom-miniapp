@@ -97,22 +97,37 @@ const TOKEN="0x7525ea950c5b53dcf6fc15e7dc9cb5e8b204fa44";
 const info=document.getElementById("walletInfo"), cBtn=document.getElementById("connectBtn"), dBtn=document.getElementById("disconnectBtn"), copyBtn=document.getElementById("copyLinkBtn");
 const GAME_LINK="https://sunarus.github.io/zeronom-miniapp/";
 function inTelegram(){ const tg=window.Telegram&&window.Telegram.WebApp; return !!(tg&&tg.initData); }
-let provider=null, account=null;
+let provider=null, account=null, providerKind=null;
+async function waitSdk(ms){
+  const t0=Date.now();
+  while(Date.now()-t0<ms){ if(window.__fcSdk) return window.__fcSdk;
+    await new Promise(r=>setTimeout(r,200)); }
+  return window.__fcSdk||null;
+}
 async function getProvider(){
   if(provider) return provider;
-  // Same proven path as the Bonus page: injected wallet first, no SDK wait.
-  if(window.ethereum){ provider=window.ethereum; return provider; }
+  // Injected wallet first (browser / wallet app): proven path, no SDK wait.
+  if(window.ethereum){ provider=window.ethereum; providerKind="injected"; return provider; }
+  // Farcaster mobile: no injected wallet, use the miniapp SDK wallet.
+  // The head script is already loading the SDK; wait for it instead of
+  // racing a second import that times out on slow mobile networks.
   try{
-    const sdk=window.__fcSdk||await Promise.race([
-      import("https://esm.sh/@farcaster/miniapp-sdk").then(m=>m.sdk||m.default),
-      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),3000))]);
+    let sdk=await waitSdk(6000);
+    if(!sdk){
+      for(const u of ["https://esm.sh/@farcaster/miniapp-sdk","https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/+esm"]){
+        try{ const m=await Promise.race([import(u),
+          new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4000))]);
+          sdk=m.sdk||m.default; if(sdk) break; }catch(e){}
+      }
+    }
     if(sdk&&sdk.wallet&&sdk.wallet.getEthereumProvider){
       provider=await Promise.race([sdk.wallet.getEthereumProvider(),
-        new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),3000))]);
-      if(provider) return provider;
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),5000))]);
+      if(provider){ providerKind="farcaster"; return provider; }
     }
   }catch(e){}
   provider=window.ethereum||null;
+  if(provider) providerKind="injected";
   return provider;
 }
 function short(a){return a.slice(0,6)+"…"+a.slice(-4)}
@@ -135,6 +150,7 @@ async function balance(){
   }catch(e){ const el=document.getElementById("bal"); if(el) el.textContent="$defisniper: switch to Base to view"; }
 }
 async function connect(){
+  localStorage.removeItem("catsniper-wallet-off");
   cBtn.disabled=true; info.textContent="Connecting wallet\u2026";
   provider=await getProvider();
   if(!provider){
@@ -162,7 +178,7 @@ async function connect(){
   cBtn.disabled=false;
 }
 function disconnect(){
-  account=null; localStorage.removeItem("catsniper-wallet"); show();
+  account=null; localStorage.removeItem("catsniper-wallet"); localStorage.setItem("catsniper-wallet-off","1"); show();
 }
 cBtn.addEventListener("click",connect);
 copyBtn.addEventListener("click",async()=>{
@@ -178,12 +194,27 @@ copyBtn.addEventListener("click",async()=>{
 });
 dBtn.addEventListener("click",disconnect);
 (async()=>{
-  try{ const saved=JSON.parse(localStorage.getItem("catsniper-wallet")||"null");
-    if(saved&&saved.address){ provider=await getProvider();
-      if(provider){ const accs=await provider.request({method:"eth_accounts"}).catch(()=>[]);
-        if(accs&&accs.map(a=>a.toLowerCase()).includes(saved.address.toLowerCase())){
-          account=saved.address; show(); balance(); return; } }
-      localStorage.removeItem("catsniper-wallet");
+  // Auto-connect: in Farcaster the miniapp wallet connects by itself
+  // (eth_accounts is empty until eth_requestAccounts there, so ask).
+  // In a normal browser stay silent: only reuse an authorized account.
+  if(localStorage.getItem("catsniper-wallet-off")==="1"){ show(); return; }
+  try{
+    provider=await getProvider();
+    if(!provider){ show(); return; }
+    let accs=await provider.request({method:"eth_accounts"}).catch(()=>[]);
+    if((!accs||!accs[0])&&providerKind==="farcaster"){
+      info.textContent="Connecting wallet\u2026";
+      accs=await provider.request({method:"eth_requestAccounts"}).catch(()=>[]);
+    }
+    if(accs&&accs[0]){
+      account=accs[0];
+      try{ await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x2105"}]}); }catch(e){}
+      localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
+      show(); balance();
+      if(provider.on){ provider.on("accountsChanged",a=>{ account=a&&a[0]?a[0]:null;
+        if(account) localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
+        show(); balance(); }); }
+      return;
     }
   }catch(e){}
   show();
