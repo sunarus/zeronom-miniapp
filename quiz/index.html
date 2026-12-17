@@ -695,5 +695,58 @@ document.addEventListener("visibilitychange", function () {
 })();
 </script>
 <script src="../progress.js"></script>
+<script>/*ACHIEVEMENT-SHARE-SCORE*/
+(function(){
+if(window.__achShareScore)return;window.__achShareScore=1;
+if(!window.__fcSdkP){window.__fcSdkP=(async function(){var urls=["https://esm.sh/@farcaster/miniapp-sdk","https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/+esm"];for(var i=0;i<urls.length;i++){try{var mod=await Promise.race([import(urls[i]),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},8000)})]);var sdk=mod.sdk||mod.default;if(sdk&&sdk.actions){window.__fcSdk=sdk;return sdk}}catch(e){}}return null})()}
+window.__fcShare=window.__fcShare||function(text,url,fallback){var fb=function(){window.open(fallback,"_blank","noopener")};(async function(){try{var sdk=await window.__fcSdkP;if(!sdk||!sdk.actions||!sdk.actions.composeCast)return fb();var inside=!!window.ReactNativeWebView;if(!inside){try{if(sdk.isInMiniApp)inside=await sdk.isInMiniApp(4000);else{var ctx=await Promise.race([Promise.resolve(sdk.context),new Promise(function(res){setTimeout(function(){res(null)},4000)})]);inside=!!(ctx&&(ctx.user||ctx.client))}}catch(e){}}if(!inside)return fb();try{if(sdk.actions.ready)await sdk.actions.ready()}catch(e){}await sdk.actions.composeCast({text:text,embeds:[url]})}catch(e){if(!window.ReactNativeWebView)fb()}})()};
+var GAME="quiz",NAME="Crypto Quiz",UNIT="POINTS";
+function $(id){return document.getElementById(id)}
+function num(id){var e=$(id);if(!e)return null;var n=parseInt(String(e.textContent).replace(/[^0-9]/g,""),10);return isNaN(n)?null:n}
+function vis(id){var e=$(id);return !!e&&!e.classList.contains("hidden")}
+function result(){
+  if(GAME==="word"||GAME==="word24"){var m=$("msg"),t=m?m.textContent:"";var mm=t.match(/Perfect! (\d+)\//)||t.match(/Score (\d+)\//);return mm?+mm[1]:null}
+  if(GAME==="quiz")return vis("endScreen")?num("endScore"):null;
+  if(GAME==="memory"){var o=$("winOverlay");return o&&o.classList.contains("show")?num("winMoves"):null}
+  if(GAME==="catch"){if(vis("winScreen"))return num("winScore");if(vis("overScreen"))return num("finalScore");return null}
+  var m2=$("msg"),t2=m2?m2.textContent:"";var m3=t2.match(/Final score (\d+)/);return m3?+m3[1]:null;
+}
+function share(kind){
+  var v=result();if(v===null)return;
+  var zeronom=document.title.indexOf("Zeronom")===0,brand=zeronom?"zeronom":"catsniper";
+  var url="https://zeronom-bonus.zeronom.workers.dev/share/achievement?kind=score&brand="+brand+"&game="+GAME+"&value="+v;
+  var text;
+  if(GAME==="word")text="I remembered "+v+"/12 words in 12 Word Game!";
+  else if(GAME==="word24")text="I remembered "+v+"/24 words in 24 Word Game!";
+  else if(GAME==="memory")text="I cleared Memory Match in "+v+" moves!";
+  else text="I scored "+v.toLocaleString("en-US")+" "+UNIT.toLowerCase()+" in "+NAME+"!";
+  text+=" Free to play, play credits only. build by "+(zeronom?"zeronom":"defisniper");
+  try{if(window.ZroProgress&&ZroProgress.shared)ZroProgress.shared();else{var p=JSON.parse(localStorage.getItem("zro-progress")||"{}");p.shares=(p.shares||0)+1;localStorage.setItem("zro-progress",JSON.stringify(p))}}catch(e){}
+  if(kind==="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text),"_blank","noopener");
+  else window.__fcShare(text,url,"https://farcaster.xyz/~/compose?text="+encodeURIComponent(text)+"&embeds[]="+encodeURIComponent(url));
+}
+var rows=[];
+function makeRow(){
+  var row=document.createElement("div");
+  row.className="ach-share-row";
+  row.style.cssText="display:none;gap:8px;margin:10px 0;width:100%";
+  row.innerHTML='<button type="button" data-ach="fc" style="flex:1;min-height:44px;border-radius:999px;border:2px solid #d8b4fe;background:linear-gradient(180deg,#a855f7,#6d28d9);color:#fff;font-weight:900;font-size:13px;cursor:pointer;width:auto">\uD83D\uDFE3 SHARE ACHIEVEMENT</button>'
+    +'<button type="button" data-ach="fb" style="flex:1;min-height:44px;border-radius:999px;border:2px solid #93c5fd;background:linear-gradient(180deg,#2f8cff,#1877f2);color:#fff;font-weight:900;font-size:13px;cursor:pointer;width:auto">f FACEBOOK</button>';
+  row.querySelectorAll("[data-ach]").forEach(function(b){b.addEventListener("click",function(){share(b.dataset.ach)})});
+  rows.push(row);return row;
+}
+function insert(){
+  if(GAME==="quiz"){var a=$("againBtn");if(a&&a.parentNode)a.parentNode.insertBefore(makeRow(),a)}
+  else if(GAME==="memory"){var b=$("playAgain");if(b&&b.parentNode)b.parentNode.insertBefore(makeRow(),b)}
+  else if(GAME==="catch"){
+    var w=$("winAgainBtn");if(w&&w.parentNode&&w.parentNode.parentNode)w.parentNode.parentNode.insertBefore(makeRow(),w.parentNode);
+    var o=$("againBtn");if(o&&o.parentNode)o.parentNode.insertBefore(makeRow(),o);
+  } else {var m=$("msg");if(m&&m.parentNode)m.parentNode.insertBefore(makeRow(),m.nextSibling)}
+}
+function update(){var show=result()!==null;rows.forEach(function(r){r.style.display=show?"flex":"none"})}
+insert();update();
+try{new MutationObserver(update).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["class","style"]})}catch(e){}
+})();
+</script>
 </body>
 </html>
