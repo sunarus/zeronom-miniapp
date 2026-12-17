@@ -99,10 +99,21 @@ const GAME_LINK="https://sunarus.github.io/zeronom-miniapp/";
 function inTelegram(){ const tg=window.Telegram&&window.Telegram.WebApp; return !!(tg&&tg.initData); }
 let provider=null, account=null;
 async function getProvider(){
-  try{ const sdk=window.__fcSdk||(await import("https://esm.sh/@farcaster/miniapp-sdk")).sdk;
-    if(sdk&&sdk.wallet&&sdk.wallet.getEthereumProvider) return await sdk.wallet.getEthereumProvider();
+  if(provider) return provider;
+  // Same proven path as the Bonus page: injected wallet first, no SDK wait.
+  if(window.ethereum){ provider=window.ethereum; return provider; }
+  try{
+    const sdk=window.__fcSdk||await Promise.race([
+      import("https://esm.sh/@farcaster/miniapp-sdk").then(m=>m.sdk||m.default),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),3000))]);
+    if(sdk&&sdk.wallet&&sdk.wallet.getEthereumProvider){
+      provider=await Promise.race([sdk.wallet.getEthereumProvider(),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),3000))]);
+      if(provider) return provider;
+    }
   }catch(e){}
-  return window.ethereum||null;
+  provider=window.ethereum||null;
+  return provider;
 }
 function short(a){return a.slice(0,6)+"…"+a.slice(-4)}
 function show(){
@@ -124,8 +135,10 @@ async function balance(){
   }catch(e){ const el=document.getElementById("bal"); if(el) el.textContent="$defisniper: switch to Base to view"; }
 }
 async function connect(){
+  cBtn.disabled=true; info.textContent="Connecting wallet\u2026";
   provider=await getProvider();
   if(!provider){
+    cBtn.disabled=false;
     info.textContent = inTelegram()
       ? "Wallet connect needs a wallet browser. Open this game in your wallet app browser or Farcaster to connect. You can keep playing without a wallet."
       : "No wallet found. Open in Farcaster or install a Base wallet.";
@@ -134,7 +147,7 @@ async function connect(){
   }
   try{
     const accs=await provider.request({method:"eth_requestAccounts"});
-    if(!accs||!accs[0]) return;
+    if(!accs||!accs[0]) throw new Error("no account");
     account=accs[0];
     try{ await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x2105"}]}); }catch(e){}
     localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
@@ -143,7 +156,10 @@ async function connect(){
       if(account) localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
       else localStorage.removeItem("catsniper-wallet");
       show(); balance(); }); }
-  }catch(e){ info.textContent="Connection cancelled."; }
+  }catch(e){ info.textContent=(e&&e.code===4001)
+    ? "Connection rejected in the wallet."
+    : "Could not connect. Make sure your wallet is unlocked and on Base network, then tap CONNECT WALLET again."; }
+  cBtn.disabled=false;
 }
 function disconnect(){
   account=null; localStorage.removeItem("catsniper-wallet"); show();
