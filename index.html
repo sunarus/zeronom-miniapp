@@ -60,6 +60,15 @@ border-radius:12px;background:rgba(8,47,95,.75)}
 .wallet .info b{color:#ffe98a;font-size:14px}
 .wallet button{width:auto;flex:none;padding:10px 14px;border-radius:999px}
 #disconnectBtn{background:#7f1d1d}
+</style><style>/*CAT-TABS*/
+.cat-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
+.cat-tabs button{width:auto;padding:8px 2px;border-radius:14px;border:1.5px solid rgba(147,197,253,.65);
+background:rgba(8,47,95,.75);color:#bfdbfe;font-family:system-ui;font-size:12.5px;font-weight:900;letter-spacing:.3px;cursor:pointer}
+.cat-tabs button.on{background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff8a1c);color:#4a2400;border-color:#ffe98a;box-shadow:0 3px 0 #b95a00}
+.cat-tabs button small{display:block;font-size:10px;font-weight:700;opacity:.85}
+.menu a[href^="catnft"]{grid-column:1/-1;border-color:rgba(255,200,80,.9);text-align:center}
+#notifBtn{grid-column:1/-1}
+@media(max-width:360px){.cat-tabs button{font-size:11px}}
 </style></head>
 <body><div class="w">
 <img class="hero" src="cover.jpg" alt="Catsniper Game cover" loading="eager">
@@ -72,21 +81,27 @@ border-radius:12px;background:rgba(8,47,95,.75)}
 <button id="disconnectBtn" type="button" style="display:none">DISCONNECT</button>
 </div>
 <div id="zroProgress"></div>
+<div class="cat-tabs" role="tablist">
+<button type="button" data-tab="scatter">🌟 SCATTER<small>老虎机</small></button>
+<button type="button" data-tab="word">🔤 WORD<small>单词游戏</small></button>
+<button type="button" data-tab="shooter">🎯 SHOOTER<small>射击游戏</small></button>
+<button type="button" data-tab="more">🎮 MORE<small>更多游戏</small></button>
+</div>
 <nav class="menu">
-<a class="gm-link" href="word/index.html"><span class="gm-t">🔤 12 WORD GAME</span><span class="gm-d">Memorize 12 words in 20 seconds, tap them back in order</span></a>
-<a class="gm-link" href="pays/index.html"><span class="gm-t">🌟 SCATTER PAYS</span><span class="gm-d">6×5 scatter pays, multiplier orbs, 15 free spins</span></a>
-<a class="gm-link" href="black/index.html"><span class="gm-t">🌑 SCATTER BLACK</span><span class="gm-d">Mahjong Ways style, gold tiles become wilds</span></a>
-<a class="gm-link" href="bom/index.html"><span class="gm-t">💣 SCATTER BOOM</span><span class="gm-d">Multiplier bombs, ante bet, buy free spin</span></a>
-<a class="gm-link" href="classic/index.html"><span class="gm-t">⭐ SCATTER CLASSIC</span><span class="gm-d">Classic 5×3, 20 paylines, wilds</span></a>
-<a class="gm-link" href="quiz/index.html"><span class="gm-t">🧠 CRYPTO QUIZ</span><span class="gm-d">10 crypto questions, beat the timer</span></a>
-<a class="gm-link" href="memory/index.html"><span class="gm-t">🃏 MEMORY MATCH</span><span class="gm-d">Match the crypto card pairs</span></a>
-<a class="gm-link" href="catch/index.html"><span class="gm-t">🪙 COIN CATCHER</span><span class="gm-d">Catch coins and gems, dodge the bombs</span></a>
-<a class="gm-link" href="sniper/index.html"><span class="gm-t">🎯 SNIPER SCOPE</span><span class="gm-d">Aim and shoot moving targets, bullseye bonus</span></a>
-<a class="gm-link" href="coinshooter/index.html"><span class="gm-t">🪙 COIN SHOOTER</span><span class="gm-d">Shoot falling coins, dodge the bombs</span></a>
-<a class="gm-link" href="range/index.html"><span class="gm-t">🎯 TARGET RANGE</span><span class="gm-d">Fast pop-up targets, bullseye bonus</span></a>
-<a class="gm-link" href="zombie/index.html"><span class="gm-t">🧟 ZOMBIE DEFENSE</span><span class="gm-d">Stop zombies before they reach base</span></a>
-<a class="gm-link" href="word24/index.html" style="grid-column:1/-1;min-height:64px;text-align:center;border-color:rgba(255,200,80,.85)"><span class="gm-t">🔤 24 WORD GAME ✨ NEW</span><span class="gm-d">Memorize 24 words in 40 seconds, tap them back in order · 24词记忆挑战</span></a>
-<a class="gm-link" href="warehouse/index.html"><span class="gm-t">🏭 CATSNIPER LOGISTIC</span><span class="gm-d">Pack boxes, ship trucks, build your logistics empire</span></a>
+<a class="gm-link" data-cat="word" href="word/index.html"><span class="gm-t">🔤 12 WORD GAME</span><span class="gm-d">Memorize 12 words in 20 seconds, tap them back in order</span></a>
+<a class="gm-link" data-cat="scatter" href="pays/index.html"><span class="gm-t">🌟 SCATTER PAYS</span><span class="gm-d">6×5 scatter pays, multiplier orbs, 15 free spins</span></a>
+<a class="gm-link" data-cat="scatter" href="black/index.html"><span class="gm-t">🌑 SCATTER BLACK</span><span class="gm-d">Mahjong Ways style, gold tiles become wilds</span></a>
+<a class="gm-link" data-cat="scatter" href="bom/index.html"><span class="gm-t">💣 SCATTER BOOM</span><span class="gm-d">Multiplier bombs, ante bet, buy free spin</span></a>
+<a class="gm-link" data-cat="scatter" href="classic/index.html"><span class="gm-t">⭐ SCATTER CLASSIC</span><span class="gm-d">Classic 5×3, 20 paylines, wilds</span></a>
+<a class="gm-link" data-cat="more" href="quiz/index.html"><span class="gm-t">🧠 CRYPTO QUIZ</span><span class="gm-d">10 crypto questions, beat the timer</span></a>
+<a class="gm-link" data-cat="more" href="memory/index.html"><span class="gm-t">🃏 MEMORY MATCH</span><span class="gm-d">Match the crypto card pairs</span></a>
+<a class="gm-link" data-cat="more" href="catch/index.html"><span class="gm-t">🪙 COIN CATCHER</span><span class="gm-d">Catch coins and gems, dodge the bombs</span></a>
+<a class="gm-link" data-cat="shooter" href="sniper/index.html"><span class="gm-t">🎯 SNIPER SCOPE</span><span class="gm-d">Aim and shoot moving targets, bullseye bonus</span></a>
+<a class="gm-link" data-cat="shooter" href="coinshooter/index.html"><span class="gm-t">🪙 COIN SHOOTER</span><span class="gm-d">Shoot falling coins, dodge the bombs</span></a>
+<a class="gm-link" data-cat="shooter" href="range/index.html"><span class="gm-t">🎯 TARGET RANGE</span><span class="gm-d">Fast pop-up targets, bullseye bonus</span></a>
+<a class="gm-link" data-cat="shooter" href="zombie/index.html"><span class="gm-t">🧟 ZOMBIE DEFENSE</span><span class="gm-d">Stop zombies before they reach base</span></a>
+<a class="gm-link" data-cat="word" href="word24/index.html" style="grid-column:1/-1;min-height:64px;text-align:center;border-color:rgba(255,200,80,.85)"><span class="gm-t">🔤 24 WORD GAME ✨ NEW</span><span class="gm-d">Memorize 24 words in 40 seconds, tap them back in order · 24词记忆挑战</span></a>
+<a class="gm-link" data-cat="more" href="warehouse/index.html"><span class="gm-t">🏭 CATSNIPER LOGISTIC</span><span class="gm-d">Pack boxes, ship trucks, build your logistics empire</span></a>
 <a class="gm-link" href="catnft/index.html?v=2"><span class="gm-t">🐱 CREATE CAT NFT</span><span class="gm-d">Design your cat, male or female, mint it as NFT</span></a>
 <button id="notifBtn" type="button" style="display:block;width:100%;margin:0 0 12px;padding:12px;border:1.5px solid rgba(147,197,253,.65);border-radius:12px;background:rgba(8,47,95,.75);color:#fff;font-weight:900;font-size:15px;cursor:pointer">🔔 ENABLE NOTIFICATIONS 启用通知</button><div id="notifMsg" style="text-align:center;font-size:12.5px;color:#93c5fd;margin:-6px 0 12px"></div><a class="gm-link bonus" href="bonus/index.html"><span class="gm-t">🎁 BONUS $defisniper</span><span class="gm-d">Connect Base wallet, claim bonus tokens (coming soon)</span></a>
 </nav>
@@ -300,6 +315,25 @@ try {
       msg.textContent="Open in Farcaster to change notifications. 请在 Farcaster 中打开以更改通知。";
     }finally{ btn.disabled=false; render(); }
   });
+})();
+</script>
+<script>/*CAT-TABS*/
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".cat-tabs button[data-tab]"));
+  var links=[].slice.call(document.querySelectorAll("a.gm-link[data-cat]"));
+  if(!tabs.length||!links.length) return;
+  tabs.forEach(function(b){
+    if(!links.some(function(a){return a.dataset.cat===b.dataset.tab})) b.style.display="none";
+  });
+  function select(cat){
+    if(!links.some(function(a){return a.dataset.cat===cat})) cat="scatter";
+    tabs.forEach(function(b){b.classList.toggle("on",b.dataset.tab===cat)});
+    links.forEach(function(a){a.style.display=(a.dataset.cat===cat)?"":"none"});
+    try{localStorage.setItem("game-cat-tab",cat)}catch(e){}
+  }
+  tabs.forEach(function(b){b.addEventListener("click",function(){select(b.dataset.tab)})});
+  var saved="scatter"; try{saved=localStorage.getItem("game-cat-tab")||"scatter"}catch(e){}
+  select(saved);
 })();
 </script>
 </body></html>
