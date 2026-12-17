@@ -9,7 +9,7 @@
       var v = JSON.parse(localStorage.getItem(KEY) || "null");
       if (v && typeof v === "object") return v;
     } catch (e) {}
-    return { lastDay: "", streak: 0, bestStreak: 0, spins: 0, maxWins: 0, quiz: 0 };
+    return { lastDay: "", streak: 0, bestStreak: 0, spins: 0, maxWins: 0, quiz: 0, shares: 0 };
   }
   function save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} }
   function dayStr(d) {
@@ -30,8 +30,72 @@
     { icon: "👑", en: "First MAX WIN", zh: "首次最高大奖", cur: function () { return p.maxWins; }, goal: 1 },
     { icon: "🧠", en: "Answer 50 Quiz Questions", zh: "回答50道测验题", cur: function () { return p.quiz; }, goal: 50 },
     { icon: "🔥", en: "3-Day Streak", zh: "连续3天", cur: function () { return p.bestStreak; }, goal: 3 },
-    { icon: "🏆", en: "7-Day Streak", zh: "连续7天", cur: function () { return p.bestStreak; }, goal: 7 }
+    { icon: "🏆", en: "7-Day Streak", zh: "连续7天", cur: function () { return p.bestStreak; }, goal: 7 },
+    { icon: "📣", en: "Share an Achievement", zh: "分享成就", cur: function () { return p.shares || 0; }, goal: 1 }
   ];
+
+  function ensureFcShare() {
+    if (window.__fcShare) return;
+    if (!window.__fcSdkP) {
+      window.__fcSdkP = (async function () {
+        var urls = ["https://esm.sh/@farcaster/miniapp-sdk",
+          "https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/+esm"];
+        for (var i = 0; i < urls.length; i++) {
+          try {
+            var mod = await Promise.race([import(urls[i]),
+              new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 8000); })]);
+            var sdk = mod.sdk || mod.default;
+            if (sdk && sdk.actions) { window.__fcSdk = sdk; return sdk; }
+          } catch (e) {}
+        }
+        return null;
+      })();
+    }
+    window.__fcShare = function (text, url, fallback) {
+      var fb = function () { window.open(fallback, "_blank", "noopener"); };
+      (async function () {
+        try {
+          var sdk = await window.__fcSdkP;
+          if (!sdk || !sdk.actions || !sdk.actions.composeCast) return fb();
+          var inside = !!window.ReactNativeWebView;
+          if (!inside) {
+            try {
+              if (sdk.isInMiniApp) inside = await sdk.isInMiniApp(4000);
+              else {
+                var ctx = await Promise.race([Promise.resolve(sdk.context),
+                  new Promise(function (res) { setTimeout(function () { res(null); }, 4000); })]);
+                inside = !!(ctx && (ctx.user || ctx.client));
+              }
+            } catch (e) {}
+          }
+          if (!inside) return fb();
+          try { if (sdk.actions.ready) await sdk.actions.ready(); } catch (e) {}
+          await sdk.actions.composeCast({ text: text, embeds: [url] });
+        } catch (e) { if (!window.ReactNativeWebView) fb(); }
+      })();
+    };
+  }
+  function shareStreak(kind) {
+    ensureFcShare();
+    var zeronom = document.title.indexOf("Zeronom") === 0;
+    var brand = zeronom ? "zeronom" : "catsniper";
+    var name = zeronom ? "Zeronom" : "Catsniper";
+    var url = "https://zeronom-bonus.zeronom.workers.dev/share/achievement" +
+      "?kind=streak&brand=" + brand + "&game=bonus&value=" + Math.max(1, p.streak || 1);
+    var text = "Day " + (p.streak || 1) + " streak in " + name +
+      " Game! 18 free games, play credits only. build by " +
+      (zeronom ? "zeronom" : "defisniper");
+    window.ZroProgress.shared();
+    if (kind === "fb") {
+      window.open("https://www.facebook.com/sharer/sharer.php?u=" +
+        encodeURIComponent(url) + "&quote=" + encodeURIComponent(text),
+        "_blank", "noopener");
+    } else {
+      window.__fcShare(text, url,
+        "https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) +
+        "&embeds[]=" + encodeURIComponent(url));
+    }
+  }
   function render(el) {
     if (!el) return;
     var done = MISSIONS.filter(function (m) { return m.cur() >= m.goal; }).length;
@@ -46,15 +110,27 @@
         '<div style="font-size:11px;font-weight:700;line-height:1.3">' + m.en + '<br>' + m.zh + '</div>' +
         '<div style="font-size:11px;color:#bfdbfe">' + (ok ? "✓ " : "") + c + "/" + m.goal + '</div></div>';
     });
-    html += "</div></div>";
+    html += "</div>" +
+      '<div style="display:flex;gap:8px;margin-top:10px">' +
+      '<button data-streak-share="fc" style="flex:1;min-height:44px;border-radius:999px;border:2px solid #d8b4fe;background:linear-gradient(180deg,#a855f7,#6d28d9);color:#fff;font-weight:900;cursor:pointer">🟣 SHARE STREAK</button>' +
+      '<button data-streak-share="fb" style="flex:1;min-height:44px;border-radius:999px;border:2px solid #93c5fd;background:linear-gradient(180deg,#2f8cff,#1877f2);color:#fff;font-weight:900;cursor:pointer">f FACEBOOK</button>' +
+      "</div></div>";
     el.innerHTML = html;
+    el.querySelectorAll("[data-streak-share]").forEach(function (btn) {
+      btn.addEventListener("click", function () { shareStreak(btn.dataset.streakShare); });
+    });
   }
-  function refresh() { render(document.getElementById("zroProgress")); }
+  function refresh() {
+    var el = document.getElementById("zroProgress");
+    if (el) ensureFcShare();
+    render(el);
+  }
   window.ZroProgress = {
     data: p,
     spin: function () { p.spins++; save(p); },
     maxWin: function () { p.maxWins++; save(p); refresh(); },
     quiz: function () { p.quiz++; save(p); },
+    shared: function () { p.shares = (p.shares || 0) + 1; save(p); refresh(); },
     render: render
   };
   function hook() {

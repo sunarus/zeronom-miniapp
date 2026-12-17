@@ -1099,7 +1099,10 @@ function renderRecords() {
 function shareWin(label, amount, bet) {
   const mult = bet ? Math.round(amount / bet) : 0;
   const text = "I just hit a " + label + " " + mult + "x (" + fmt(amount) + " dSNIPE) on " + GAME_NAME + "! Play free:";
-  const url = "https://farcaster.xyz/miniapps/f9r7KB8lJ8a1/catsniper-game";
+  const tier = mult >= 500 ? "max" : mult >= 35 ? "mega" : mult >= 15 ? "big" : "win";
+  const brand = GAME_NAME.indexOf("Zeronom") === 0 ? "zeronom" : "catsniper";
+  const url = "https://zeronom-bonus.zeronom.workers.dev/share/achievement?kind=win&brand=" + brand + "&game=" + GAME_SLUG + "&tier=" + tier + "&amount=" + Math.round(amount) + "&mult=" + mult;
+  try{if(window.ZroProgress&&ZroProgress.shared)ZroProgress.shared();else{var _p=JSON.parse(localStorage.getItem("zro-progress")||"{}");_p.shares=(_p.shares||0)+1;localStorage.setItem("zro-progress",JSON.stringify(_p))}}catch(e){}
   return {
     text: text, url: url,
     fc: "https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) + "&embeds[]=" + encodeURIComponent(url),
