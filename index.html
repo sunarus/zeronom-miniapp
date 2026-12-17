@@ -87,7 +87,7 @@ border-radius:12px;background:rgba(8,47,95,.75)}
 <a class="gm-link" href="zombie/index.html"><span class="gm-t">🧟 ZOMBIE DEFENSE</span><span class="gm-d">Stop zombies before they reach base</span></a>
 <a class="gm-link" href="catnft/index.html?v=2"><span class="gm-t">🐱 CREATE CAT NFT</span><span class="gm-d">Design your cat, male or female, mint it as NFT</span></a>
 <a class="gm-link" href="warehouse/index.html"><span class="gm-t">🏭 CATSNIPER LOGISTIC</span><span class="gm-d">Pack boxes, ship trucks, build your logistics empire</span></a>
-<a class="gm-link bonus" href="bonus/index.html"><span class="gm-t">🎁 BONUS $defisniper</span><span class="gm-d">Connect Base wallet, claim bonus tokens (coming soon)</span></a>
+<button id="notifBtn" type="button" style="display:block;width:100%;margin:0 0 12px;padding:12px;border:1.5px solid rgba(147,197,253,.65);border-radius:12px;background:rgba(8,47,95,.75);color:#fff;font-weight:900;font-size:15px;cursor:pointer">🔔 ENABLE NOTIFICATIONS 启用通知</button><div id="notifMsg" style="text-align:center;font-size:12.5px;color:#93c5fd;margin:-6px 0 12px"></div><a class="gm-link bonus" href="bonus/index.html"><span class="gm-t">🎁 BONUS $defisniper</span><span class="gm-d">Connect Base wallet, claim bonus tokens (coming soon)</span></a>
 </nav>
 <div class="gm-note">Free play credits (dSNIPE) &mdash; fun games only, no real money.<br>build by defisniper</div>
 </div>
@@ -187,4 +187,17 @@ try {
 } catch (e) {}
 </script>
 <script src="progress.js"></script>
+<script>
+document.getElementById("notifBtn").addEventListener("click",async()=>{
+  const msg=document.getElementById("notifMsg");
+  try{
+    const sdk=window.__fcSdk||(await import("https://esm.sh/@farcaster/miniapp-sdk")).sdk;
+    if(!sdk||!sdk.actions||!sdk.actions.addMiniApp) throw new Error("no sdk");
+    await sdk.actions.addMiniApp();
+    msg.textContent="🔔 Notifications enabled! 已启用通知!";
+  }catch(e){
+    msg.textContent="Open in Farcaster to enable notifications. 请在 Farcaster 中打开以启用通知。";
+  }
+});
+</script>
 </body></html>

@@ -6,21 +6,22 @@
     "signature": ""
   },
   "miniapp": {
-    "version": "1",
-    "name": "Catsniper Game",
+    "description": "12 free crypto games plus Create Cat NFT: scatter slots, shooters, quiz, memory and coin catcher. Play credits only, no real money.",
     "homeUrl": "https://sunarus.github.io/zeronom-miniapp/",
     "iconUrl": "https://sunarus.github.io/zeronom-miniapp/icon.png",
-    "splashImageUrl": "https://sunarus.github.io/zeronom-miniapp/splash.png",
-    "splashBackgroundColor": "#020617",
-    "subtitle": "Free crypto games hub",
-    "description": "12 free crypto games plus Create Cat NFT: scatter slots, shooters, quiz, memory and coin catcher. Play credits only, no real money.",
+    "name": "Catsniper Game",
     "primaryCategory": "games",
+    "splashBackgroundColor": "#020617",
+    "splashImageUrl": "https://sunarus.github.io/zeronom-miniapp/splash.png",
+    "subtitle": "Free crypto games hub",
     "tags": [
       "games",
       "crypto",
       "scatter",
       "quiz",
       "casual"
-    ]
+    ],
+    "version": "1",
+    "webhookUrl": "https://zeronom-bonus.zeronom.workers.dev/farcaster-webhook"
   }
 }
