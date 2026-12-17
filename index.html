@@ -86,10 +86,10 @@ body{background:#0b0620;padding:12px}
 #disconnectBtn{background:#7f1d1d;color:#fff}
 #copyLinkBtn{background:#312e81;color:#fff}
 #zroProgress{margin:8px 0 0}
-.cat-tabs{display:flex;gap:8px;margin:14px 0 12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cat-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 12px;overflow:visible;padding-bottom:0}
 .cat-tabs::-webkit-scrollbar{display:none}
-.cat-tabs button{flex:0 0 auto;width:auto;border:1px solid #4c1d95;background:#1e1145;color:#c4b5fd;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13px;letter-spacing:0;box-shadow:none;cursor:pointer}
-.cat-tabs button small{display:inline;font-size:12px;font-weight:700;opacity:.9;margin-left:3px}
+.cat-tabs button{width:100%;min-width:0;border:1px solid #4c1d95;background:#1e1145;color:#c4b5fd;border-radius:16px;padding:8px 2px;font-weight:800;font-size:12.5px;letter-spacing:0;box-shadow:none;cursor:pointer;white-space:nowrap}
+.cat-tabs button small{display:block;font-size:11px;font-weight:700;opacity:.9;margin:1px 0 0}
 .cat-tabs button.on{background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(219,39,119,.35)}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .menu .gm-link,.gm-card .gm-link[data-cat]{position:relative;display:block;min-height:128px;margin:0;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.14);overflow:hidden;color:#fff;text-decoration:none}
