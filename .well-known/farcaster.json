@@ -6,14 +6,21 @@
     "signature": ""
   },
   "miniapp": {
-    "description": "18 free crypto games plus Create Cat NFT and Cat Card: scatter slots, word games, shooters, quiz, memory, coin catcher and logistic tycoon. Play credits only, no real money.",
+    "description": "18 free crypto games plus Create Cat NFT and Cat Card: scatter, word, shooters, quiz, memory, coin catcher and logistic. Play credits only, no real money.",
+    "heroImageUrl": "https://sunarus.github.io/zeronom-miniapp/cover.jpg",
     "homeUrl": "https://sunarus.github.io/zeronom-miniapp/",
     "iconUrl": "https://sunarus.github.io/zeronom-miniapp/icon.png",
     "name": "Catsniper Game",
+    "ogDescription": "18 free crypto games plus Create Cat NFT, Cat Card and daily bonus. Play credits only.",
+    "ogTitle": "Catsniper Game",
     "primaryCategory": "games",
+    "screenshotUrls": [
+      "https://sunarus.github.io/zeronom-miniapp/cover.jpg"
+    ],
     "splashBackgroundColor": "#020617",
     "splashImageUrl": "https://sunarus.github.io/zeronom-miniapp/splash.png",
-    "subtitle": "Free crypto games hub",
+    "subtitle": "18 free crypto games",
+    "tagline": "18 free games plus Cat NFT",
     "tags": [
       "games",
       "crypto",
