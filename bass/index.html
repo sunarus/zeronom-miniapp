@@ -142,6 +142,93 @@ window.__fcSdkP=(async function(){
 </div></div>
 <div id="celebrate"><div class="tier" id="celTier">BIG WIN</div><div class="amt" id="celAmt"></div>
   <div class="tap">tap to continue 点击继续</div></div>
+<style>/*SCATTERFX themed scatter-landing effect (games without lightning only)*/
+.cell.fx-land{animation:fxLand .55s ease-out}
+@keyframes fxLand{0%{transform:scale(1)}35%{transform:scale(1.14);filter:brightness(1.6)}100%{transform:scale(1);filter:brightness(1)}}
+.fx-spark{position:fixed;z-index:55;pointer-events:none;will-change:transform,opacity}
+</style>
+<script>/*SCATTERFX*/
+(function(){
+var THEMES={dragon:{e:["🔥","✨"],glow:"rgba(255,90,0,.95)"},
+book:{e:["⭐","✨"],glow:"rgba(255,200,40,.95)"},
+bass:{e:["💧","🫧"],glow:"rgba(56,189,248,.95)"},
+west:{e:["✨","🪙"],glow:"rgba(250,204,21,.95)"}};
+window.scatterFx=function(n,big){
+  if(!n)return;
+  var th=THEMES[(typeof GAMEID!=="undefined"&&GAMEID)||""];if(!th)return;
+  var cells=document.querySelectorAll(".cell.scatter");
+  if(!cells.length)return;
+  var per=Math.min(5+n*2,14)+(big?8:0);
+  cells.forEach(function(cell){
+    cell.classList.remove("fx-land");void cell.offsetWidth;cell.classList.add("fx-land");
+    cell.style.boxShadow="0 0 "+(big?30:18)+"px 6px "+th.glow;
+    var r=cell.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    for(var i=0;i<per;i++){var s=document.createElement("span");s.className="fx-spark";
+      s.textContent=th.e[i%th.e.length];
+      s.style.left=cx+"px";s.style.top=cy+"px";
+      s.style.fontSize=((big?20:15)+Math.random()*14)+"px";
+      document.body.appendChild(s);
+      var ang=Math.random()*Math.PI*2,dist=(big?90:55)+Math.random()*55;
+      var dx=Math.cos(ang)*dist,dy=Math.sin(ang)*dist-34;
+      var a=s.animate([
+        {transform:"translate(-50%,-50%) scale(.6)",opacity:1},
+        {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(1.25)",opacity:0}
+      ],{duration:(big?950:650)+Math.random()*350,easing:"cubic-bezier(.17,.67,.35,1)"});
+      a.onfinish=(function(el){return function(){el.remove()}})(s);
+    }
+  });
+};
+})();
+</script>
+
+<style>/*WINFX big/mega/max overlay effects (scatter-landing lightning untouched)*/
+#celebrate{overflow:hidden}
+#celebrate .tier,#celebrate .amt,#celebrate .tap{position:relative;z-index:2}
+#celebrate .fxp{position:absolute;top:-8vh;z-index:1;pointer-events:none;will-change:transform,opacity;animation:fxFall linear forwards}
+#celebrate .fxp.rise{top:auto;bottom:-8vh;animation-name:fxRise}
+#celebrate .fxc{position:absolute;top:-4vh;width:9px;height:15px;z-index:1;pointer-events:none;animation:fxFall linear forwards}
+@keyframes fxFall{0%{transform:translateY(0) rotate(0);opacity:0}8%{opacity:1}100%{transform:translateY(118vh) rotate(560deg);opacity:.9}}
+@keyframes fxRise{0%{transform:translateY(0) scale(.7);opacity:0}12%{opacity:1}100%{transform:translateY(-118vh) scale(1.25) rotate(-24deg);opacity:0}}
+#celebrate.fx-mega .tier{filter:drop-shadow(0 0 18px rgba(255,170,0,.95))}
+#celebrate.fx-max{background:rgba(20,0,40,.72)}
+#celebrate.fx-max .tier{filter:drop-shadow(0 0 26px rgba(255,80,220,1)) drop-shadow(0 3px 10px rgba(0,0,0,.6))}
+</style>
+<script>/*WINFX*/
+(function(){
+var THEMES={dragon:{e:["🔥","🐉","✨"],rise:1},book:{e:["⭐","✨","📖"],rise:0},bass:{e:["💧","🫧","🐟"],rise:1},west:{e:["✨","🪙","🤠"],rise:0}};
+var timer=null;
+window.winFx=function(mult,amount){
+  var el=document.getElementById("celebrate");if(!el)return;
+  el.querySelectorAll(".fxp,.fxc").forEach(function(n){n.remove()});
+  var tier=mult>=500?"max":(mult>=35?"mega":"big");
+  el.classList.remove("fx-big","fx-mega","fx-max");el.classList.add("fx-"+tier);
+  var th=THEMES[(typeof GAMEID!=="undefined"&&GAMEID)||""]||{e:["🪙","✨"],rise:0};
+  var n=tier==="max"?42:(tier==="mega"?30:18);
+  for(var i=0;i<n;i++){var s=document.createElement("span");s.className="fxp"+(th.rise?" rise":"");
+    s.textContent=th.e[i%th.e.length];
+    s.style.left=(Math.random()*96)+"vw";
+    s.style.fontSize=(20+Math.random()*26)+"px";
+    s.style.animationDuration=(1.4+Math.random()*1.6)+"s";
+    s.style.animationDelay=(Math.random()*.7)+"s";
+    el.appendChild(s);}
+  if(tier==="max"){var cols=["#ffd700","#ff5fd2","#7dd3fc","#a3e635","#fb923c"];
+    for(var j=0;j<36;j++){var c=document.createElement("span");c.className="fxc";
+      c.style.left=(Math.random()*98)+"vw";c.style.background=cols[j%cols.length];
+      c.style.animationDuration=(1.6+Math.random()*1.8)+"s";
+      c.style.animationDelay=(Math.random()*.8)+"s";el.appendChild(c);}}
+  // count-up amount, ends exactly on the real amount
+  var amt=document.getElementById("celAmt");
+  if(amt&&amount>0){if(timer)clearInterval(timer);
+    var t0=Date.now(),dur=tier==="max"?1900:(tier==="mega"?1500:1100);
+    timer=setInterval(function(){var p=Math.min(1,(Date.now()-t0)/dur);
+      if(!el.classList.contains("show")||p>=1){clearInterval(timer);timer=null;
+        amt.textContent=Math.round(amount).toLocaleString("en-US")+" "+((typeof CUR!=="undefined"&&CUR)||"");return;}
+      amt.textContent=Math.round(amount*(1-Math.pow(1-p,3))).toLocaleString("en-US")+" "+((typeof CUR!=="undefined"&&CUR)||"");
+    },40);}
+};
+})();
+</script>
+
 <script>
 const CFG={"cols": 5, "rows": 3, "mode": "lines", "fs_trigger": 3, "fs_award": 10, "fs_retrigger": 3, "fs_reaward": 10, "scatter_pay": {}, "rules": ["10 paylines, left to right. 🎣 Fisherman Cat is WILD and collects every 🐟 fish prize on screen.", "Fish carry prizes from 1x to 50x your bet. No fisherman, no collection!", "3+ 🎣 Fisherman = 10 FREE SPINS. Collect fishermen to level up the multiplier x2, x3, x5, x10 — every 4 collected adds +10 spins."], "rules_cn": ["10条赔付线。🎣 渔夫猫是百搭，并收集屏幕上所有🐟鱼奖金。", "鱼奖金为投注的1倍到50倍，没有渔夫就无法收集！", "3个以上渔夫 = 10次免费旋转，收集渔夫升级倍数 x2、x3、x5、x10。"], "symbols": [{"e": "🐱", "l": "CAT", "w": 6, "pay": [15, 40, 150], "c": "linear-gradient(160deg,#b45309,#451a03)"}, {"e": "🚤", "l": "BOAT", "w": 8, "pay": [8, 25, 80], "c": "linear-gradient(160deg,#0369a1,#082f49)"}, {"e": "🦆", "l": "DUCK", "w": 10, "pay": [4, 12, 40], "c": "linear-gradient(160deg,#65a30d,#1a2e05)"}, {"e": "🪱", "l": "WORM", "w": 12, "pay": [3, 8, 30], "c": "linear-gradient(160deg,#db2777,#500724)"}, {"e": "🧢", "l": "CAP", "w": 13, "pay": [2, 6, 20], "c": "linear-gradient(160deg,#dc2626,#450a0a)"}, {"e": "A", "l": "ACE", "w": 14, "pay": [1.2, 3, 12], "c": "linear-gradient(160deg,#475569,#0f172a)"}, {"e": "K", "l": "KING", "w": 15, "pay": [1, 2.5, 10], "c": "linear-gradient(160deg,#334155,#020617)"}, {"e": "Q", "l": "QUEEN", "w": 16, "pay": [0.8, 2, 8], "c": "linear-gradient(160deg,#6d28d9,#2e1065)"}, {"e": "J", "l": "JACK", "w": 17, "pay": [0.5, 1.5, 6], "c": "linear-gradient(160deg,#0e7490,#083344)"}, {"e": "🐟", "l": "FISH", "w": 7, "pay": [], "t": "money", "c": "linear-gradient(160deg,#0891b2,#164e63)"}, {"e": "🎣", "l": "FISHERMAN", "w": 3.4, "pay": [], "t": "collector", "c": "linear-gradient(160deg,#facc15,#854d0e)"}]};
 const CUR="dSNIPE", SHARE="https://farcaster.xyz/miniapps/f9r7KB8lJ8a1/catsniper-game", GAMEID="bass";
@@ -242,9 +329,9 @@ async function celebrate(amount,bet){
   const mult=amount/bet;if(mult<15)return;
   $("celTier").textContent=mult>=500?"MAX WIN":(mult>=35?"MEGA WIN":"BIG WIN");
   $("celAmt").textContent=fmt(amount)+" "+CUR;
-  const el=$("celebrate");el.classList.add("show");sndWin(true);
-  await new Promise(r=>{const done=()=>{el.classList.remove("show");el.onclick=null;r()};
-    el.onclick=done;setTimeout(done,quickStop?10:(turbo?900:2200));});}
+  const el=$("celebrate");el.classList.add("show");sndWin(true);if(window.winFx)winFx(mult,amount);
+  await new Promise(r=>{let tm=null;const done=()=>{clearTimeout(tm);el.classList.remove("show");el.onclick=null;r()};
+    el.onclick=done;tm=setTimeout(done,quickStop?10:(turbo?900:2200));});}
 async function spinOnce(isFS){
   quickStop=false; // STOP fast-forwards one spin at a time
   const bet=BETS[betIdx];
@@ -253,7 +340,7 @@ async function spinOnce(isFS){
   // spin animation
   const frames=turbo?3:7;
   for(let f=0;f<frames;f++){newGrid();render(null,true);await sleep(turbo?45:75)}
-  newGrid();render(null,false);await sleep(turbo?60:160);
+  newGrid();render(null,false);if(window.scatterFx)scatterFx(scatterCount());await sleep(turbo?60:160);
   const sc=scatterCount();
   let total=0;const det=[];
   if(CFG.mode==="cluster"){
@@ -344,6 +431,7 @@ async function spinOnce(isFS){
   return{win:total,scatter:sc};
 }
 async function runFreeSpins(award){
+  if(window.scatterFx)scatterFx(9,true);
   fsLeft=award;fsTotal=0;fsGlobal=0;sticky={};bassCollect=0;bassLevel=1;
   if(GAMEID==="book"){
     const normals=SYMS.map((s,i)=>i).filter(i=>!SYMS[i].t);
