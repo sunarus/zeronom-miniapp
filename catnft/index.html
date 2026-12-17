@@ -139,7 +139,7 @@ button.act{border-radius:16px;padding:15px}
     <div style="font-size:12.5px;color:#fbcfe8;text-align:center;line-height:1.55;margin-bottom:8px">One tap for a princess look, then mint it as your Cat NFT.<br>一键公主造型，然后铸造为你的猫咪 NFT。</div>
     <div class="glamWrap"><div id="glamBar"></div><div id="glamTxt">✨ GLAMOUR 魅力 0/100</div></div>
     <div class="chips">
-      <button class="princessBtn" type="button" data-princess="gown">👑 Princess Gown 公主裙</button>
+      <button class="princessBtn" type="button" data-princess="gown">⭐ Queen Legendary 女王传奇</button>
       <button class="princessBtn" type="button" data-princess="kimono">🌸 Kimono 和服</button>
       <button class="princessBtn" type="button" data-princess="party">✨ Party Dress 派对裙</button>
       <button class="princessBtn" type="button" data-princess="rose">🎀 Rose Dress 玫瑰裙</button>
@@ -245,7 +245,7 @@ button.act{border-radius:16px;padding:15px}
 
   // ---- Princess Cat dress-up presets (existing traits only, mint logic untouched) ----
   var PRINCESS = {
-    gown:   { name: "Princess Mimi", gender: 1, fur: 5, eyes: 4, acc: 2, glasses: 0, bg: 2, outfit: 1 },
+    gown:   { name: "Queen Mimi", gender: 1, fur: 5, eyes: 5, acc: 2, glasses: 0, bg: 5, outfit: 1 },
     kimono: { name: "Sakura",        gender: 1, fur: 3, eyes: 3, acc: 3, glasses: 0, bg: 1, outfit: 3 },
     party:  { name: "Luna",          gender: 1, fur: 7, eyes: 5, acc: 4, glasses: 0, bg: 5, outfit: 4 },
     rose:   { name: "Rosie",         gender: 1, fur: 3, eyes: 1, acc: 1, glasses: 0, bg: 2, outfit: 0 },
@@ -257,7 +257,7 @@ button.act{border-radius:16px;padding:15px}
     var s = 20;
     s += [0, 15, 25, 18, 20][t.acc] || 0;
     s += [18, 25, 15, 20, 22, 8][t.outfit] || 0;
-    s += [6, 10, 15, 8, 8, 12][t.bg] || 0;
+    s += [6, 10, 15, 8, 8, 15][t.bg] || 0;
     s += (t.fur === 5 || t.fur === 7 || t.fur === 3) ? 8 : 3;
     s += (t.eyes === 4 || t.eyes === 3 || t.eyes === 5) ? 7 : 3;
     if (t.glasses > 0) s -= 5;
@@ -580,7 +580,7 @@ button.act{border-radius:16px;padding:15px}
       ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (k) { t[k] = p[k]; });
       var nameEl = document.getElementById("catName");
       var cur = (nameEl.value || "").trim();
-      var defaults = ["Sniper Cat", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", "Violet", "Daisy", "Rocky", "Blaze", ""];
+      var defaults = ["Sniper Cat", "Queen Mimi", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", "Violet", "Daisy", "Rocky", "Blaze", ""];
       if (defaults.indexOf(cur) >= 0) nameEl.value = p.name;
       buildControls(); draw();
       statusEl.textContent = "👑 Princess look ready! Glamour " + glamour() + "/100. Save her or mint her as NFT. 公主造型完成！可以保存或铸造 NFT。";
@@ -594,7 +594,7 @@ button.act{border-radius:16px;padding:15px}
       ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (key) { t[key] = k[key]; });
       var nameEl = document.getElementById("catName");
       var cur = (nameEl.value || "").trim();
-      var defaults = ["Sniper Cat", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", "Violet", "Daisy", "Rocky", "Blaze", ""];
+      var defaults = ["Sniper Cat", "Queen Mimi", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", "Violet", "Daisy", "Rocky", "Blaze", ""];
       if (defaults.indexOf(cur) >= 0) nameEl.value = k.name;
       buildControls(); draw();
       statusEl.textContent = "♂ Male look ready! Power " + power() + "/100. Save him or mint him as NFT. 公猫造型完成！可以保存或铸造 NFT。";
