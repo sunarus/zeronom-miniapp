@@ -124,6 +124,7 @@ input,select,textarea{border-radius:12px!important}
 <button class="ship" id="shipBtn" disabled>🚚 SHIP IT<small>发货</small></button>
 </div>
 <button type="button" id="donateBtn" style="display:block;width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px 8px;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ff8ad8,#c2188f);box-shadow:0 4px 0 #8e0f66">💖 DONATE 捐赠支持<small style="display:block;font-size:12px;font-weight:700;opacity:.85">voluntary support · 自愿支持</small></button>
+<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-level-share="fc" style="flex:1;min-height:44px;border:0;border-radius:999px;font-weight:900;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(180deg,#a855f7,#6d28d9)">🟣 SHARE LEVEL</button><button type="button" data-level-share="fb" style="flex:1;min-height:44px;border:0;border-radius:999px;font-weight:900;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(180deg,#2f8cff,#1877f2)">f FACEBOOK</button></div>
 <div class="toast" id="toast"></div>
 <div class="sec">⬆️ Upgrades 升级</div>
 <div class="upg" id="upg"></div>
@@ -284,5 +285,20 @@ function fb(){var ta=document.createElement("textarea");ta.value=addr;ta.setAttr
 ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
 try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(ta)}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(addr).then(done,fb)}else{fb()}});})();
+</script>
+<script>/*ACHIEVEMENT-SHARE-LEVEL*/
+(function(){
+if(!window.__fcSdkP){window.__fcSdkP=(async function(){var urls=["https://esm.sh/@farcaster/miniapp-sdk","https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/+esm"];for(var i=0;i<urls.length;i++){try{var mod=await Promise.race([import(urls[i]),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},8000)})]);var sdk=mod.sdk||mod.default;if(sdk&&sdk.actions){window.__fcSdk=sdk;return sdk}}catch(e){}}return null})()}
+window.__fcShare=window.__fcShare||function(text,url,fallback){var fb=function(){window.open(fallback,"_blank","noopener")};(async function(){try{var sdk=await window.__fcSdkP;if(!sdk||!sdk.actions||!sdk.actions.composeCast)return fb();var inside=!!window.ReactNativeWebView;if(!inside){try{if(sdk.isInMiniApp)inside=await sdk.isInMiniApp(4000);else{var ctx=await Promise.race([Promise.resolve(sdk.context),new Promise(function(res){setTimeout(function(){res(null)},4000)})]);inside=!!(ctx&&(ctx.user||ctx.client))}}catch(e){}}if(!inside)return fb();try{if(sdk.actions.ready)await sdk.actions.ready()}catch(e){}await sdk.actions.composeCast({text:text,embeds:[url]})}catch(e){if(!window.ReactNativeWebView)fb()}})()};
+document.querySelectorAll("[data-level-share]").forEach(function(btn){btn.addEventListener("click",function(){
+var zeronom=document.title.indexOf("Zeronom")===0,brand=zeronom?"zeronom":"catsniper",name=zeronom?"Zeronom":"Catsniper";
+var lv=1;try{lv=Math.max(1,level(S))}catch(e){}
+var url="https://zeronom-bonus.zeronom.workers.dev/share/achievement?kind=level&brand="+brand+"&game=warehouse&value="+lv;
+var text="I reached Level "+lv+" in "+name+" Logistic! Free to play, play credits only. build by "+(zeronom?"zeronom":"defisniper");
+try{var p=JSON.parse(localStorage.getItem("zro-progress")||"{}");p.shares=(p.shares||0)+1;localStorage.setItem("zro-progress",JSON.stringify(p))}catch(e){}
+if(btn.dataset.levelShare==="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text),"_blank","noopener");
+else window.__fcShare(text,url,"https://farcaster.xyz/~/compose?text="+encodeURIComponent(text)+"&embeds[]="+encodeURIComponent(url));
+})});
+})();
 </script>
 </body></html>
