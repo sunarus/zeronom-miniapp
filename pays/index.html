@@ -639,7 +639,7 @@ async function winCelebration(amount, bet) {
   if (!winCssDone) { const st = document.createElement("style"); st.textContent = WIN_CSS; document.head.appendChild(st); winCssDone = true; }
   const ov = document.createElement("div");
   ov.className = "win-celebrate tier" + tier;
-  ov.innerHTML = '<div class="wc-title">' + label + '</div><div class="wc-amount">0 dSNIPE</div><div class="wc-share"><button data-share="x">SHARE ON X</button><button data-share="wa">SHARE ON WHATSAPP</button></div><div class="wc-hint">tap to continue</div>';
+  ov.innerHTML = '<div class="wc-title">' + label + '</div><div class="wc-amount">0 dSNIPE</div><div class="wc-share"><button data-share="x">SHARE ON X</button></div><div class="wc-hint">tap to continue</div>';
   document.body.appendChild(ov);
   wireShareButtons(ov, label, amount, bet);
   const amtEl = ov.querySelector(".wc-amount");
@@ -1069,7 +1069,6 @@ function shareWin(label, amount, bet) {
   return {
     text: text, url: url,
     x: "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url),
-    wa: "https://wa.me/?text=" + encodeURIComponent(text + " " + url)
   };
 }
 function wireShareButtons(ov, label, amount, bet) {
