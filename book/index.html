@@ -67,6 +67,7 @@ h1{text-align:center;font-size:clamp(26px,6.5vw,40px);letter-spacing:1px;line-he
 <div class="wrap">
   <div class="top"><a class="menu" href="../index.html">⬅ MENU</a>
     <span><button class="iconbtn" id="soundBtn">🔊</button>
+    <button class="iconbtn" id="musicBtn" title="Music 音乐">🎵</button>
     <button class="iconbtn" id="fsBtn">⛶</button></span></div>
   <h1>📖 BOOK OF CATSNIPER</h1>
   <div class="sub">5×3 · 10 lines · Expanding symbol free spins · 埃及宝书 · build by defisniper</div>
@@ -391,6 +392,45 @@ $("payTable").innerHTML=SYMS.map(s=>{
   if(s.t==="scatter")pay=CFG.fs_trigger+"+ = "+CFG.fs_award+" FREE SPINS";
   return "<tr><td>"+s.e+" "+s.l+"</td><td>"+pay+"</td></tr>"}).join("");
 newGrid();render(null,false);updatePanel();showBest();dailyBtnUpdate();
+
+// --- Slow background music: original WebAudio synthesis, no audio files ---
+// Light (one melody osc + soft bass), starts on first interaction, MUSIC toggle.
+let musicOn=true;try{musicOn=sessionStorage.getItem("zeronomMusic")!=="off"}catch(e){}
+let musicStarted=false,musicStep=0,musicNextT=0,musicTimer=null,musicGain=null;
+const MUSIC_CFG={
+ dragon:{w:"sine",s:[392,440,493.88,587.33,659.25,783.99,880],b:[196,164.81,174.61,196],
+  m:[4,-1,3,4,-1,5,4,3,2,-1,3,2,-1,1,2,-1,4,-1,3,4,5,-1,6,5,4,-1,3,2,3,-1,-1,-1]},
+ book:{w:"triangle",s:[293.66,311.13,369.99,392,440,466.16,523.25,587.33],b:[146.83,138.59,130.81,146.83],
+  m:[4,-1,5,4,-1,3,2,-1,3,-1,4,3,2,-1,1,-1,4,-1,5,6,-1,5,4,3,2,-1,3,2,1,-1,0,-1]},
+ bass:{w:"sine",s:[261.63,293.66,329.63,392,440,523.25,587.33],b:[130.81,98,110,130.81],
+  m:[2,-1,3,4,-1,3,2,-1,1,-1,2,3,-1,2,1,-1,2,-1,3,4,5,-1,4,3,2,-1,3,2,1,-1,-1,-1]},
+ west:{w:"triangle",s:[392,440,493.88,523.25,587.33,659.25,783.99],b:[196,146.83,164.81,196],
+  m:[2,-1,3,4,-1,4,3,2,1,-1,2,1,0,-1,-1,-1,2,-1,3,4,5,-1,4,3,2,-1,3,2,1,-1,2,-1]}};
+function mNote(f,t,amp,dur,wave){const o=AC.createOscillator(),g=AC.createGain();
+ o.type=wave;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(amp,t+.03);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+dur+.05)}
+function musicTick(){if(!musicOn||!AC||document.hidden)return;
+ const cfg=MUSIC_CFG[GAMEID]||MUSIC_CFG.dragon,stepDur=fsLeft>0?.5:.62;
+ if(musicNextT<AC.currentTime)musicNextT=AC.currentTime+.06;
+ while(musicNextT<AC.currentTime+.4){const i=musicStep,t=musicNextT,idx=cfg.m[i];
+  if(idx>=0){mNote(cfg.s[idx],t,.075,1.5,cfg.w);mNote(cfg.s[idx]*2,t,.018,.8,"sine")}
+  if(i%8===0)mNote(cfg.b[(i/8)|0],t,.09,3.2,"sine");
+  if(i%8===4)mNote(cfg.b[(i/8)|0]*1.5,t,.035,2.2,"sine");
+  musicStep=(musicStep+1)%32;musicNextT+=stepDur}}
+function musicStart(){if(musicStarted||!musicOn)return;try{
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  if(!musicGain){musicGain=AC.createGain();musicGain.gain.value=.55;musicGain.connect(AC.destination)}
+  musicStarted=true;musicStep=0;musicNextT=AC.currentTime+.08;
+  musicTimer=setInterval(musicTick,120);musicTick()}catch(e){}}
+function musicStop(){musicStarted=false;if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>musicStart(),{passive:true}));
+$("musicBtn").textContent=musicOn?"🎵":"🔇";
+$("musicBtn").onclick=()=>{musicOn=!musicOn;
+ try{sessionStorage.setItem("zeronomMusic",musicOn?"on":"off")}catch(e){}
+ $("musicBtn").textContent=musicOn?"🎵":"🔇";if(musicOn)musicStart();else musicStop()};
 </script>
 </body>
 </html>
