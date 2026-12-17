@@ -134,7 +134,7 @@ button.act{border-radius:16px;padding:15px}
     <div class="badge" id="rarity">COMMON 普通</div>
   </div>
 
-  <div class="card" id="princessCard">
+  <div class="card" id="princessCard" style="display:none">
     <div class="lbl">👑 PRINCESS CAT DRESS UP 公主猫换装</div>
     <div style="font-size:12.5px;color:#fbcfe8;text-align:center;line-height:1.55;margin-bottom:8px">One tap for a princess look, then mint it as your Cat NFT.<br>一键公主造型，然后铸造为你的猫咪 NFT。</div>
     <div class="glamWrap"><div id="glamBar"></div><div id="glamTxt">✨ GLAMOUR 魅力 0/100</div></div>
@@ -143,6 +143,8 @@ button.act{border-radius:16px;padding:15px}
       <button class="princessBtn" type="button" data-princess="kimono">🌸 Kimono 和服</button>
       <button class="princessBtn" type="button" data-princess="party">✨ Party Dress 派对裙</button>
       <button class="princessBtn" type="button" data-princess="rose">🎀 Rose Dress 玫瑰裙</button>
+      <button class="princessBtn" type="button" data-princess="blouse">🌷 Blouse Skirt 上衣裙子</button>
+      <button class="princessBtn" type="button" data-princess="denim">🌻 Denim Girl 牛仔女孩</button>
     </div>
   </div>
 
@@ -155,6 +157,8 @@ button.act{border-radius:16px;padding:15px}
       <button class="kingBtn" type="button" data-king="sniper">🎯 Sniper Cat 狙击猫</button>
       <button class="kingBtn" type="button" data-king="ninja">🥷 Ninja Cat 忍者猫</button>
       <button class="kingBtn" type="button" data-king="hero">🦸 Hero Cat 英雄猫</button>
+      <button class="kingBtn" type="button" data-king="hoodie">🧢 Hoodie Cat 连帽猫</button>
+      <button class="kingBtn" type="button" data-king="jacket">🕶️ Jacket Cat 夹克猫</button>
     </div>
   </div>
 
@@ -244,7 +248,9 @@ button.act{border-radius:16px;padding:15px}
     gown:   { name: "Princess Mimi", gender: 1, fur: 5, eyes: 4, acc: 2, glasses: 0, bg: 2, outfit: 1 },
     kimono: { name: "Sakura",        gender: 1, fur: 3, eyes: 3, acc: 3, glasses: 0, bg: 1, outfit: 3 },
     party:  { name: "Luna",          gender: 1, fur: 7, eyes: 5, acc: 4, glasses: 0, bg: 5, outfit: 4 },
-    rose:   { name: "Rosie",         gender: 1, fur: 3, eyes: 1, acc: 1, glasses: 0, bg: 2, outfit: 0 }
+    rose:   { name: "Rosie",         gender: 1, fur: 3, eyes: 1, acc: 1, glasses: 0, bg: 2, outfit: 0 },
+    blouse: { name: "Violet",        gender: 1, fur: 7, eyes: 3, acc: 1, glasses: 1, bg: 0, outfit: 2 },
+    denim:  { name: "Daisy",         gender: 1, fur: 0, eyes: 0, acc: 3, glasses: 0, bg: 3, outfit: 5 }
   };
   function glamour() {
     if (t.gender !== 1) return Math.min(30, (t.acc === 2 ? 18 : t.acc > 0 ? 8 : 0) + (t.bg === 2 ? 8 : 4));
@@ -275,7 +281,9 @@ button.act{border-radius:16px;padding:15px}
     king:   { name: "King Sniper", gender: 0, fur: 2, eyes: 5, acc: 2, glasses: 2, bg: 5, outfit: 3 },
     sniper: { name: "Sniper Cat",  gender: 0, fur: 0, eyes: 0, acc: 3, glasses: 2, bg: 1, outfit: 2 },
     ninja:  { name: "Shadow",      gender: 0, fur: 2, eyes: 3, acc: 4, glasses: 0, bg: 5, outfit: 5 },
-    hero:   { name: "Captain Cat", gender: 0, fur: 6, eyes: 1, acc: 4, glasses: 1, bg: 0, outfit: 4 }
+    hero:   { name: "Captain Cat", gender: 0, fur: 6, eyes: 1, acc: 4, glasses: 1, bg: 0, outfit: 4 },
+    hoodie: { name: "Rocky",       gender: 0, fur: 4, eyes: 2, acc: 1, glasses: 0, bg: 4, outfit: 0 },
+    jacket: { name: "Blaze",       gender: 0, fur: 1, eyes: 1, acc: 4, glasses: 2, bg: 1, outfit: 1 }
   };
   function power() {
     if (t.gender !== 0) return Math.min(30, (t.acc === 2 ? 18 : t.acc > 0 ? 8 : 0) + (t.bg === 5 ? 10 : 4));
@@ -299,6 +307,13 @@ button.act{border-radius:16px;padding:15px}
       if (k) ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (key) { if (t[key] !== k[key]) on = false; });
       b.classList.toggle("on", on);
     });
+  }
+
+  // Setup panel follows the cat gender being edited: male panel only for male, princess only for female.
+  function updateSetupPanels() {
+    var pc = document.getElementById("princessCard"), kc = document.getElementById("kingCard");
+    if (pc) pc.style.display = t.gender === 1 ? "" : "none";
+    if (kc) kc.style.display = t.gender === 0 ? "" : "none";
   }
 
   function draw() {
@@ -507,6 +522,7 @@ button.act{border-radius:16px;padding:15px}
     ctx.fillText("🐱 " + name, 200, 374);
     ctx.restore();
     document.getElementById("rarity").textContent = rarity();
+    updateSetupPanels();
     updateGlamour();
     updatePower();
     refreshMintState();
@@ -564,7 +580,7 @@ button.act{border-radius:16px;padding:15px}
       ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (k) { t[k] = p[k]; });
       var nameEl = document.getElementById("catName");
       var cur = (nameEl.value || "").trim();
-      var defaults = ["Sniper Cat", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", ""];
+      var defaults = ["Sniper Cat", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", "Violet", "Daisy", "Rocky", "Blaze", ""];
       if (defaults.indexOf(cur) >= 0) nameEl.value = p.name;
       buildControls(); draw();
       statusEl.textContent = "👑 Princess look ready! Glamour " + glamour() + "/100. Save her or mint her as NFT. 公主造型完成！可以保存或铸造 NFT。";
@@ -578,7 +594,7 @@ button.act{border-radius:16px;padding:15px}
       ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (key) { t[key] = k[key]; });
       var nameEl = document.getElementById("catName");
       var cur = (nameEl.value || "").trim();
-      var defaults = ["Sniper Cat", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", ""];
+      var defaults = ["Sniper Cat", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", "Violet", "Daisy", "Rocky", "Blaze", ""];
       if (defaults.indexOf(cur) >= 0) nameEl.value = k.name;
       buildControls(); draw();
       statusEl.textContent = "♂ Male look ready! Power " + power() + "/100. Save him or mint him as NFT. 公猫造型完成！可以保存或铸造 NFT。";
