@@ -80,7 +80,7 @@
     <ul>
       <li>Easy bonus: maximum <b>1 claim per wallet per day</b>.</li>
       <li>Rare / big bonus: <b>1 claim per wallet per MAX WIN or perfect-score shooter round</b>.</li>
-      <li>The game server issues a signed <b>claim voucher</b> for your wallet (amount, nonce, deadline). Each voucher can be claimed <b>once</b> and expires after <b>7 days</b>.</li>
+      <li>The game server issues a signed <b>claim voucher</b> for your wallet (amount, nonce, deadline). Each voucher can be claimed <b>once</b> and expires after <b>24 hours</b>.</li>
     </ul>
     <p>Token: <code>0x7525ea950c5b53dcf6fc15e7dc9cb5e8b204fa44</code> ($defisniper, Zora creator coin on Base).</p>
   </div>
@@ -235,15 +235,65 @@
     connectBtn.textContent = "WALLET CONNECTED";
     refreshBonusPanel();
     refreshBalance();
+    watchProvider();
   }
 
+  function activeProvider() {
+    return (typeof provider !== "undefined" && provider) || window.ethereum || null;
+  }
+  // Fail closed: never send a claim tx unless the wallet is really on
+  // Base (8453). A rejected switch used to be swallowed and the tx could
+  // land on the wrong chain.
   function ensureBase() {
-    return provider.request({ method: "eth_chainId" }).then(function (chainId) {
-      if (chainId === BASE_CHAIN_ID) return;
-      return provider.request({
-        method: "wallet_switchEthereumChain",
-        params: [{ chainId: BASE_CHAIN_ID }]
+    var P = activeProvider();
+    if (!P) return Promise.reject(new Error("No wallet found."));
+    function check() {
+      return P.request({ method: "eth_chainId" }).then(function (chainId) {
+        if (String(chainId).toLowerCase() !== BASE_CHAIN_ID)
+          throw new Error("Please switch your wallet to Base network (8453) and try again.");
       });
+    }
+    return P.request({ method: "eth_chainId" }).then(function (chainId) {
+      if (String(chainId).toLowerCase() === BASE_CHAIN_ID) return;
+      return P.request({ method: "wallet_switchEthereumChain",
+        params: [{ chainId: BASE_CHAIN_ID }] }).catch(function (err) {
+        if (err && err.code === 4902) // Base not added yet
+          return P.request({ method: "wallet_addEthereumChain", params: [{
+            chainId: BASE_CHAIN_ID, chainName: "Base",
+            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+            rpcUrls: ["https://mainnet.base.org"],
+            blockExplorerUrls: ["https://basescan.org"] }] });
+        throw new Error("Please switch your wallet to Base network (8453) and try again.");
+      }).then(check);
+    });
+  }
+  var watching = false;
+  function watchProvider() {
+    var P = activeProvider();
+    if (!P || !P.on || watching) return;
+    watching = true;
+    P.on("accountsChanged", function (accs) {
+      account = accs && accs[0] ? accs[0] : null;
+      if (account) showAccount();
+      else { addrEl.style.display = "none"; balEl.style.display = "none";
+        connectBtn.textContent = "CONNECT WALLET"; refreshBonusPanel(); }
+    });
+    P.on("chainChanged", function (chainId) {
+      if (String(chainId).toLowerCase() !== BASE_CHAIN_ID) {
+        setStatus("Wallet is not on Base. Switch to Base network (8453).");
+        setBonusPanel("locked");
+      } else if (account) { refreshBonusPanel(); refreshBalance(); }
+    });
+  }
+  function hasClaimTransfer(receipt) {
+    if (!receipt || !receipt.logs) return false;
+    var from = "0x" + pad32(POOL.slice(2).toLowerCase());
+    var to = "0x" + pad32(account.slice(2).toLowerCase());
+    return receipt.logs.some(function (log) {
+      return log.address && log.address.toLowerCase() === TOKEN.toLowerCase() &&
+        log.topics && log.topics[0] === "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef" &&
+        log.topics[1] && log.topics[1].toLowerCase() === from &&
+        log.topics[2] && log.topics[2].toLowerCase() === to;
     });
   }
 
@@ -306,17 +356,30 @@
     claimBtn.disabled = true;
     var ready = account ? ensureBase() : connect();
     ready.then(function () {
-      setClaimStatus("Requesting your claim voucher...");
-      return fetch(VOUCHER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wallet: account, tier: "easy" })
-      });
+      // Prove wallet ownership (free signature, no gas) so nobody can
+      // request a voucher for someone else's wallet.
+      setClaimStatus("Sign the free ownership proof in your wallet (no gas), then confirm the claim...");
+      var ts = Math.floor(Date.now() / 1000);
+      var msg = "Catsniper/Zeronom bonus voucher request\nWallet: " +
+        account.toLowerCase() + "\nTier: easy\nTimestamp: " + ts;
+      var hex = "0x" + Array.from(new TextEncoder().encode(msg))
+        .map(function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      var P = activeProvider();
+      return P.request({ method: "personal_sign", params: [hex, account] })
+        .then(function (signature) {
+          setClaimStatus("Requesting your claim voucher...");
+          return fetch(VOUCHER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ wallet: account, tier: "easy",
+              proof: { timestamp: ts, signature: signature } })
+          });
+        });
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (body) {
         if (!res.ok) {
           if (res.status === 429)
-            throw new Error("Easy bonus already claimed today for this wallet. Try again tomorrow.");
+            throw new Error("Claim limit reached for now (wallet/IP/daily cap). Try again later.");
           throw new Error(body.error || ("Voucher request failed (" + res.status + ")."));
         }
         return body;
@@ -325,28 +388,28 @@
       var data = encodeClaim(voucher.wallet || account, voucher.amount,
                              voucher.nonce, voucher.deadline, voucher.signature);
       setClaimStatus("Voucher received. Confirm the claim transaction in your wallet...");
-      return provider.request({
+      return activeProvider().request({
         method: "eth_sendTransaction",
-        params: [{ from: account, to: POOL, data: data }]
+        params: [{ from: account, to: POOL, data: data, chainId: BASE_CHAIN_ID }]
       });
     }).then(function (txHash) {
       var link = '<a href="https://basescan.org/tx/' + txHash + '" target="_blank" rel="noopener">' + txHash + "</a>";
       setClaimStatus("Claim sent! Waiting for confirmation...<br>Tx: " + link);
       return waitReceipt(txHash, 20).then(function (receipt) {
-        if (receipt && receipt.status === "0x1") {
+        if (receipt && receipt.status === "0x1" && hasClaimTransfer(receipt)) {
           markClaimedToday();
           setBonusPanel("claimed");
           setClaimStatus("🎉 Bonus claimed — 100 $defisniper sent to your wallet.<br>Tx: " + link);
           refreshBalance();
         } else if (receipt) {
           setBonusPanel("open");
-          setClaimStatus("Claim transaction failed on-chain. Your voucher may still be valid — try again.<br>Tx: " + link);
+          setClaimStatus("Claim did not transfer any bonus (failed or wrong chain). Your voucher may still be valid — try again on Base.<br>Tx: " + link);
         } else {
           setClaimStatus("Claim sent, confirmation is taking a while. Check the tx:<br>" + link);
         }
       });
     }).catch(function (err) {
-      if (err && /already claimed today/i.test(err.message || "")) setBonusPanel("limited");
+      if (err && /claim limit reached/i.test(err.message || "")) setBonusPanel("limited");
       else refreshBonusPanel();
       if (err && err.code === 4001) setClaimStatus("Transaction rejected in the wallet. Nothing was claimed.");
       else setClaimStatus("Claim failed: " + (err && err.message ? err.message : "unknown error"));

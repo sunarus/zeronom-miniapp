@@ -172,6 +172,23 @@ async function balance(){
     if(el) el.textContent="$defisniper: "+whole.toLocaleString("en-US")+"."+frac;
   }catch(e){ const el=document.getElementById("bal"); if(el) el.textContent="$defisniper: switch to Base to view"; }
 }
+let watchingWallet=false;
+function watchWallet(){
+  if(!provider||!provider.on||watchingWallet) return;
+  watchingWallet=true;
+  provider.on("accountsChanged",a=>{
+    if(localStorage.getItem("catsniper-wallet-off")==="1"){ account=null; show(); return; }
+    account=a&&a[0]?a[0]:null;
+    if(account) localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
+    else localStorage.removeItem("catsniper-wallet");
+    show(); balance();
+  });
+  provider.on("chainChanged",c=>{
+    if(String(c).toLowerCase()!=="0x2105"){ const el=document.getElementById("bal");
+      if(el) el.textContent="$defisniper: switch to Base to view"; }
+    else balance();
+  });
+}
 async function connect(){
   localStorage.removeItem("catsniper-wallet-off");
   cBtn.disabled=true; info.textContent="Connecting wallet\u2026";
@@ -191,10 +208,7 @@ async function connect(){
     try{ await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x2105"}]}); }catch(e){}
     localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
     show(); balance();
-    if(provider.on){ provider.on("accountsChanged",a=>{ account=a&&a[0]?a[0]:null;
-      if(account) localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
-      else localStorage.removeItem("catsniper-wallet");
-      show(); balance(); }); }
+    watchWallet();
   }catch(e){ info.textContent=(e&&e.code===4001)
     ? "Connection rejected in the wallet."
     : "Could not connect. Make sure your wallet is unlocked and on Base network, then tap CONNECT WALLET again."; }
@@ -234,9 +248,7 @@ dBtn.addEventListener("click",disconnect);
       try{ await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x2105"}]}); }catch(e){}
       localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
       show(); balance();
-      if(provider.on){ provider.on("accountsChanged",a=>{ account=a&&a[0]?a[0]:null;
-        if(account) localStorage.setItem("catsniper-wallet",JSON.stringify({address:account}));
-        show(); balance(); }); }
+      watchWallet();
       return;
     }
   }catch(e){}

@@ -644,7 +644,12 @@
       }).then(function (r) { return r.json(); }).then(function (j) {
         var rc = j && j.result;
         if (!rc) return; // still pending on-chain, keep locked
-        if (rc.status === "0x1") { c.minted = true; c.pending = false; }
+        if (rc.status === "0x1" && rc.logs && rc.logs.some(function (log) {
+              return log.address && CONTRACT &&
+                log.address.toLowerCase() === CONTRACT.toLowerCase() &&
+                log.topics && log.topics[0] === "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef" &&
+                log.topics[1] && /^0x0+$/.test(log.topics[1]);
+            })) { c.minted = true; c.pending = false; }
         else { c.tx = ""; c.minted = false; c.pending = false; } // failed tx: unlock delete+mint
         changed = true;
       }).catch(function () {}));
@@ -660,12 +665,65 @@
   var provider = null, account = null;
   function getProvider() {
     if (provider) return Promise.resolve(provider);
-    return import("https://esm.sh/@farcaster/miniapp-sdk").then(function (mod) {
+    // Injected wallet first (fast, no CDN dependency); Farcaster SDK
+    // only as fallback and with a timeout so a slow CDN cannot lock mint.
+    if (window.ethereum) { provider = window.ethereum; return Promise.resolve(provider); }
+    return Promise.race([
+      import("https://esm.sh/@farcaster/miniapp-sdk"),
+      new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 3000); })
+    ]).then(function (mod) {
       var sdk = mod.sdk || mod.default;
       if (sdk && sdk.wallet && sdk.wallet.getEthereumProvider) return sdk.wallet.getEthereumProvider();
       return window.ethereum || null;
     }).catch(function () { return window.ethereum || null; })
-      .then(function (p) { provider = p; return p; });
+      .then(function (p) { provider = p; watchProvider(); return p; });
+  }
+  // Fail closed on chain: a swallowed switch error used to send the mint
+  // on the wrong chain, where it could "succeed" as an empty transfer
+  // and lock the cat as minted without any NFT existing.
+  function ensureBase() {
+    function check() {
+      return provider.request({ method: "eth_chainId" }).then(function (chainId) {
+        if (String(chainId).toLowerCase() !== BASE_CHAIN_ID)
+          throw new Error("Please switch your wallet to Base network (8453) and try again. 请切换到 Base 网络后重试。");
+      });
+    }
+    return provider.request({ method: "eth_chainId" }).then(function (chainId) {
+      if (String(chainId).toLowerCase() === BASE_CHAIN_ID) return;
+      return provider.request({ method: "wallet_switchEthereumChain",
+        params: [{ chainId: BASE_CHAIN_ID }] }).catch(function (err) {
+        if (err && err.code === 4902)
+          return provider.request({ method: "wallet_addEthereumChain", params: [{
+            chainId: BASE_CHAIN_ID, chainName: "Base",
+            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+            rpcUrls: ["https://mainnet.base.org"],
+            blockExplorerUrls: ["https://basescan.org"] }] });
+        throw new Error("Please switch your wallet to Base network (8453) and try again.");
+      }).then(check);
+    });
+  }
+  var watching = false;
+  function watchProvider() {
+    if (!provider || !provider.on || watching) return;
+    watching = true;
+    provider.on("accountsChanged", function (accs) {
+      account = accs && accs[0] ? accs[0] : null;
+    });
+    provider.on("chainChanged", function (chainId) {
+      if (String(chainId).toLowerCase() !== BASE_CHAIN_ID)
+        statusEl.textContent = "Wallet is not on Base. Switch to Base network (8453) to mint. 钱包不在 Base 网络，请切换后铸造。";
+    });
+  }
+  function hasMintTransfer(receipt) {
+    if (!receipt || !receipt.logs || !CONTRACT) return false;
+    var zero = "0x" + pad32("");
+    return receipt.logs.some(function (log) {
+      return log.address && log.address.toLowerCase() === CONTRACT.toLowerCase() &&
+        log.topics && log.topics[0] === "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef" &&
+        log.topics[1] && log.topics[1].toLowerCase() === zero &&
+        (!account || (log.topics[2] &&
+          log.topics[2].toLowerCase() === "0x" + pad32(account.slice(2).toLowerCase())));
+    });
   }
   function pad32(hex) {
     return ("0000000000000000000000000000000000000000000000000000000000000000" + hex).slice(-64);
@@ -695,8 +753,8 @@
     }).then(function (accs) {
       if (!accs || !accs[0]) throw new Error("No account selected. 未选择账户。");
       account = accs[0];
-      return provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BASE_CHAIN_ID }] })
-        .catch(function () {});
+      watchProvider();
+      return ensureBase();
     }).then(function () {
       if (!CONTRACT) {
         statusEl.innerHTML = "Wallet connected ✅ — mint contract is being prepared. " +
@@ -715,7 +773,7 @@
         pad32(nameBytes.length.toString(16)) + nameHex;
       return provider.request({
         method: "eth_sendTransaction",
-        params: [{ from: account, to: CONTRACT, data: data }]
+        params: [{ from: account, to: CONTRACT, data: data, chainId: BASE_CHAIN_ID }]
       });
     }).then(function (txHash) {
       if (!txHash) return;
@@ -723,12 +781,12 @@
       var link = '<a href="https://basescan.org/tx/' + txHash + '" target="_blank" rel="noopener">' + txHash + "</a>";
       statusEl.innerHTML = "Mint sent! Waiting for confirmation... 铸造已发送，等待确认...<br>Tx: " + link;
       return waitReceipt(txHash, 20).then(function (receipt) {
-        if (receipt && receipt.status === "0x1") {
+        if (receipt && receipt.status === "0x1" && hasMintTransfer(receipt)) {
           saveCat(txHash, false);
           statusEl.innerHTML = "🎉 Your cat NFT \"" + catName() + "\" is minted to your wallet! It is now locked in My Cats and cannot be minted again. Share it below 👇 你的猫咪 NFT 已铸造到钱包！它已在我的猫咪中锁定，不能重复铸造。在下方分享 👇<br>Tx: " + link;
         } else if (receipt) {
           clearPendingMint(txHash);
-          statusEl.innerHTML = "Mint transaction failed on-chain. Try again. 链上铸造失败，请重试。<br>Tx: " + link;
+          statusEl.innerHTML = "Mint did not create an NFT (failed or wrong chain). Nothing is locked — try again on Base. 未铸造成功，请在 Base 网络重试。<br>Tx: " + link;
         } else {
           statusEl.innerHTML = "Mint sent, confirmation is taking a while. This cat stays locked meanwhile. Check the tx: 铸造已发送，确认需要一点时间，这只猫会保持锁定。请查看交易：<br>" + link;
         }
