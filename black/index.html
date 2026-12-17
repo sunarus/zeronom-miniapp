@@ -1109,7 +1109,7 @@ function wireShareButtons(ov, label, amount, bet) {
     btn.addEventListener("click", e => {
       e.stopPropagation(); e.preventDefault();
       const s = shareWin(label, amount, bet);
-      window.open(btn.dataset.share === "fb" ? s.fb : s.fc, "_blank", "noopener");
+      if(btn.dataset.share === "fb")window.open(s.fb, "_blank", "noopener");else window.__fcShare(s.text, s.url, s.fc);
     });
   });
 }
@@ -1207,5 +1207,35 @@ function spinWheel() {
 })();
 </script>
 <script src="../progress.js"></script>
+<script>/*FC-SHARE-NOTAB*/
+window.__fcShare=function(text,url,fallback){
+  var fb=function(){window.open(fallback,"_blank","noopener")};
+  (async function(){
+    try{
+      if(!window.__fcSdkP){window.__fcSdkP=(async function(){
+        if(window.__fcSdk)return window.__fcSdk;
+        var urls=["https://esm.sh/@farcaster/miniapp-sdk","https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/+esm"];
+        for(var i=0;i<urls.length;i++){try{
+          var mod=await Promise.race([import(urls[i]),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},3000)})]);
+          var sdk=mod.sdk||mod.default;
+          if(sdk&&sdk.actions){window.__fcSdk=sdk;return sdk}
+        }catch(e){}}
+        return null;
+      })()}
+      var sdk=await window.__fcSdkP;
+      if(!sdk||!sdk.actions||!sdk.actions.composeCast)return fb();
+      var inside=false;
+      try{
+        if(sdk.isInMiniApp)inside=await Promise.race([Promise.resolve(sdk.isInMiniApp()),new Promise(function(res){setTimeout(function(){res(false)},1500)})]);
+        else{var ctx=await Promise.race([Promise.resolve(sdk.context),new Promise(function(res){setTimeout(function(){res(null)},1500)})]);
+          inside=!!(ctx&&(ctx.user||ctx.client));}
+      }catch(e){}
+      if(!inside)return fb();
+      try{if(sdk.actions.ready)await sdk.actions.ready()}catch(e){}
+      try{await sdk.actions.composeCast({text:text,embeds:url?[url]:[]});}catch(e){}
+    }catch(e){fb()}
+  })();
+};
+</script>
 </body>
 </html>

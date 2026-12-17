@@ -26,7 +26,37 @@ input,select,textarea{border-radius:12px!important}
 <div class="foot">build by defisniper</div></div><script>
 var text="🃏 CATSNIPER CAT CARD — MINT SOON! Only 160 cards max, exclusive for active top players, random mint, mascot collection. 仅160张，活跃顶级玩家专属，随机铸造，即将铸造！";
 var link="https://farcaster.xyz/miniapps/f9r7KB8lJ8a1/catsniper-game";
-document.getElementById("fcShare").href="https://farcaster.xyz/~/compose?text="+encodeURIComponent(text)+"&embeds[]="+encodeURIComponent(link);
+var fcA=document.getElementById("fcShare");fcA.href="https://farcaster.xyz/~/compose?text="+encodeURIComponent(text)+"&embeds[]="+encodeURIComponent(link);fcA.onclick=function(e){e.preventDefault();window.__fcShare(text,link,fcA.href)};
 document.getElementById("fbShare").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link)+"&quote="+encodeURIComponent(text);
 document.getElementById("copyBtn").onclick=function(){var t=text+" "+link;function ok(){document.getElementById("msg").textContent="Copied ✓ 已复制"}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(function(){prompt("Copy:",t)})}else prompt("Copy:",t)};
-</script></body></html>
+</script><script>/*FC-SHARE-NOTAB*/
+window.__fcShare=function(text,url,fallback){
+  var fb=function(){window.open(fallback,"_blank","noopener")};
+  (async function(){
+    try{
+      if(!window.__fcSdkP){window.__fcSdkP=(async function(){
+        if(window.__fcSdk)return window.__fcSdk;
+        var urls=["https://esm.sh/@farcaster/miniapp-sdk","https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/+esm"];
+        for(var i=0;i<urls.length;i++){try{
+          var mod=await Promise.race([import(urls[i]),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},3000)})]);
+          var sdk=mod.sdk||mod.default;
+          if(sdk&&sdk.actions){window.__fcSdk=sdk;return sdk}
+        }catch(e){}}
+        return null;
+      })()}
+      var sdk=await window.__fcSdkP;
+      if(!sdk||!sdk.actions||!sdk.actions.composeCast)return fb();
+      var inside=false;
+      try{
+        if(sdk.isInMiniApp)inside=await Promise.race([Promise.resolve(sdk.isInMiniApp()),new Promise(function(res){setTimeout(function(){res(false)},1500)})]);
+        else{var ctx=await Promise.race([Promise.resolve(sdk.context),new Promise(function(res){setTimeout(function(){res(null)},1500)})]);
+          inside=!!(ctx&&(ctx.user||ctx.client));}
+      }catch(e){}
+      if(!inside)return fb();
+      try{if(sdk.actions.ready)await sdk.actions.ready()}catch(e){}
+      try{await sdk.actions.composeCast({text:text,embeds:url?[url]:[]});}catch(e){}
+    }catch(e){fb()}
+  })();
+};
+</script>
+</body></html>
