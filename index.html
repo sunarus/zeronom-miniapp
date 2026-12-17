@@ -188,16 +188,70 @@ try {
 </script>
 <script src="progress.js"></script>
 <script>
-document.getElementById("notifBtn").addEventListener("click",async()=>{
-  const msg=document.getElementById("notifMsg");
-  try{
-    const sdk=window.__fcSdk||(await import("https://esm.sh/@farcaster/miniapp-sdk")).sdk;
-    if(!sdk||!sdk.actions||!sdk.actions.addMiniApp) throw new Error("no sdk");
-    await sdk.actions.addMiniApp();
-    msg.textContent="🔔 Notifications enabled! 已启用通知!";
-  }catch(e){
-    msg.textContent="Open in Farcaster to enable notifications. 请在 Farcaster 中打开以启用通知。";
+(function(){
+  const btn=document.getElementById("notifBtn"), msg=document.getElementById("notifMsg");
+  const KEY="catsniper-notif", API="https://zeronom-bonus.zeronom.workers.dev";
+  let enabled=localStorage.getItem(KEY)==="enabled";
+  function render(){
+    btn.textContent=enabled?"🔕 DISABLE NOTIFICATIONS 关闭通知":"🔔 ENABLE NOTIFICATIONS 启用通知";
+    btn.style.opacity=enabled?".82":"1";
   }
-});
+  function setEnabled(v,text){
+    enabled=v; localStorage.setItem(KEY,v?"enabled":"disabled"); render();
+    if(text) msg.textContent=text;
+  }
+  async function getSdk(){
+    const sdk=window.__fcSdk||(await import("https://esm.sh/@farcaster/miniapp-sdk")).sdk;
+    if(!sdk||!sdk.actions) throw new Error("no sdk");
+    return sdk;
+  }
+  async function getContext(sdk){
+    try{ return await Promise.race([Promise.resolve(sdk.context),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),1800))]); }
+    catch(e){ return null; }
+  }
+  async function post(path,body){
+    try{ await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body)}); }catch(e){}
+  }
+  render();
+  (async()=>{
+    try{
+      const sdk=await getSdk(), ctx=await getContext(sdk);
+      if(ctx&&ctx.client){
+        if(ctx.client.notificationDetails&&localStorage.getItem(KEY)!=="disabled") setEnabled(true);
+        else if(!ctx.client.notificationDetails&&localStorage.getItem(KEY)==="enabled") setEnabled(false);
+      }
+      if(sdk.on){
+        const on=()=>setEnabled(true,"🔔 Notifications enabled! 已启用通知!");
+        const off=()=>setEnabled(false,"🔕 Notifications disabled. 已关闭通知。");
+        ["miniAppAdded","miniappAdded","notificationsEnabled"].forEach(e=>{try{sdk.on(e,on)}catch(_){}});
+        ["miniAppRemoved","miniappRemoved","notificationsDisabled"].forEach(e=>{try{sdk.on(e,off)}catch(_){}});
+      }
+    }catch(e){}
+  })();
+  btn.addEventListener("click",async()=>{
+    btn.disabled=true;
+    try{
+      const sdk=await getSdk(), ctx=await getContext(sdk);
+      const fid=ctx&&ctx.user&&ctx.user.fid;
+      const details=ctx&&ctx.client&&ctx.client.notificationDetails;
+      if(enabled){
+        if(fid&&details&&details.token) await post("/notif-disable",{fid:fid,token:details.token});
+        setEnabled(false,"🔕 Notifications disabled. 已关闭通知。");
+      }else{
+        if(!sdk.actions.addMiniApp) throw new Error("no sdk");
+        await sdk.actions.addMiniApp();
+        const ctx2=await getContext(sdk);
+        const fid2=(ctx2&&ctx2.user&&ctx2.user.fid)||fid;
+        const d2=(ctx2&&ctx2.client&&ctx2.client.notificationDetails)||details;
+        if(fid2&&d2&&d2.token&&d2.url) await post("/notif-enable",{fid:fid2,token:d2.token,url:d2.url});
+        setEnabled(true,"🔔 Notifications enabled! 已启用通知!");
+      }
+    }catch(e){
+      msg.textContent="Open in Farcaster to change notifications. 请在 Farcaster 中打开以更改通知。";
+    }finally{ btn.disabled=false; render(); }
+  });
+})();
 </script>
 </body></html>
