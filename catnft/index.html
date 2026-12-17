@@ -184,7 +184,7 @@ button.act{border-radius:16px;padding:15px}
         <button id="shareFacebook" type="button">f FACEBOOK</button>
         <button id="copyShare" type="button">📋 COPY TEXT 复制</button>
       </div>
-      <div class="shareHint">Opens a ready-to-post composer with your cat name, rarity and tx link.<br>打开已填好的发布窗口，包含猫咪名字、稀有度和交易链接。</div>
+      <div class="shareHint">Opens a ready-to-post composer with your minted cat name and rarity.<br>打开已填好的发布窗口，包含你铸造的猫咪名字和稀有度。</div>
     </div>
   </div>
 
@@ -668,10 +668,9 @@ button.act{border-radius:16px;padding:15px}
     return { name: done.name || catName(), rarity: rarity(), tx: done.tx || "", tokenId: done.tokenId || 0 };
   }
   function mintShareText(d) {
-    return "\u{1F431} I just minted \"" + d.name + "\" (" + d.rarity + ") as a Cat NFT on Base! Free mint — create your own cat \u{1F447}\n" +
-      "我刚在 Base 铸造了猫咪 NFT「" + d.name + "」（" + d.rarity + "）！免费铸造，来创建你的猫咪 \u{1F447}\n" +
-      (d.tx ? "Tx: https://basescan.org/tx/" + d.tx
-            : "NFT: https://basescan.org/token/" + CONTRACT + "?a=" + d.tokenId);
+    var id = d.tokenId ? " #" + d.tokenId : "";
+    return "\u{1F431} I just minted \"" + d.name + "\"" + id + " (" + d.rarity + ") as a Cat NFT! Free mint — create your own cat \u{1F447}\n" +
+      "我刚铸造了猫咪 NFT「" + d.name + "」" + id + "（" + d.rarity + "）！免费铸造，来创建你的猫咪 \u{1F447}";
   }
   function refreshShareMint() {
     var panel = document.getElementById("shareMint");
@@ -683,8 +682,7 @@ button.act{border-radius:16px;padding:15px}
     var text = mintShareText(d), game = shareGameUrl();
     if (kind === "farcaster") {
       window.open("https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) +
-        "&embeds[]=" + encodeURIComponent(game) +
-        "&embeds[]=" + encodeURIComponent("https://basescan.org/tx/" + d.tx), "_blank", "noopener");
+        "&embeds[]=" + encodeURIComponent(game), "_blank", "noopener");
     } else if (kind === "facebook") {
       window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(game) +
         "&quote=" + encodeURIComponent(text), "_blank", "noopener");
