@@ -120,6 +120,25 @@ button.act{border-radius:16px;padding:15px}
 .coll img{border-radius:14px;border-color:rgba(255,255,255,.2)}
 .coll .selBtn,.coll .mintBtn,.coll .delBtn,.coll .shareBtn{border-radius:12px}
 .foot{color:#cdb2e8}
+</style><style>/*PRINCESS-MENARIK visual set cards, CSS only*/
+#princessCard{background:radial-gradient(320px 190px at 15% 0,rgba(255,214,239,.35),transparent),radial-gradient(280px 200px at 90% 10%,rgba(196,181,253,.35),transparent),linear-gradient(160deg,#5b1a6e,#2a0f45 70%)}
+#princessCard .lbl{font-size:15px;letter-spacing:0;text-shadow:0 2px 10px rgba(255,79,163,.65)}
+.princessBtn{position:relative;overflow:hidden;text-align:left;padding:12px 11px 10px;border-radius:18px;color:#fff;min-height:118px;display:flex;flex-direction:column;gap:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 16px rgba(0,0,0,.28)}
+.princessBtn::after{content:"✦ ✧ ✦";position:absolute;top:6px;right:9px;font-size:11px;opacity:.75}
+.princessBtn .pIco{font-size:27px;line-height:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.princessBtn .pName{font-size:14.5px;font-weight:900;line-height:1.25}
+.princessBtn .pDesc{font-size:11px;line-height:1.4;opacity:.92}
+.princessBtn .pMeta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px;font-size:10.5px;font-weight:900}
+.princessBtn .pBadge{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:2px 7px;letter-spacing:.4px}
+.princessBtn[data-princess=gown]{background:linear-gradient(145deg,#f59e0b,#ec4899 55%,#7c3aed)}
+.princessBtn[data-princess=party]{background:linear-gradient(145deg,#312e81,#7c3aed 55%,#db2777)}
+.princessBtn[data-princess=kimono]{background:linear-gradient(145deg,#fda4af,#ec4899 55%,#9d174d)}
+.princessBtn[data-princess=blouse]{background:linear-gradient(145deg,#38bdf8,#818cf8 55%,#c026d3)}
+.princessBtn[data-princess=rose]{background:linear-gradient(145deg,#fb7185,#e11d48 55%,#831843)}
+.princessBtn[data-princess=denim]{background:linear-gradient(145deg,#fda4af,#f43f5e 50%,#2563eb)}
+.princessBtn.on{border-color:#fff;box-shadow:0 0 0 2px #ff4fa3,0 0 18px rgba(255,79,163,.75)}
+.princessBtn.on .pMeta{padding-right:24px}
+.princessBtn.on::before{content:"✓";position:absolute;right:8px;bottom:8px;width:20px;height:20px;border-radius:50%;background:#fff;color:#db2777;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
 </style></head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="w">
@@ -135,16 +154,16 @@ button.act{border-radius:16px;padding:15px}
   </div>
 
   <div class="card" id="princessCard" style="display:none">
-    <div class="lbl">👑 PRINCESS CAT DRESS UP 公主猫换装</div>
-    <div style="font-size:12.5px;color:#fbcfe8;text-align:center;line-height:1.55;margin-bottom:8px">One tap for a princess look, then mint it as your Cat NFT.<br>一键公主造型，然后铸造为你的猫咪 NFT。</div>
+    <div class="lbl">✨👑 PRINCESS CAT DRESS UP 公主猫换装✨</div>
+    <div style="font-size:12.5px;color:#fbcfe8;text-align:center;line-height:1.55;margin-bottom:8px">6 cute princess looks — one tap, then mint her as your Cat NFT.<br>6 款可爱公主造型，一键换装，然后铸造为你的猫咪 NFT。</div>
     <div class="glamWrap"><div id="glamBar"></div><div id="glamTxt">✨ GLAMOUR 魅力 0/100</div></div>
     <div class="chips">
-      <button class="princessBtn" type="button" data-princess="gown">⭐ Queen Legendary 女王传奇</button>
-      <button class="princessBtn" type="button" data-princess="kimono">🌸 Kimono 和服</button>
-      <button class="princessBtn" type="button" data-princess="party">✨ Party Dress 派对裙</button>
-      <button class="princessBtn" type="button" data-princess="rose">🎀 Rose Dress 玫瑰裙</button>
-      <button class="princessBtn" type="button" data-princess="blouse">🌷 Blouse Skirt 上衣裙子</button>
-      <button class="princessBtn" type="button" data-princess="denim">🌻 Denim Girl 牛仔女孩</button>
+      <button class="princessBtn" type="button" data-princess="gown"><span class="pIco">👑</span><span class="pName">Queen Legendary 女王传奇</span><span class="pDesc">Tiara · Princess Gown · Space 太空</span><span class="pMeta"><span class="pBadge">⭐ LEGENDARY</span><span>✨ 100/100</span></span></button>
+      <button class="princessBtn" type="button" data-princess="party"><span class="pIco">🌙</span><span class="pName">Moonlight Princess 月光公主</span><span class="pDesc">Star Clip · Party Dress · Space 太空</span><span class="pMeta"><span class="pBadge">EPIC</span><span>✨ 92/100</span></span></button>
+      <button class="princessBtn" type="button" data-princess="kimono"><span class="pIco">🌸</span><span class="pName">Sakura Kimono 樱花和服</span><span class="pDesc">Flower · Kimono · Rose 玫瑰</span><span class="pMeta"><span class="pBadge">EPIC</span><span>✨ 88/100</span></span></button>
+      <button class="princessBtn" type="button" data-princess="blouse"><span class="pIco">🦋</span><span class="pName">Butterfly Party 蝴蝶派对</span><span class="pDesc">Star Clip · Party Dress · Rose 玫瑰</span><span class="pMeta"><span class="pBadge">EPIC</span><span>✨ 92/100</span></span></button>
+      <button class="princessBtn" type="button" data-princess="rose"><span class="pIco">🌹</span><span class="pName">Rose Garden 玫瑰花园</span><span class="pDesc">Flower · Dress · Rose 玫瑰</span><span class="pMeta"><span class="pBadge">RARE</span><span>✨ 86/100</span></span></button>
+      <button class="princessBtn" type="button" data-princess="denim"><span class="pIco">🍓</span><span class="pName">Strawberry Girl 草莓女孩</span><span class="pDesc">Bow · Blouse + Skirt · Sunset 日落</span><span class="pMeta"><span class="pBadge">EPIC</span><span>✨ 73/100</span></span></button>
     </div>
   </div>
 
@@ -246,11 +265,11 @@ button.act{border-radius:16px;padding:15px}
   // ---- Princess Cat dress-up presets (existing traits only, mint logic untouched) ----
   var PRINCESS = {
     gown:   { name: "Queen Mimi", gender: 1, fur: 5, eyes: 5, acc: 2, glasses: 0, bg: 5, outfit: 1 },
-    kimono: { name: "Sakura",        gender: 1, fur: 3, eyes: 3, acc: 3, glasses: 0, bg: 1, outfit: 3 },
-    party:  { name: "Luna",          gender: 1, fur: 7, eyes: 5, acc: 4, glasses: 0, bg: 5, outfit: 4 },
-    rose:   { name: "Rosie",         gender: 1, fur: 3, eyes: 1, acc: 1, glasses: 0, bg: 2, outfit: 0 },
-    blouse: { name: "Violet",        gender: 1, fur: 7, eyes: 3, acc: 1, glasses: 1, bg: 0, outfit: 2 },
-    denim:  { name: "Daisy",         gender: 1, fur: 0, eyes: 0, acc: 3, glasses: 0, bg: 3, outfit: 5 }
+    party:  { name: "Luna",          gender: 1, fur: 7, eyes: 3, acc: 4, glasses: 0, bg: 5, outfit: 4 },
+    kimono: { name: "Sakura",        gender: 1, fur: 5, eyes: 4, acc: 3, glasses: 0, bg: 2, outfit: 3 },
+    blouse: { name: "Violet",        gender: 1, fur: 7, eyes: 4, acc: 4, glasses: 0, bg: 2, outfit: 4 },
+    rose:   { name: "Rosie",         gender: 1, fur: 3, eyes: 4, acc: 3, glasses: 0, bg: 2, outfit: 0 },
+    denim:  { name: "Berry",         gender: 1, fur: 5, eyes: 4, acc: 1, glasses: 0, bg: 4, outfit: 2 }
   };
   function glamour() {
     if (t.gender !== 1) return Math.min(30, (t.acc === 2 ? 18 : t.acc > 0 ? 8 : 0) + (t.bg === 2 ? 8 : 4));
@@ -580,7 +599,7 @@ button.act{border-radius:16px;padding:15px}
       ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (k) { t[k] = p[k]; });
       var nameEl = document.getElementById("catName");
       var cur = (nameEl.value || "").trim();
-      var defaults = ["Sniper Cat", "Queen Mimi", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", "Violet", "Daisy", "Rocky", "Blaze", ""];
+      var defaults = ["Sniper Cat", "Queen Mimi", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", "Violet", "Daisy", "Berry", "Rocky", "Blaze", ""];
       if (defaults.indexOf(cur) >= 0) nameEl.value = p.name;
       buildControls(); draw();
       statusEl.textContent = "👑 Princess look ready! Glamour " + glamour() + "/100. Save her or mint her as NFT. 公主造型完成！可以保存或铸造 NFT。";
@@ -594,7 +613,7 @@ button.act{border-radius:16px;padding:15px}
       ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (key) { t[key] = k[key]; });
       var nameEl = document.getElementById("catName");
       var cur = (nameEl.value || "").trim();
-      var defaults = ["Sniper Cat", "Queen Mimi", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", "Violet", "Daisy", "Rocky", "Blaze", ""];
+      var defaults = ["Sniper Cat", "Queen Mimi", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", "Violet", "Daisy", "Berry", "Rocky", "Blaze", ""];
       if (defaults.indexOf(cur) >= 0) nameEl.value = k.name;
       buildControls(); draw();
       statusEl.textContent = "♂ Male look ready! Power " + power() + "/100. Save him or mint him as NFT. 公猫造型完成！可以保存或铸造 NFT。";
