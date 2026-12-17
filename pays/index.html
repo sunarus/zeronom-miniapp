@@ -61,6 +61,8 @@
   }
   .betbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2c1170; }
   .controls { display: flex; gap: 8px; margin-top: 12px; align-items: stretch; }
+  .controls > button { min-width: 0; }
+  @media (max-width: 420px) { .controls { gap: 6px; } .controls .icon { flex-basis: 42px; } .controls .side { font-size: 12px; padding: 10px 3px; } .controls .spin { padding: 14px 6px; } .controls .pause-btn { flex: 1.35; } }
   .spin {
     flex: 1.6; border: none; cursor: pointer; border-radius: 999px; padding: 15px 10px;
     font-size: clamp(18px, 5vw, 23px); font-weight: 900; letter-spacing: 1px; color: #4a2400;
@@ -230,13 +232,15 @@
 
   <div class="controls">
     <button class="side" id="autoBtn">AUTO</button>
-    <button class="deposit" id="depositBtn">DEPOSIT</button>
-    <button class="side donate-btn" id="donateBtn">DONATE</button>
     <button class="spin" id="spinBtn">SPIN</button>
     <button class="side pause-btn" id="pauseBtn" disabled>&#9208; PAUSE</button>
     <button class="side icon" id="infoBtn" aria-label="Info">&#9432;</button>
     <button class="side icon" id="musicBtn" aria-label="Music">&#127925;</button>
     <button class="side icon" id="soundBtn" aria-label="Sound">&#128266;</button>
+  </div>
+  <div class="controls">
+    <button class="deposit" id="depositBtn">DEPOSIT</button>
+    <button class="side donate-btn" id="donateBtn">DONATE</button>
   </div>
   <div class="msg" id="msg"></div>
   <div class="feature-bar">
