@@ -108,6 +108,7 @@ button small{display:block;font-size:12px;font-weight:700;opacity:.75}
 <button class="pack" id="packBtn">📦 PACK BOX<small id="packSub">打包 +1</small></button>
 <button class="ship" id="shipBtn" disabled>🚚 SHIP IT<small>发货</small></button>
 </div>
+<button type="button" id="donateBtn" style="display:block;width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px 8px;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ff8ad8,#c2188f);box-shadow:0 4px 0 #8e0f66">💖 DONATE 捐赠支持<small style="display:block;font-size:12px;font-weight:700;opacity:.85">voluntary support · 自愿支持</small></button>
 <div class="toast" id="toast"></div>
 <div class="sec">⬆️ Upgrades 升级</div>
 <div class="upg" id="upg"></div>
@@ -248,5 +249,25 @@ try{var tg=window.Telegram&&window.Telegram.WebApp;
 if(tg&&tg.initData){tg.ready();tg.expand();
 if(tg.setHeaderColor)tg.setHeaderColor("#07111f");
 if(tg.setBackgroundColor)tg.setBackgroundColor("#07111f");}}catch(e){}
+</script>
+<style>.dn-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:99995;padding:16px}.dn-ov.show{display:flex}.dn-box{background:linear-gradient(180deg,#1e3a6e,#0a1c3d);border:2px solid rgba(255,215,0,.7);border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center;color:#fff;font-family:system-ui,-apple-system,sans-serif}.dn-box h2{color:#ffe98a;margin:0 0 8px;font-size:22px}.dn-box p{font-size:14px;line-height:1.55;color:#dbe7ff;margin:0 0 14px}.dn-box button{border:none;cursor:pointer;border-radius:999px;padding:13px 22px;font-size:16px;font-weight:900;color:#4a2400;background:linear-gradient(180deg,#ffe98a,#ffb52e);margin:4px;width:auto}.dn-box button.dn-ghost{background:rgba(255,255,255,.14);color:#fff}.dn-addr{font-family:ui-monospace,Menlo,Consolas,monospace!important;font-size:13px!important;word-break:break-all;background:rgba(0,0,0,.35);border-radius:10px;padding:10px}</style><div class="dn-ov" id="donateModal"><div class="dn-box">
+  <h2>💖 DONATE 捐赠</h2>
+  <p>Donations are voluntary gifts to support catsniper. They do not buy credits and give no rewards.<br>自愿捐赠支持我们，不购买游戏币，也没有奖励。</p>
+  <p style="font-size:11px;letter-spacing:1.4px;font-weight:700;opacity:.85;margin-bottom:6px">EVM WALLET (ETH / BASE / BSC)</p>
+  <p class="dn-addr" id="donateAddr">0xbb7ae3f19aafe374eecedec0d65611d445921826</p>
+  <button id="donateCopy">COPY ADDRESS</button><button class="dn-ghost" id="donateClose">CLOSE</button>
+</div></div>
+<script>
+(function(){var ov=document.getElementById("donateModal");if(!ov)return;
+document.getElementById("donateBtn").addEventListener("click",function(){ov.classList.add("show")});
+document.getElementById("donateClose").addEventListener("click",function(){ov.classList.remove("show")});
+ov.addEventListener("click",function(e){if(e.target===ov)ov.classList.remove("show")});
+var cb=document.getElementById("donateCopy");
+cb.addEventListener("click",function(){var addr=document.getElementById("donateAddr").textContent.trim();
+function done(){cb.textContent="COPIED!";setTimeout(function(){cb.textContent="COPY ADDRESS"},1600)}
+function fb(){var ta=document.createElement("textarea");ta.value=addr;ta.setAttribute("readonly","");
+ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(ta)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(addr).then(done,fb)}else{fb()}});})();
 </script>
 </body></html>
