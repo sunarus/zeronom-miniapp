@@ -5,11 +5,22 @@
   "use strict";
   var KEY = "zro-progress";
   function load() {
+    var d = { lastDay: "", streak: 0, bestStreak: 0, spins: 0, maxWins: 0, quiz: 0, shares: 0 };
     try {
       var v = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (v && typeof v === "object") return v;
+      if (v && typeof v === "object") {
+        /* Repair partial/corrupt saves (e.g. a share recorded before this
+           script ever loaded left only {shares:1}, turning the other
+           badges into NaN). Missing/non-finite counters restart at 0,
+           valid counters are kept. */
+        ["streak", "bestStreak", "spins", "maxWins", "quiz", "shares"].forEach(function (k) {
+          var n = Number(v[k]);
+          d[k] = isFinite(n) && n > 0 ? Math.floor(n) : 0;
+        });
+        if (typeof v.lastDay === "string") d.lastDay = v.lastDay;
+      }
     } catch (e) {}
-    return { lastDay: "", streak: 0, bestStreak: 0, spins: 0, maxWins: 0, quiz: 0, shares: 0 };
+    return d;
   }
   function save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} }
   function dayStr(d) {
@@ -127,28 +138,28 @@
   }
   window.ZroProgress = {
     data: p,
-    spin: function () { p.spins++; save(p); },
-    maxWin: function () { p.maxWins++; save(p); refresh(); },
-    quiz: function () { p.quiz++; save(p); },
+    spin: function () { p.spins = (p.spins || 0) + 1; save(p); },
+    maxWin: function () { p.maxWins = (p.maxWins || 0) + 1; save(p); refresh(); },
+    quiz: function () { p.quiz = (p.quiz || 0) + 1; save(p); },
     shared: function () { p.shares = (p.shares || 0) + 1; save(p); refresh(); },
     render: render
   };
   function hook() {
     refresh();
     var sb = document.getElementById("spinBtn");
-    if (sb) document.addEventListener("click", function (e) {
-      /* Capture phase on document: runs before the game handler turns
-         SPIN into STOP, otherwise the spin was never counted. */
-      if (e.target === sb && sb.textContent.trim().toUpperCase() === "SPIN")
-        window.ZroProgress.spin();
-    }, true);
+    /* Spins are counted by the scatter games themselves (one call per
+       base spin in spinOnce/doSpin) so AUTO spins count too, not only
+       manual SPIN clicks. */
     var opts = document.getElementById("opts");
     if (opts) {
       var lastQ = "";
+      var startBtn = document.getElementById("startBtn");
+      if (startBtn) startBtn.addEventListener("click", function () { lastQ = ""; });
       opts.addEventListener("click", function (e) {
         if (!e.target.classList || !e.target.classList.contains("opt")) return;
-        var q = (document.getElementById("qText") || {}).textContent || "";
-        if (q && q === lastQ) return;
+        var q = ((document.getElementById("stQ") || {}).textContent || "") + "|" +
+          ((document.getElementById("qText") || {}).textContent || "");
+        if (q === lastQ) return;
         lastQ = q; window.ZroProgress.quiz();
       });
     }

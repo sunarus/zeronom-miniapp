@@ -377,6 +377,7 @@ async function doSpin(){
   const bet=BETS[betIdx];
   if(balance<bet){$("depModal").classList.add("show");autoLeft=0;$("autoBtn").textContent="AUTO";$("autoBtn").classList.remove("on");return}
   busy=true;quickStop=false;setBusyUI();
+  try{if(window.ZroProgress)ZroProgress.spin()}catch(e){}
   const r=await spinOnce(false);
   if(r.scatter>=CFG.fs_trigger)await runFreeSpins(CFG.fs_award);
   else await celebrate(r.win,bet);

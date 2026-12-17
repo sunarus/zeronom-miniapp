@@ -980,6 +980,7 @@ async function spinOnce() {
     await sleep(700);
   }
   balance -= bet; updatePanel(0); msg("");
+  try { if (window.ZroProgress) ZroProgress.spin(); } catch (e) {}
   const res = await playSpin(false);
   balance += res.win; updatePanel(res.win);
   recordWin(res.win, BETS[betIdx]); await winCelebration(res.win, BETS[betIdx]);

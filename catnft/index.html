@@ -692,6 +692,7 @@ window.__fcSdkP=(async function(){
     var d = mintShareData();
     if (!d) { refreshShareMint(); return; }
     var text = mintShareText(d), game = shareGameUrl();
+    try { if (window.ZroProgress && ZroProgress.shared) ZroProgress.shared(); } catch (e) {}
     var shareUrl = d.tokenId
       ? "https://zeronom-bonus.zeronom.workers.dev/share/cat/" + d.tokenId + "?v=2"
       : game;
@@ -1220,5 +1221,6 @@ window.__fcShare=function(text,url,fallback){
   })();
 };
 </script>
+<script src="../progress.js"></script>
 </body>
 </html>
