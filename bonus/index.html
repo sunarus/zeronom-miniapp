@@ -27,6 +27,15 @@
   .warn p{color:#f2dd9a}
   a{color:#8ab4ff}
   .foot{text-align:center;font-size:13px;color:#7c8cbc;margin-top:18px;line-height:1.7}
+
+  .bonus-panel{border-radius:16px;padding:18px;margin-bottom:14px;text-align:center;border:1px solid #26325c;background:#141b33}
+  .bonus-panel.open{background:linear-gradient(135deg,#3a2c05,#141b33);border-color:#f5c542;box-shadow:0 0 18px rgba(245,197,66,.25)}
+  .bonus-panel .bp-title{font-size:17px;font-weight:800;color:#ffe98a}
+  .bonus-panel.locked .bp-title{color:#8fa0c9}
+  .bonus-panel .bp-amount{font-size:30px;font-weight:900;color:#7ee2a0;margin:6px 0 2px}
+  .bonus-panel.locked .bp-amount{color:#5f6f9e}
+  .bonus-panel .bp-note{font-size:13px;color:#c7d2f2;line-height:1.55}
+  .bonus-panel .bp-rare{font-size:13px;color:#8fa0c9;margin-top:10px;border-top:1px solid #26325c;padding-top:10px;line-height:1.55}
   code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#c7d2f2}
 </style>
 </head>
@@ -42,6 +51,13 @@
     <div class="addr" id="addr"></div>
     <div class="bal" id="bal"></div>
     <div id="status">No wallet connected yet.</div>
+  </div>
+
+  <div class="bonus-panel locked" id="bonusPanel">
+    <div class="bp-title" id="bpTitle">🔒 BONUS LOCKED · 奖励未解锁</div>
+    <div class="bp-amount" id="bpAmount">100 $defisniper</div>
+    <div class="bp-note" id="bpNote">Connect your wallet above to unlock your easy bonus claim.<br>连接上方钱包即可解锁奖励领取。</div>
+    <div class="bp-rare">🔒 Rare / big bonus — <b>1,000 $defisniper</b>: not open yet (MAX WIN / perfect shooter).<br>稀有奖励尚未开放。</div>
   </div>
 
   <div class="card">
@@ -160,11 +176,64 @@
     });
   }
 
+
+  // Bonus panel open/closed: open (gold, claim button enabled) only when a
+  // wallet is connected and today's easy bonus is still available; otherwise
+  // closed/locked (grey panel, claim button disabled).
+  var bonusPanel = document.getElementById("bonusPanel");
+  var bpTitle = document.getElementById("bpTitle");
+  var bpNote = document.getElementById("bpNote");
+  var bonusState = "locked"; // locked | open | claimed | limited
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function claimedToday() {
+    if (!account) return false;
+    try { return localStorage.getItem("bonus-claimed-" + account.toLowerCase()) === todayKey(); }
+    catch (e) { return false; }
+  }
+  function markClaimedToday() {
+    if (!account) return;
+    try { localStorage.setItem("bonus-claimed-" + account.toLowerCase(), todayKey()); } catch (e) {}
+  }
+  function setBonusPanel(state) {
+    bonusState = state;
+    bonusPanel.className = "bonus-panel " + (state === "open" ? "open" : "locked");
+    if (state === "open") {
+      bpTitle.textContent = "🎁 BONUS AVAILABLE · 有奖励可领";
+      bpNote.innerHTML = "Your easy bonus is ready — tap the green claim button below.<br>奖励已准备好，点击下方绿色按钮领取。";
+      claimBtn.disabled = false;
+      claimBtn.textContent = "CLAIM EASY BONUS — 100 $defisniper";
+    } else if (state === "claimed") {
+      bpTitle.textContent = "🔒 BONUS CLAIMED TODAY · 今日已领取";
+      bpNote.innerHTML = "Easy bonus already claimed for this wallet today. Come back tomorrow.<br>该钱包今日已领取，明天再来。";
+      claimBtn.disabled = true;
+      claimBtn.textContent = "🔒 CLAIMED TODAY — COME BACK TOMORROW";
+    } else if (state === "limited") {
+      bpTitle.textContent = "🔒 BONUS CLOSED FOR NOW · 暂时关闭";
+      bpNote.innerHTML = "Claim limit reached for this wallet. Try again later.<br>已达领取上限，请稍后再试。";
+      claimBtn.disabled = true;
+      claimBtn.textContent = "🔒 CLAIM CLOSED — TRY AGAIN LATER";
+    } else {
+      bpTitle.textContent = "🔒 BONUS LOCKED · 奖励未解锁";
+      bpNote.innerHTML = "Connect your wallet above to unlock your easy bonus claim.<br>连接上方钱包即可解锁奖励领取。";
+      claimBtn.disabled = true;
+      claimBtn.textContent = "🔒 CONNECT WALLET TO UNLOCK CLAIM";
+    }
+  }
+  function refreshBonusPanel() {
+    if (!account) setBonusPanel("locked");
+    else if (claimedToday()) setBonusPanel("claimed");
+    else setBonusPanel("open");
+  }
+
   function showAccount() {
     try { localStorage.setItem("catsniper-wallet", JSON.stringify({ address: account })); } catch (e) {}
     addrEl.textContent = account;
     addrEl.style.display = "block";
     connectBtn.textContent = "WALLET CONNECTED";
+    refreshBonusPanel();
     refreshBalance();
   }
 
@@ -265,18 +334,20 @@
       setClaimStatus("Claim sent! Waiting for confirmation...<br>Tx: " + link);
       return waitReceipt(txHash, 20).then(function (receipt) {
         if (receipt && receipt.status === "0x1") {
-          claimBtn.textContent = "CLAIMED ✅";
+          markClaimedToday();
+          setBonusPanel("claimed");
           setClaimStatus("🎉 Bonus claimed — 100 $defisniper sent to your wallet.<br>Tx: " + link);
           refreshBalance();
         } else if (receipt) {
-          claimBtn.disabled = false;
+          setBonusPanel("open");
           setClaimStatus("Claim transaction failed on-chain. Your voucher may still be valid — try again.<br>Tx: " + link);
         } else {
           setClaimStatus("Claim sent, confirmation is taking a while. Check the tx:<br>" + link);
         }
       });
     }).catch(function (err) {
-      claimBtn.disabled = false;
+      if (err && /already claimed today/i.test(err.message || "")) setBonusPanel("limited");
+      else refreshBonusPanel();
       if (err && err.code === 4001) setClaimStatus("Transaction rejected in the wallet. Nothing was claimed.");
       else setClaimStatus("Claim failed: " + (err && err.message ? err.message : "unknown error"));
     });
@@ -294,6 +365,7 @@
         });
     }).catch(function () {});
   }
+  refreshBonusPanel();
 })();
 </script>
 <script src="../progress.js"></script>
