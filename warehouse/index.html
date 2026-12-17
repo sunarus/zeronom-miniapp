@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catsniper Warehouse Tycoon</title>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script type="module">
+(async()=>{
+  const urls=["https://esm.sh/@farcaster/miniapp-sdk","https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/+esm"];
+  for(const u of urls){
+    try{
+      const mod=await Promise.race([import(u),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),2500))]);
+      const sdk=mod.sdk||mod.default;
+      if(sdk&&sdk.actions&&sdk.actions.ready){ window.__fcSdk=sdk; await sdk.actions.ready(); return; }
+    }catch(e){}
+  }
+})();
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#07111f;color:#fff;padding:14px}
+.w{max-width:560px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{background:#f5b301;color:#111;font-weight:900;padding:6px 10px;border-radius:999px;font-size:11px;letter-spacing:.5px}
+.lv{font-weight:900;color:#ffe08a}
+h1{margin:12px 0 2px;font-size:34px;line-height:1.02}h1 span{color:#f5b301}
+.sub{color:#bcd0e6;font-size:14px}
+.xpbar{height:10px;background:#122a47;border-radius:99px;overflow:hidden;margin:10px 0 2px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#f5b301,#ff8a1c);width:0;transition:width .4s}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.stat{background:#122a47;border:1px solid #24507e;border-radius:14px;padding:10px 4px;text-align:center}
+.stat b{display:block;font-size:17px;white-space:nowrap}.stat small{color:#9fb8d4;font-size:11px}
+.wh{position:relative;height:230px;border-radius:22px;overflow:hidden;background:linear-gradient(#274b73 0 58%,#8a6a3b 58%);border:2px solid #2d5d8f}
+.roof{position:absolute;z-index:4;top:12px;left:10px;right:10px;text-align:center;font-weight:900;letter-spacing:2px;color:#ffe08a;font-size:14px}
+.cat{position:absolute;right:22px;top:34px;z-index:3;font-size:46px}
+.shelf{position:absolute;bottom:76px;width:84px;height:104px;border:5px solid #d97706;background:repeating-linear-gradient(180deg,#fbbf24 0 30px,#92400e 30px 36px)}
+.s1{left:18px}.s2{left:50%;transform:translateX(-50%)}.s3{right:18px}
+.boxes{position:absolute;left:14px;bottom:12px;display:flex;gap:4px;flex-wrap:wrap;max-width:55%}
+.bx{width:30px;height:30px;background:#d6a354;border:3px solid #8a5a1d;border-radius:4px;position:relative}
+.bx:before{content:"";position:absolute;left:11px;top:0;width:4px;height:100%;background:#8a5a1d}
+.truck{position:absolute;right:16px;bottom:14px;font-size:56px;transition:transform 1.1s ease-in;filter:drop-shadow(0 6px 4px rgba(0,0,0,.5))}
+.truck.drive{transform:translateX(340px)}
+.pop{position:absolute;z-index:5;font-weight:900;color:#ffe08a;font-size:20px;pointer-events:none;animation:up .8s ease-out forwards;text-shadow:0 2px 3px #000}
+@keyframes up{to{transform:translateY(-52px);opacity:0}}
+.order{margin-top:14px;background:#fff;color:#14243a;border-radius:18px;padding:14px}
+.order h2{margin:0 0 4px;font-size:18px}.order p{margin:0;color:#52657d;font-size:14px}
+.progress{height:13px;background:#dbe7f5;border-radius:99px;margin:11px 0 7px;overflow:hidden}
+.progress i{display:block;height:100%;background:#22c55e;width:0;transition:width .25s}
+.actions{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:14px}
+button{border:0;border-radius:16px;padding:16px 8px;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit}
+button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default;transform:none}
+.pack{background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff8a1c);color:#4a2400;box-shadow:0 4px 0 #b95a00}
+.ship{background:#22c55e;color:#062b14;box-shadow:0 4px 0 #15803d}
+button small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.upg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.card{background:#122a47;border:1.5px solid #24507e;border-radius:16px;padding:12px;text-align:left;color:#fff;width:100%}
+.card .ic{font-size:28px}.card b{display:block;font-size:15px;margin:3px 0 1px}
+.card small{color:#9fb8d4;display:block;font-size:12px;line-height:1.4}
+.card .cost{margin-top:8px;font-weight:900;color:#ffe08a;font-size:14px}
+.card:disabled{opacity:.5}
+.sec{margin:18px 0 8px;font-weight:900;color:#ffe08a;font-size:16px}
+.missions{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.mis{background:#122a47;border:1px solid #24507e;border-radius:12px;padding:8px 2px;text-align:center;opacity:.5;filter:grayscale(1)}
+.mis.ok{opacity:1;filter:none;border-color:#ffb52e;background:rgba(255,181,46,.16)}
+.mis .ic{font-size:21px}.mis small{display:block;font-size:10px;line-height:1.3;color:#dbeafe;margin-top:2px}
+.toast{display:none;margin-top:12px;background:rgba(255,181,46,.16);border:1.5px solid #ffb52e;color:#ffe08a;border-radius:12px;padding:11px;font-size:14px;font-weight:700;text-align:center}
+.toast.show{display:block}
+.foot{text-align:center;color:#8fa9c4;margin:16px 0 4px;font-size:12px;line-height:1.7}
+.foot a{color:#93c5fd}
+.reset{background:none;color:#64748b;font-size:12px;padding:6px;text-decoration:underline}
+@media(max-width:360px){h1{font-size:29px}.stat b{font-size:15px}.missions{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body><div class="w">
+<div class="top"><span class="badge">FARCASTER • TELEGRAM</span><span class="lv" id="lv">🏭 LV 1</span></div>
+<h1>WAREHOUSE<br><span>TYCOON</span></h1>
+<div class="sub">Build your logistics empire · 仓库大亨 · Catsniper</div>
+<div class="xpbar"><i id="xpfill"></i></div>
+<div class="stats">
+<div class="stat"><b id="coins">🪙 0</b><small>Coins 金币</small></div>
+<div class="stat"><b id="packed">📦 0</b><small>Packed 已打包</small></div>
+<div class="stat"><b id="deliv">🚚 0</b><small>Deliveries 配送</small></div>
+</div>
+<div class="wh" id="wh">
+<div class="roof">CATSNIPER LOGISTICS</div><div class="cat">🐱</div>
+<div class="shelf s1"></div><div class="shelf s2"></div><div class="shelf s3"></div>
+<div class="boxes" id="boxes"></div><div class="truck" id="truck">🚚</div>
+</div>
+<div class="order">
+<h2>📋 <span id="orderTitle">New Order 新订单</span></h2>
+<p id="orderDesc"></p>
+<div class="progress"><i id="ofill"></i></div>
+<p><b id="orderProg"></b></p>
+</div>
+<div class="actions">
+<button class="pack" id="packBtn">📦 PACK BOX<small id="packSub">打包 +1</small></button>
+<button class="ship" id="shipBtn" disabled>🚚 SHIP IT<small>发货</small></button>
+</div>
+<div class="toast" id="toast"></div>
+<div class="sec">⬆️ Upgrades 升级</div>
+<div class="upg" id="upg"></div>
+<div class="sec">🏆 Missions 任务</div>
+<div class="missions" id="missions"></div>
+<div class="foot">Free to play · Play credits only · No real money<br>免费游玩 · 仅游戏积分 · 无真钱<br>
+<a href="../index.html">← Back to games 返回游戏</a><br>build by defisniper<br>
+<button class="reset" id="resetBtn">Reset progress 重置进度</button></div>
+</div>
+<script>
+"use strict";
+var KEY="catsniper-warehouse-v1";
+var DEST=[["Balikpapan Port","巴厘巴板港"],["Samarinda","萨马林达"],["Jakarta","雅加达"],["Surabaya","泗水"],["Makassar","望加锡"],["Singapore","新加坡"],["Shanghai","上海"],["Shenzhen","深圳"]];
+var UPGS=[
+ {id:"worker",ic:"👷",en:"Workers",zh:"工人",desc:"+1 box/sec auto pack",base:50,grow:1.6},
+ {id:"forklift",ic:"🏗️",en:"Forklift",zh:"叉车",desc:"+1 box per tap",base:80,grow:1.7},
+ {id:"truck",ic:"🚚",en:"Trucks",zh:"卡车",desc:"+25% order reward",base:120,grow:1.8},
+ {id:"warehouse",ic:"🏭",en:"Warehouse",zh:"仓库",desc:"+50% reward, bigger orders",base:250,grow:2.0}
+];
+var MIS=[
+ {ic:"🚚",en:"First Delivery",zh:"首次配送",cur:function(s){return s.deliveries},goal:1},
+ {ic:"📦",en:"Pack 500",zh:"打包500",cur:function(s){return s.totalPacked},goal:500},
+ {ic:"🏆",en:"10 Deliveries",zh:"配送10次",cur:function(s){return s.deliveries},goal:10},
+ {ic:"⭐",en:"Reach LV 5",zh:"达到5级",cur:function(s){return level(s)},goal:5},
+ {ic:"👑",en:"50 Deliveries",zh:"配送50次",cur:function(s){return s.deliveries},goal:50}
+];
+function fresh(){return{coins:50,packed:0,totalPacked:0,deliveries:0,xp:0,dest:0,up:{worker:0,forklift:0,truck:0,warehouse:0},last:Date.now()};}
+var S=fresh();
+try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&typeof v==="object"&&v.up)S=Object.assign(fresh(),v);}catch(e){}
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function level(s){return Math.floor(Math.sqrt((s.xp||0)/50))+1;}
+function packPower(){return 1+S.up.forklift;}
+function autoRate(){return S.up.worker;}
+function orderNeed(){return Math.round((10+S.deliveries*4)*(1+S.up.warehouse*0.2));}
+function orderReward(){return Math.round(orderNeed()*8*(1+S.up.truck*0.25)*(1+S.up.warehouse*0.5)*(1+(level(S)-1)*0.05));}
+function cost(u){return Math.round(u.base*Math.pow(u.grow,S.up[u.id]));}
+function fmt(n){return Math.floor(n).toLocaleString("en-US");}
+var $=function(id){return document.getElementById(id);};
+var toastT=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.className="toast show";clearTimeout(toastT);toastT=setTimeout(function(){t.className="toast";},4200);}
+function haptic(){try{var tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");else if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
+function render(){
+ var need=orderNeed(),rew=orderReward(),d=DEST[S.dest%DEST.length],lv=level(S);
+ var xpCur=S.xp-50*(lv-1)*(lv-1),xpNext=50*lv*lv-50*(lv-1)*(lv-1);
+ $("lv").textContent="🏭 LV "+lv;
+ $("xpfill").style.width=Math.min(100,xpCur/xpNext*100)+"%";
+ $("coins").textContent="🪙 "+fmt(S.coins);
+ $("packed").textContent="📦 "+fmt(S.packed);
+ $("deliv").textContent="🚚 "+fmt(S.deliveries);
+ $("orderDesc").textContent="Ship "+need+" boxes to "+d[0]+" · 运送"+need+"箱到"+d[1]+" · Reward 奖励 🪙 "+fmt(rew);
+ var have=Math.min(S.packed,need);
+ $("ofill").style.width=(have/need*100)+"%";
+ $("orderProg").textContent=fmt(have)+" / "+need+" boxes packed 已打包"+(S.packed>=need?" · Ready to ship! 可以发货了!":"");
+ $("shipBtn").disabled=S.packed<need||shipping;
+ $("packSub").textContent="打包 +"+packPower()+(autoRate()>0?" · auto 自动 +"+autoRate()+"/s":"");
+ var bx="",n=Math.min(Math.floor(S.packed),12);
+ for(var i=0;i<n;i++)bx+='<div class="bx"></div>';
+ $("boxes").innerHTML=bx;
+ var uh="";
+ UPGS.forEach(function(u){
+  var c=cost(u);
+  uh+='<button class="card" data-up="'+u.id+'" '+(S.coins<c?"disabled":"")+'><span class="ic">'+u.ic+'</span><b>'+u.en+" "+u.zh+" · LV "+S.up[u.id]+'</b><small>'+u.desc+'</small><span class="cost">🪙 '+fmt(c)+'</span></button>';
+ });
+ $("upg").innerHTML=uh;
+ Array.prototype.forEach.call(document.querySelectorAll("[data-up]"),function(b){
+  b.addEventListener("click",function(){buy(b.getAttribute("data-up"));});
+ });
+ var mh="";
+ MIS.forEach(function(m){
+  var c=Math.min(m.cur(S),m.goal),ok=c>=m.goal;
+  mh+='<div class="mis'+(ok?" ok":"")+'"><div class="ic">'+m.ic+'</div><small>'+m.en+"<br>"+m.zh+"<br>"+fmt(c)+"/"+m.goal+(ok?" ✓":"")+"</small></div>";
+ });
+ $("missions").innerHTML=mh;
+}
+function pop(txt){
+ var p=document.createElement("div");p.className="pop";p.textContent=txt;
+ p.style.left=(30+Math.random()*45)+"%";p.style.bottom="70px";
+ $("wh").appendChild(p);setTimeout(function(){p.remove();},850);
+}
+$("packBtn").addEventListener("click",function(){
+ var n=packPower();S.packed+=n;S.totalPacked+=n;pop("+"+n+" 📦");haptic();save();render();
+});
+var shipping=false;
+$("shipBtn").addEventListener("click",function(){
+ var need=orderNeed();if(S.packed<need||shipping)return;
+ shipping=true;render();
+ $("truck").className="truck drive";haptic();
+ setTimeout(function(){
+  var rew=orderReward();
+  S.packed-=need;S.coins+=rew;S.deliveries+=1;S.xp+=need;S.dest=(S.dest+1)%DEST.length;
+  $("truck").className="truck";shipping=false;
+  toast("✅ Delivered! +🪙 "+fmt(rew)+" · 配送完成! +🪙 "+fmt(rew));
+  save();render();
+ },1150);
+});
+function buy(id){
+ var u=UPGS.filter(function(x){return x.id===id;})[0];if(!u)return;
+ var c=cost(u);if(S.coins<c)return;
+ S.coins-=c;S.up[id]+=1;haptic();
+ toast(u.ic+" "+u.en+" LV "+S.up[id]+" · "+u.zh+"升级!");
+ save();render();
+}
+var resetArm=false,resetT=null;
+$("resetBtn").addEventListener("click",function(){
+ if(!resetArm){resetArm=true;this.textContent="⚠️ Tap again to reset 再点一次重置";
+  var b=this;resetT=setTimeout(function(){resetArm=false;b.textContent="Reset progress 重置进度";},5000);return;}
+ clearTimeout(resetT);resetArm=false;S=fresh();save();render();
+ this.textContent="Reset progress 重置进度";toast("Progress reset · 进度已重置");
+});
+/* offline auto-pack, capped 2 hours */
+(function(){
+ var el=Math.floor((Date.now()-(S.last||Date.now()))/1000);
+ if(el>60&&autoRate()>0){
+  var gain=Math.min(el,7200)*autoRate();
+  S.packed+=gain;S.totalPacked+=gain;
+  setTimeout(function(){toast("👷 Workers packed +"+fmt(gain)+" boxes while you were away · 工人离线打包 +"+fmt(gain));},400);
+ }
+})();
+var frac=0;
+setInterval(function(){
+ if(autoRate()>0){frac+=autoRate()/4;if(frac>=1){var n=Math.floor(frac);frac-=n;S.packed+=n;S.totalPacked+=n;save();render();}}
+},250);
+render();save();
+</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+try{var tg=window.Telegram&&window.Telegram.WebApp;
+if(tg&&tg.initData){tg.ready();tg.expand();
+if(tg.setHeaderColor)tg.setHeaderColor("#07111f");
+if(tg.setBackgroundColor)tg.setBackgroundColor("#07111f");}}catch(e){}
+</script>
+</body></html>
