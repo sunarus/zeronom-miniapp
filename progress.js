@@ -136,9 +136,12 @@
   function hook() {
     refresh();
     var sb = document.getElementById("spinBtn");
-    if (sb) sb.addEventListener("click", function () {
-      if (sb.textContent.trim().toUpperCase() === "SPIN") window.ZroProgress.spin();
-    });
+    if (sb) document.addEventListener("click", function (e) {
+      /* Capture phase on document: runs before the game handler turns
+         SPIN into STOP, otherwise the spin was never counted. */
+      if (e.target === sb && sb.textContent.trim().toUpperCase() === "SPIN")
+        window.ZroProgress.spin();
+    }, true);
     var opts = document.getElementById("opts");
     if (opts) {
       var lastQ = "";
