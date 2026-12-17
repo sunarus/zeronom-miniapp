@@ -29,6 +29,13 @@
   button.act{display:block;width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:900;
     letter-spacing:.6px;cursor:pointer;margin-top:10px}
   #random{background:linear-gradient(180deg,#93c5fd,#2563eb);color:#fff}
+  #princessCard{background:linear-gradient(160deg,rgba(131,24,67,.55),rgba(76,29,149,.55));border-color:#ec4899}
+  #princessCard .lbl{color:#fbcfe8}
+  .glamWrap{background:rgba(2,6,23,.55);border:1px solid rgba(249,168,212,.5);border-radius:999px;height:22px;overflow:hidden;position:relative;margin:4px 0 10px}
+  #glamBar{height:100%;width:0;background:linear-gradient(90deg,#ec4899,#f59e0b,#fde68a);border-radius:999px;transition:width .35s}
+  #glamTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .princessBtn{border:1.5px solid #f9a8d4;background:rgba(2,6,23,.45);color:#fce7f3;border-radius:999px;padding:10px 14px;font-weight:800;font-size:14px;cursor:pointer}
+  .princessBtn.on{background:linear-gradient(180deg,#f9a8d4,#ec4899);color:#500724;border-color:#fde68a}
   #mint{background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff8a1c);color:#4a2400;box-shadow:0 4px 0 #b95a00}
   #mint:disabled{opacity:.55;cursor:not-allowed}
   .half{display:flex;gap:10px}
@@ -87,6 +94,18 @@ input,select,textarea{border-radius:12px!important}
   <div class="stage">
     <canvas id="cv" width="600" height="600"></canvas>
     <div class="badge" id="rarity">COMMON 普通</div>
+  </div>
+
+  <div class="card" id="princessCard">
+    <div class="lbl">👑 PRINCESS CAT DRESS UP 公主猫换装</div>
+    <div style="font-size:12.5px;color:#fbcfe8;text-align:center;line-height:1.55;margin-bottom:8px">One tap for a princess look, then mint it as your Cat NFT.<br>一键公主造型，然后铸造为你的猫咪 NFT。</div>
+    <div class="glamWrap"><div id="glamBar"></div><div id="glamTxt">✨ GLAMOUR 魅力 0/100</div></div>
+    <div class="chips">
+      <button class="princessBtn" type="button" data-princess="gown">👑 Princess Gown 公主裙</button>
+      <button class="princessBtn" type="button" data-princess="kimono">🌸 Kimono 和服</button>
+      <button class="princessBtn" type="button" data-princess="party">✨ Party Dress 派对裙</button>
+      <button class="princessBtn" type="button" data-princess="rose">🎀 Rose Dress 玫瑰裙</button>
+    </div>
   </div>
 
   <div class="card" id="controls"></div>
@@ -167,6 +186,38 @@ input,select,textarea{border-radius:12px!important}
       (t.acc === 2 ? 3 : t.acc > 0 ? 1 : 0) + (t.glasses === 3 ? 3 : t.glasses > 0 ? 1 : 0) +
       (t.bg === 5 ? 2 : 0);
     return score >= 8 ? "LEGENDARY ⭐ 传奇" : score >= 5 ? "EPIC 史诗" : score >= 3 ? "RARE 稀有" : "COMMON 普通";
+  }
+
+
+  // ---- Princess Cat dress-up presets (existing traits only, mint logic untouched) ----
+  var PRINCESS = {
+    gown:   { name: "Princess Mimi", gender: 1, fur: 5, eyes: 4, acc: 2, glasses: 0, bg: 2, outfit: 1 },
+    kimono: { name: "Sakura",        gender: 1, fur: 3, eyes: 3, acc: 3, glasses: 0, bg: 1, outfit: 3 },
+    party:  { name: "Luna",          gender: 1, fur: 7, eyes: 5, acc: 4, glasses: 0, bg: 5, outfit: 4 },
+    rose:   { name: "Rosie",         gender: 1, fur: 3, eyes: 1, acc: 1, glasses: 0, bg: 2, outfit: 0 }
+  };
+  function glamour() {
+    if (t.gender !== 1) return Math.min(30, (t.acc === 2 ? 18 : t.acc > 0 ? 8 : 0) + (t.bg === 2 ? 8 : 4));
+    var s = 20;
+    s += [0, 15, 25, 18, 20][t.acc] || 0;
+    s += [18, 25, 15, 20, 22, 8][t.outfit] || 0;
+    s += [6, 10, 15, 8, 8, 12][t.bg] || 0;
+    s += (t.fur === 5 || t.fur === 7 || t.fur === 3) ? 8 : 3;
+    s += (t.eyes === 4 || t.eyes === 3 || t.eyes === 5) ? 7 : 3;
+    if (t.glasses > 0) s -= 5;
+    return Math.max(0, Math.min(100, s));
+  }
+  function updateGlamour() {
+    var bar = document.getElementById("glamBar"), txt = document.getElementById("glamTxt");
+    if (!bar || !txt) return;
+    var g = glamour();
+    bar.style.width = g + "%";
+    txt.textContent = "✨ GLAMOUR 魅力 " + g + "/100";
+    Array.prototype.forEach.call(document.querySelectorAll(".princessBtn"), function (b) {
+      var p = PRINCESS[b.dataset.princess], on = !!p;
+      if (p) ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (k) { if (t[k] !== p[k]) on = false; });
+      b.classList.toggle("on", on);
+    });
   }
 
   function draw() {
@@ -375,6 +426,7 @@ input,select,textarea{border-radius:12px!important}
     ctx.fillText("🐱 " + name, 200, 374);
     ctx.restore();
     document.getElementById("rarity").textContent = rarity();
+    updateGlamour();
     refreshMintState();
   }
 
@@ -420,6 +472,21 @@ input,select,textarea{border-radius:12px!important}
     t.outfit = Math.floor(Math.random() * 6);
     buildControls(); draw();
     statusEl.textContent = "Random cat! Rarity: " + rarity() + ". Mint it or randomize again. 随机猫咪！可以铸造，或再随机一次。";
+  });
+
+
+  Array.prototype.forEach.call(document.querySelectorAll(".princessBtn"), function (b) {
+    b.addEventListener("click", function () {
+      var p = PRINCESS[b.dataset.princess];
+      if (!p) return;
+      ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (k) { t[k] = p[k]; });
+      var nameEl = document.getElementById("catName");
+      var cur = (nameEl.value || "").trim();
+      var defaults = ["Sniper Cat", "Princess Mimi", "Sakura", "Luna", "Rosie", ""];
+      if (defaults.indexOf(cur) >= 0) nameEl.value = p.name;
+      buildControls(); draw();
+      statusEl.textContent = "👑 Princess look ready! Glamour " + glamour() + "/100. Save her or mint her as NFT. 公主造型完成！可以保存或铸造 NFT。";
+    });
   });
 
   document.getElementById("download").addEventListener("click", function () {
