@@ -71,12 +71,71 @@ background:linear-gradient(180deg,#7c3aed,#5b21b6);color:#fff;box-shadow:0 3px 0
 a.card-soon{background:linear-gradient(135deg,rgba(88,28,135,.92),rgba(29,78,216,.92));border-color:rgba(255,215,120,.95);text-align:center}
 #notifBtn{grid-column:1/-1}
 @media(max-width:360px){.cat-tabs button{font-size:11px}}
+</style><style>/*MENU-V1*/
+body{background:#0b0620;padding:12px}
+.w{max-width:430px;background:linear-gradient(180deg,#1b0f3d,#0b0620 45%);border:1px solid #4c1d95;border-radius:18px;padding:12px 14px 22px}
+.hero{width:100%;left:auto;transform:none;margin:0 0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.16)}
+.w>h3,.w>.s{display:none}
+.wallet{margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#1e1145;border:1px solid #4c1d95;border-radius:999px;padding:8px 8px 8px 14px}
+.wallet .who{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;color:#fff;line-height:1.3}
+.wallet .who small{display:block;font-size:11px;font-weight:600;color:#c4b5fd}
+.wallet .info{order:3;flex:1 1 100%;font-size:12px;color:#c4b5fd;padding:0 6px 2px}
+.wallet .info b{color:#fff;font-size:13px}
+.wallet button{width:auto;flex:none;border-radius:999px;padding:9px 16px;font-weight:900;font-size:12px}
+#connectBtn{background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff}
+#disconnectBtn{background:#7f1d1d;color:#fff}
+#copyLinkBtn{background:#312e81;color:#fff}
+#zroProgress{margin:8px 0 0}
+.cat-tabs{display:flex;gap:8px;margin:14px 0 12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tabs button{flex:0 0 auto;width:auto;border:1px solid #4c1d95;background:#1e1145;color:#c4b5fd;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13px;letter-spacing:0;box-shadow:none;cursor:pointer}
+.cat-tabs button small{display:inline;font-size:12px;font-weight:700;opacity:.9;margin-left:3px}
+.cat-tabs button.on{background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(219,39,119,.35)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu .gm-link,.gm-card .gm-link[data-cat]{position:relative;display:block;min-height:128px;margin:0;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.14);overflow:hidden;color:#fff;text-decoration:none}
+.menu .gm-link:active,.gm-card .gm-link[data-cat]:active{transform:scale(.98)}
+.gm-link .emo{display:block;font-size:40px;line-height:1.1}
+.menu .gm-t,.gm-card .gm-link[data-cat] .gm-t{display:block;font-size:14px;font-weight:800;margin-top:7px;line-height:1.25;letter-spacing:0}
+.menu .gm-d,.gm-card .gm-link[data-cat] .gm-d{display:block;font-size:11px;color:rgba(255,255,255,.88);margin-top:2px;line-height:1.4}
+.gm-link .badge{position:absolute;top:10px;right:10px;background:#facc15;color:#713f12;font-size:9px;font-weight:900;border-radius:999px;padding:3px 7px}
+.menu a[href^="pays/"],.gm-card a[href^="pays/"]{background:linear-gradient(150deg,#7c2d12,#dc2626)}
+.menu a[href^="black/"],.gm-card a[href^="black/"]{background:linear-gradient(150deg,#111827,#374151)}
+.menu a[href^="bom/"],.gm-card a[href^="bom/"]{background:linear-gradient(150deg,#9a3412,#f59e0b)}
+.menu a[href^="classic/"],.gm-card a[href^="classic/"]{background:linear-gradient(150deg,#581c87,#a21caf)}
+.menu a[href^="dragon/"],.gm-card a[href^="dragon/"]{background:linear-gradient(150deg,#7f1d1d,#b91c1c)}
+.menu a[href^="book/"],.gm-card a[href^="book/"]{background:linear-gradient(150deg,#713f12,#d97706)}
+.menu a[href^="bass/"],.gm-card a[href^="bass/"]{background:linear-gradient(150deg,#14532d,#16a34a)}
+.menu a[href^="west/"],.gm-card a[href^="west/"]{background:linear-gradient(150deg,#78350f,#b45309)}
+.menu a[href^="word/"],.gm-card a[href^="word/"]{background:linear-gradient(150deg,#1e3a8a,#0284c7)}
+.menu a[href^="word24/"],.gm-card a[href^="word24/"]{background:linear-gradient(150deg,#581c87,#a21caf)}
+.menu a[href^="quiz/"],.gm-card a[href^="quiz/"]{background:linear-gradient(150deg,#581c87,#a21caf)}
+.menu a[href^="memory/"],.gm-card a[href^="memory/"]{background:linear-gradient(150deg,#134e4a,#0d9488)}
+.menu a[href^="catch/"],.gm-card a[href^="catch/"]{background:linear-gradient(150deg,#9a3412,#f59e0b)}
+.menu a[href^="sniper/"],.gm-card a[href^="sniper/"]{background:linear-gradient(150deg,#7f1d1d,#b91c1c)}
+.menu a[href^="coinshooter/"],.gm-card a[href^="coinshooter/"]{background:linear-gradient(150deg,#713f12,#d97706)}
+.menu a[href^="range/"],.gm-card a[href^="range/"]{background:linear-gradient(150deg,#1e3a8a,#0284c7)}
+.menu a[href^="zombie/"],.gm-card a[href^="zombie/"]{background:linear-gradient(150deg,#14532d,#16a34a)}
+.menu a[href^="warehouse/"],.gm-card a[href^="warehouse/"]{background:linear-gradient(150deg,#78350f,#b45309)}
+.menu a[href^="catnft"],.gm-card a[href^="catnft"]{grid-column:1/-1;min-height:0;margin-top:0;padding:15px;border-radius:16px;border:0;background:linear-gradient(120deg,#7c3aed,#db2777);text-align:left}
+.menu a.card-soon,.gm-card a.card-soon{grid-column:1/-1;min-height:0;padding:15px;border-radius:16px;border:0;background:linear-gradient(120deg,#4c1d95,#1d4ed8);text-align:left}
+.menu a[href^="catnft"] .gm-t,.menu a.card-soon .gm-t,.gm-card a[href^="catnft"] .gm-t,.gm-card a.card-soon .gm-t{font-size:15px;font-weight:900;margin-top:0}
+.menu a[href^="catnft"] .gm-d,.menu a.card-soon .gm-d,.gm-card a[href^="catnft"] .gm-d,.gm-card a.card-soon .gm-d{font-size:11px}
+#notifBtn{grid-column:1/-1;width:100%;margin:0!important;padding:13px!important;border:1px solid #4c1d95!important;border-radius:16px!important;background:#1e1145!important;color:#c4b5fd!important;font-weight:900;font-size:14px;cursor:pointer}
+.menu .bonus,.gm-card a.bonus{grid-column:1/-1;min-height:0;padding:15px;border-radius:16px;border:0;text-align:center;color:#451a03;background:linear-gradient(90deg,#fde68a,#f59e0b);box-shadow:none}
+.menu .bonus .gm-t,.gm-card a.bonus .gm-t{font-size:16px;font-weight:900;margin-top:0}
+.menu .bonus .gm-d,.gm-card a.bonus .gm-d{display:none}
+.gm-note{color:#a78bfa;margin-top:16px}
+.gm-card{background:linear-gradient(180deg,#1b0f3d,#0b0620 45%);border:1px solid #4c1d95;border-radius:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gm-card h2{grid-column:1/-1;color:#fff;margin:0}
+.gm-card .cat-tabs{grid-column:1/-1;margin:0}
+.gm-card .gm-note,.gm-card .gm-close{grid-column:1/-1}
+@media(max-width:360px){.menu{gap:10px}.menu .gm-t{font-size:13px}.gm-link .emo{font-size:34px}}
 </style></head>
 <body><div class="w">
 <img class="hero" src="cover.jpg" alt="Catsniper Game cover" loading="eager">
 <h3 style="font-size:26px;color:#ffe98a">🎮 CATSNIPER GAME</h3>
 <div class="s">Free crypto games hub. Play credits (dSNIPE) only, no real money.</div>
-<div class="wallet" id="walletBar">
+<div class="wallet" id="walletBar"><div class="who">🐱 Catsniper Game<small>18 free games · 18款免费游戏</small></div>
 <div class="info" id="walletInfo">Wallet not connected</div>
 <button id="connectBtn" type="button">CONNECT WALLET</button>
 <button id="copyLinkBtn" type="button" style="display:none">COPY LINK</button>
@@ -84,31 +143,31 @@ a.card-soon{background:linear-gradient(135deg,rgba(88,28,135,.92),rgba(29,78,216
 </div>
 <div id="zroProgress"></div>
 <div class="cat-tabs" role="tablist">
-<button type="button" data-tab="scatter">🌟 SCATTER<small>老虎机</small></button>
-<button type="button" data-tab="word">🔤 WORD<small>单词游戏</small></button>
-<button type="button" data-tab="shooter">🎯 SHOOTER<small>射击游戏</small></button>
-<button type="button" data-tab="more">🎮 MORE<small>更多游戏</small></button>
+<button type="button" data-tab="scatter">🌟 Scatter<small>老虎机</small></button>
+<button type="button" data-tab="word">🔤 Word<small>单词</small></button>
+<button type="button" data-tab="shooter">🎯 Shooter<small>射击</small></button>
+<button type="button" data-tab="more">🎮 More<small>更多</small></button>
 </div>
 <nav class="menu">
-<a class="gm-link" data-cat="word" href="word/index.html"><span class="gm-t">🔤 12 WORD GAME</span><span class="gm-d">Memorize 12 words in 20 seconds, tap them back in order</span></a>
-<a class="gm-link" data-cat="word" href="word24/index.html" style="border-color:rgba(255,200,80,.85)"><span class="gm-t">🔤 24 WORD GAME ✨ NEW</span><span class="gm-d">Memorize 24 words in 40 seconds, tap them back in order · 24词记忆挑战</span></a>
-<a class="gm-link" data-cat="scatter" href="pays/index.html"><span class="gm-t">🌟 SCATTER PAYS</span><span class="gm-d">6×5 scatter pays, multiplier orbs, 15 free spins</span></a>
-<a class="gm-link" data-cat="scatter" href="black/index.html"><span class="gm-t">🌑 SCATTER BLACK</span><span class="gm-d">Mahjong Ways style, gold tiles become wilds</span></a>
-<a class="gm-link" data-cat="scatter" href="bom/index.html"><span class="gm-t">💣 SCATTER BOOM</span><span class="gm-d">Multiplier bombs, ante bet, buy free spin</span></a>
-<a class="gm-link" data-cat="scatter" href="classic/index.html"><span class="gm-t">⭐ SCATTER CLASSIC</span><span class="gm-d">Classic 5×3, 20 paylines, wilds</span></a>
-<a class="gm-link" data-cat="scatter" href="dragon/index.html"><span class="gm-t">🐉 SCATTER DRAGON ✨ NEW</span><span class="gm-d">6×5 tumble, dragon wild multipliers 神龙老虎机</span></a>
-<a class="gm-link" data-cat="scatter" href="book/index.html"><span class="gm-t">📖 BOOK OF CATSNIPER ✨ NEW</span><span class="gm-d">Expanding symbol free spins 埃及宝书</span></a>
-<a class="gm-link" data-cat="scatter" href="bass/index.html"><span class="gm-t">🎣 BIG BASS CAT ✨ NEW</span><span class="gm-d">Fisherman collects fish prizes 钓鱼大奖</span></a>
-<a class="gm-link" data-cat="scatter" href="west/index.html"><span class="gm-t">🤠 WILD WEST CAT ✨ NEW</span><span class="gm-d">Sticky wild multipliers 西部淘金</span></a>
-<a class="gm-link" data-cat="more" href="quiz/index.html"><span class="gm-t">🧠 CRYPTO QUIZ</span><span class="gm-d">10 crypto questions, beat the timer</span></a>
-<a class="gm-link" data-cat="more" href="memory/index.html"><span class="gm-t">🃏 MEMORY MATCH</span><span class="gm-d">Match the crypto card pairs</span></a>
-<a class="gm-link" data-cat="more" href="catch/index.html"><span class="gm-t">🪙 COIN CATCHER</span><span class="gm-d">Catch coins and gems, dodge the bombs</span></a>
-<a class="gm-link" data-cat="shooter" href="sniper/index.html"><span class="gm-t">🎯 SNIPER SCOPE</span><span class="gm-d">Aim and shoot moving targets, bullseye bonus</span></a>
-<a class="gm-link" data-cat="shooter" href="coinshooter/index.html"><span class="gm-t">🪙 COIN SHOOTER</span><span class="gm-d">Shoot falling coins, dodge the bombs</span></a>
-<a class="gm-link" data-cat="shooter" href="range/index.html"><span class="gm-t">🎯 TARGET RANGE</span><span class="gm-d">Fast pop-up targets, bullseye bonus</span></a>
-<a class="gm-link" data-cat="shooter" href="zombie/index.html"><span class="gm-t">🧟 ZOMBIE DEFENSE</span><span class="gm-d">Stop zombies before they reach base</span></a>
-<a class="gm-link" data-cat="more" href="warehouse/index.html"><span class="gm-t">🏭 CATSNIPER LOGISTIC</span><span class="gm-d">Pack boxes, ship trucks, build your logistics empire</span></a>
-<a class="gm-link" href="catnft/index.html?v=2"><span class="gm-t">🐱 CREATE CAT NFT</span><span class="gm-d">Design your cat, male or female, mint it as NFT</span></a>
+<a class="gm-link" data-cat="word" href="word/index.html"><span class="badge">HOT</span><span class="emo">🔤</span><span class="gm-t">12 Word Game</span><span class="gm-d">Hafalkan 12 kata</span></a>
+<a class="gm-link" data-cat="word" href="word24/index.html" style="border-color:rgba(255,200,80,.85)"><span class="badge">NEW</span><span class="emo">✨</span><span class="gm-t">24 Word Game</span><span class="gm-d">Hafalkan 24 kata</span></a>
+<a class="gm-link" data-cat="scatter" href="pays/index.html"><span class="badge">HOT</span><span class="emo">💎</span><span class="gm-t">Scatter Pays</span><span class="gm-d">Scatter pays + tumble</span></a>
+<a class="gm-link" data-cat="scatter" href="black/index.html"><span class="emo">🀄</span><span class="gm-t">Scatter Black</span><span class="gm-d">Mahjong style 5×4</span></a>
+<a class="gm-link" data-cat="scatter" href="bom/index.html"><span class="badge">HOT</span><span class="emo">💣</span><span class="gm-t">Scatter Boom</span><span class="gm-d">Multiplier bombs</span></a>
+<a class="gm-link" data-cat="scatter" href="classic/index.html"><span class="emo">🎰</span><span class="gm-t">Scatter Classic</span><span class="gm-d">20 paylines classic</span></a>
+<a class="gm-link" data-cat="scatter" href="dragon/index.html"><span class="badge">NEW</span><span class="emo">🐉</span><span class="gm-t">Scatter Dragon</span><span class="gm-d">Dragon wild x100</span></a>
+<a class="gm-link" data-cat="scatter" href="book/index.html"><span class="badge">NEW</span><span class="emo">📖</span><span class="gm-t">Book of Catsniper</span><span class="gm-d">Egyptian cat book</span></a>
+<a class="gm-link" data-cat="scatter" href="bass/index.html"><span class="badge">NEW</span><span class="emo">🎣</span><span class="gm-t">Big Bass Cat</span><span class="gm-d">Kumpulkan ikan emas</span></a>
+<a class="gm-link" data-cat="scatter" href="west/index.html"><span class="badge">NEW</span><span class="emo">🤠</span><span class="gm-t">Wild West Cat</span><span class="gm-d">Cowboy gold rush</span></a>
+<a class="gm-link" data-cat="more" href="quiz/index.html"><span class="badge">HOT</span><span class="emo">🧠</span><span class="gm-t">Crypto Quiz</span><span class="gm-d">200 pertanyaan</span></a>
+<a class="gm-link" data-cat="more" href="memory/index.html"><span class="emo">🃏</span><span class="gm-t">Memory Match</span><span class="gm-d">Cocokkan kartu</span></a>
+<a class="gm-link" data-cat="more" href="catch/index.html"><span class="emo">🧺</span><span class="gm-t">Coin Catcher</span><span class="gm-d">Tangkap koin 9.000</span></a>
+<a class="gm-link" data-cat="shooter" href="sniper/index.html"><span class="badge">HOT</span><span class="emo">🎯</span><span class="gm-t">Sniper Scope</span><span class="gm-d">Bidik target tercepat</span></a>
+<a class="gm-link" data-cat="shooter" href="coinshooter/index.html"><span class="emo">🪙</span><span class="gm-t">Coin Shooter</span><span class="gm-d">Tembak koin jatuh</span></a>
+<a class="gm-link" data-cat="shooter" href="range/index.html"><span class="emo">🏹</span><span class="gm-t">Target Range</span><span class="gm-d">Latihan bidik target</span></a>
+<a class="gm-link" data-cat="shooter" href="zombie/index.html"><span class="emo">🧟</span><span class="gm-t">Zombie Defense</span><span class="gm-d">Tahan serangan zombie</span></a>
+<a class="gm-link" data-cat="more" href="warehouse/index.html"><span class="badge">NEW</span><span class="emo">📦</span><span class="gm-t">Catsniper Logistic</span><span class="gm-d">Warehouse tycoon</span></a>
+<a class="gm-link" href="catnft/index.html?v=2"><span class="gm-t">🐱 CREATE CAT NFT</span><span class="gm-d">Buat kucingmu · free mint on Base · 免费铸造</span></a>
 <a class="gm-link card-soon" href="card/index.html"><span class="gm-t">🃏 CATSNIPER CAT CARD ✨ MINT SOON</span><span class="gm-d">Only 160 cards max · exclusive for active players · random mint · 仅160张 · 活跃玩家专属 · 随机铸造 · 即将铸造</span></a>
 <button id="notifBtn" type="button" style="display:block;width:100%;margin:0 0 12px;padding:12px;border:1.5px solid rgba(147,197,253,.65);border-radius:12px;background:rgba(8,47,95,.75);color:#fff;font-weight:900;font-size:15px;cursor:pointer">🔔 ENABLE NOTIFICATIONS 启用通知</button><div id="notifMsg" style="text-align:center;font-size:12.5px;color:#93c5fd;margin:-6px 0 12px"></div><a class="gm-link bonus" href="bonus/index.html"><span class="gm-t">🎁 BONUS $defisniper</span><span class="gm-d">Connect Base wallet, claim bonus tokens (coming soon)</span></a>
 </nav>
