@@ -693,7 +693,7 @@ window.__fcSdkP=(async function(){
     if (!d) { refreshShareMint(); return; }
     var text = mintShareText(d), game = shareGameUrl();
     var shareUrl = d.tokenId
-      ? "https://zeronom-bonus.zeronom.workers.dev/share/cat/" + d.tokenId
+      ? "https://zeronom-bonus.zeronom.workers.dev/share/cat/" + d.tokenId + "?v=2"
       : game;
     if (kind === "farcaster") {
       // One personal embed only: Farcaster renders its dynamic NFT card
