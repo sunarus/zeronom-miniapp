@@ -188,9 +188,11 @@ button.act{border-radius:16px;padding:15px}
     </div>
   </div>
 
-  <div class="card" id="collCard" style="display:none">
+  <div class="card" id="collCard">
     <div class="lbl">MY CATS 我的猫咪</div>
-    <div style="font-size:12.5px;color:#9fb0d8;line-height:1.55">Select a saved cat, then mint it. Minted cats are locked so they cannot be minted twice. You can delete cats that are not minted yet; minted cats cannot be deleted.<br>选择保存的猫咪后铸造。已铸造的猫咪会被锁定，避免重复铸造。未铸造的猫咪可以删除，已铸造的不能删除。</div>
+    <div style="font-size:12.5px;color:#9fb0d8;line-height:1.55">Select a saved cat, then mint it. Minted cats are locked so they cannot be minted twice. Cats already minted in your wallet are read from the Base contract when the same wallet is connected, even on a new phone or browser. 已铸造的猫咪会从 Base 合约读取，同一钱包连接后自动显示。 You can delete cats that are not minted yet; minted cats cannot be deleted.<br>选择保存的猫咪后铸造。已铸造的猫咪会被锁定，避免重复铸造。未铸造的猫咪可以删除，已铸造的不能删除。</div>
+    <button class="act" id="loadNft" type="button" style="background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;margin:10px 0 6px">🔗 CONNECT WALLET &amp; LOAD MY NFT 连接钱包加载 NFT</button>
+    <div id="chainStatus" style="font-size:12.5px;color:#9fb0d8;text-align:center;line-height:1.55;margin-bottom:6px"></div>
     <div class="coll" id="coll"></div>
   </div>
 
@@ -662,13 +664,14 @@ button.act{border-radius:16px;padding:15px}
   }
   function mintShareData() {
     var done = currentMinted();
-    if (!done || done.pending || !done.tx) return null;
-    return { name: done.name || catName(), rarity: rarity(), tx: done.tx };
+    if (!done || done.pending || (!done.tx && !done.tokenId)) return null;
+    return { name: done.name || catName(), rarity: rarity(), tx: done.tx || "", tokenId: done.tokenId || 0 };
   }
   function mintShareText(d) {
     return "\u{1F431} I just minted \"" + d.name + "\" (" + d.rarity + ") as a Cat NFT on Base! Free mint — create your own cat \u{1F447}\n" +
       "我刚在 Base 铸造了猫咪 NFT「" + d.name + "」（" + d.rarity + "）！免费铸造，来创建你的猫咪 \u{1F447}\n" +
-      "Tx: https://basescan.org/tx/" + d.tx;
+      (d.tx ? "Tx: https://basescan.org/tx/" + d.tx
+            : "NFT: https://basescan.org/token/" + CONTRACT + "?a=" + d.tokenId);
   }
   function refreshShareMint() {
     var panel = document.getElementById("shareMint");
@@ -719,13 +722,13 @@ button.act{border-radius:16px;padding:15px}
   }
   function showColl() {
     var list = loadColl();
-    document.getElementById("collCard").style.display = list.length ? "" : "none";
+    document.getElementById("collCard").style.display = "";
     document.getElementById("coll").innerHTML = list.map(function (c, i) {
       var done = isMinted(c);
       return "<figure data-i='" + i + "'" + (i === selectedCat ? " class='sel'" : "") + ">" +
         "<img src='" + c.img + "' alt='cat' title='Select 选择'><figcaption>" +
         String(c.name || "").replace(/[<>&"]/g, "") +
-        (done ? (c.pending ? "<br>⏳ mint pending 确认中" : "<br>✅ minted 已铸造") : "<br>not minted 未铸造") +
+        (done ? (c.pending ? "<br>⏳ mint pending 确认中" : "<br>✅ minted" + (c.tokenId ? " #" + c.tokenId : "") + " 已铸造") : "<br>not minted 未铸造") +
         "</figcaption>" +
         "<button type='button' class='selBtn' data-sel='" + i + "'>👆 SELECT 选择</button>" +
         "<button type='button' class='mintBtn' data-mint='" + i + "'" + (done ? " disabled" : "") + ">" +
@@ -781,7 +784,7 @@ button.act{border-radius:16px;padding:15px}
         list.splice(i, 1);
         if (selectedCat === i) selectedCat = -1;
         else if (selectedCat > i) selectedCat--;
-        localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
+        localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 48)));
         showColl(); refreshMintState();
         statusEl.textContent = "Deleted \"" + (c.name || "") + "\" from My Cats. 已从我的猫咪中删除。";
       });
@@ -793,7 +796,7 @@ button.act{border-radius:16px;padding:15px}
       if (list[i].traits === packed() && list[i].name === catName()) {
         if (tx) { list[i].tx = tx; list[i].minted = !pending; list[i].pending = !!pending; }
         selectedCat = i;
-        localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
+        localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 48)));
         showColl(); refreshMintState();
         return;
       }
@@ -807,7 +810,7 @@ button.act{border-radius:16px;padding:15px}
       img: thumb.toDataURL("image/jpeg", 0.72)
     });
     selectedCat = 0;
-    localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
+    localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 48)));
     showColl(); refreshMintState();
   }
   function clearPendingMint(tx) { // tx failed on-chain: unlock so the player can retry
@@ -817,7 +820,7 @@ button.act{border-radius:16px;padding:15px}
         list[i].tx = ""; list[i].minted = false; list[i].pending = false;
       }
     }
-    localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
+    localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 48)));
     showColl(); refreshMintState();
   }
   document.getElementById("save").addEventListener("click", function () {
@@ -850,24 +853,165 @@ button.act{border-radius:16px;padding:15px}
     });
     if (jobs.length) Promise.all(jobs).then(function () {
       if (!changed) return;
-      localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 24)));
+      localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 48)));
       showColl(); refreshMintState();
     });
   })();
 
+
+  // ---- on-chain My Cats: read minted NFT from the Base contract ----
+  // My Cats used to be localStorage only, so a cat minted in one
+  // browser/app never appeared when the same wallet logged in elsewhere.
+  // Now balanceOf + ownerOf + nameOf/traitsOf are read from the contract
+  // and merged into My Cats (dedupe by tokenId). Read-only: no tx, no gas.
+  var chainLoadingFor = "";
+  function rpcBatch(calls) {
+    return fetch("https://mainnet.base.org", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(calls.map(function (data, i) {
+        return { jsonrpc: "2.0", id: i, method: "eth_call",
+                 params: [{ to: CONTRACT, data: data }, "latest"] };
+      }))
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!Array.isArray(j)) j = [j];
+      var out = [];
+      j.forEach(function (item) { out[item.id] = item.result || null; });
+      return out;
+    });
+  }
+  function padNum(n) { return ("0000000000000000000000000000000000000000000000000000000000000000" + n.toString(16)).slice(-64); }
+  function decUint(hex) { return hex ? parseInt(hex, 16) : 0; }
+  function decAddr(hex) { return hex ? "0x" + hex.slice(-40).toLowerCase() : ""; }
+  function decString(hex) {
+    if (!hex || hex.length < 130) return "";
+    var len = parseInt(hex.slice(66, 130), 16), bytes = [];
+    for (var i = 0; i < len; i++) bytes.push(parseInt(hex.substr(130 + i * 2, 2), 16));
+    try { return new TextDecoder().decode(new Uint8Array(bytes)); } catch (e) { return ""; }
+  }
+  function thumbFor(name, traits) {
+    var keepT = JSON.stringify(t), keepName = document.getElementById("catName").value;
+    unpack(traits);
+    document.getElementById("catName").value = name;
+    draw();
+    var thumb = document.createElement("canvas");
+    thumb.width = thumb.height = 150;
+    thumb.getContext("2d").drawImage(cv, 0, 0, 150, 150);
+    var img = thumb.toDataURL("image/jpeg", 0.72);
+    t = JSON.parse(keepT);
+    document.getElementById("catName").value = keepName;
+    draw();
+    return img;
+  }
+  function loadChainCats(addr) {
+    if (!addr || !/^0x[0-9a-fA-F]{40}$/.test(addr)) return Promise.resolve();
+    addr = addr.toLowerCase();
+    if (chainLoadingFor === addr) return Promise.resolve();
+    chainLoadingFor = addr;
+    var st = document.getElementById("chainStatus");
+    var short = addr.slice(0, 6) + "…" + addr.slice(-4);
+    if (st) st.textContent = "Reading your Cat NFT from Base wallet " + short + " … 正在从 Base 读取你的猫咪 NFT…";
+    // balanceOf(address) 0x70a08231, totalSupply() 0x18160ddd
+    return rpcBatch(["0x70a08231" + "000000000000000000000000" + addr.slice(2), "0x18160ddd"])
+    .then(function (r) {
+      var bal = decUint(r[0]), supply = decUint(r[1]);
+      var from = Math.max(1, supply - 1999), ids = [];
+      for (var i = from; i <= supply; i++) ids.push(i);
+      var owned = [], chain = Promise.resolve();
+      for (var c = 0; c < ids.length; c += 50) {
+        (function (chunk) {
+          chain = chain.then(function () {
+            // ownerOf(uint256) 0x6352211e
+            return rpcBatch(chunk.map(function (id) { return "0x6352211e" + padNum(id); }))
+              .then(function (res) {
+                chunk.forEach(function (id, k) { if (decAddr(res[k]) === addr) owned.push(id); });
+              });
+          });
+        })(ids.slice(c, c + 50));
+      }
+      return chain.then(function () { return { bal: bal, supply: supply, owned: owned }; });
+    }).then(function (info) {
+      if (!info.owned.length) {
+        // reconcile: cats of this wallet that are gone on-chain leave My Cats
+        var list0 = loadColl().filter(function (c) {
+          return !(c.tokenId && c.owner && c.owner.toLowerCase() === addr);
+        });
+        localStorage.setItem("catnft-collection", JSON.stringify(list0.slice(0, 48)));
+        showColl(); refreshMintState();
+        if (st) st.textContent = "No Cat NFT in wallet " + short + " yet — mint your cat above and it will appear here. 该钱包暂无猫咪 NFT，先在上方铸造吧。";
+        return;
+      }
+      var calls = [];
+      info.owned.forEach(function (id) {
+        calls.push("0x051a2664" + padNum(id)); // nameOf(uint256)
+        calls.push("0x5efab6e4" + padNum(id)); // traitsOf(uint256)
+      });
+      return rpcBatch(calls).then(function (res) {
+        var list = loadColl().filter(function (c) {
+          return !(c.tokenId && c.owner && c.owner.toLowerCase() === addr &&
+                   info.owned.indexOf(c.tokenId) < 0); // transferred away
+        });
+        info.owned.forEach(function (id, k) {
+          var name = decString(res[k * 2]) || "Sniper Cat";
+          var traits = decUint(res[k * 2 + 1]);
+          var found = null;
+          list.forEach(function (c) { if (c.tokenId === id) found = c; });
+          if (!found) list.forEach(function (c) {
+            if (!found && !c.tokenId && isMinted(c) && c.name === name && c.traits === traits) found = c;
+          });
+          if (found) {
+            found.name = name; found.traits = traits; found.tokenId = id;
+            found.owner = addr; found.minted = true; found.pending = false;
+            if (!found.img) found.img = thumbFor(name, traits);
+          } else {
+            list.unshift({ name: name, traits: traits, tx: "", minted: true,
+                           pending: false, tokenId: id, owner: addr,
+                           img: thumbFor(name, traits) });
+          }
+        });
+        localStorage.setItem("catnft-collection", JSON.stringify(list.slice(0, 48)));
+        showColl(); refreshMintState();
+        if (st) st.textContent = "✅ Found " + info.owned.length + " Cat NFT in wallet " + short +
+          " — shown in My Cats below. 已找到 " + info.owned.length + " 只猫咪 NFT，显示在下方。";
+      });
+    }).catch(function () {
+      if (st) st.textContent = "Could not read NFT from Base right now (network) — your NFT in the wallet is safe. Tap CONNECT WALLET & LOAD MY NFT to retry. 暂时无法读取，NFT 安全无恙，点击上方按钮重试。";
+    }).then(function () { chainLoadingFor = ""; });
+  }
+  document.getElementById("loadNft").addEventListener("click", function () {
+    var st = document.getElementById("chainStatus");
+    getProvider().then(function (p) {
+      if (!p) throw new Error("No wallet found. Open in Farcaster or a wallet app browser, then tap again. 未找到钱包，请在 Farcaster 或钱包浏览器中打开。");
+      if (st) st.textContent = "Connecting wallet... 正在连接钱包...";
+      return p.request({ method: "eth_requestAccounts" });
+    }).then(function (accs) {
+      if (!accs || !accs[0]) throw new Error("No account selected. 未选择账户。");
+      account = accs[0];
+      try {
+        localStorage.removeItem("catsniper-wallet-off");
+        localStorage.setItem("catsniper-wallet", JSON.stringify({ address: account }));
+      } catch (e) {}
+      watchProvider();
+      return loadChainCats(account);
+    }).catch(function (err) {
+      if (st) st.textContent = err && err.code === 4001
+        ? "Connection cancelled in the wallet. 已在钱包中取消连接。"
+        : (err && err.message ? err.message : "Could not connect wallet. 无法连接钱包。");
+    });
+  });
+
   // ---- mint ----
-  var provider = null, account = null;
+  var provider = null, account = null, providerKind = null;
   function getProvider() {
     if (provider) return Promise.resolve(provider);
     // Injected wallet first (fast, no CDN dependency); Farcaster SDK
     // only as fallback and with a timeout so a slow CDN cannot lock mint.
-    if (window.ethereum) { provider = window.ethereum; return Promise.resolve(provider); }
+    if (window.ethereum) { provider = window.ethereum; providerKind = "injected"; watchProvider(); return Promise.resolve(provider); }
     return Promise.race([
       import("https://esm.sh/@farcaster/miniapp-sdk"),
       new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 3000); })
     ]).then(function (mod) {
       var sdk = mod.sdk || mod.default;
-      if (sdk && sdk.wallet && sdk.wallet.getEthereumProvider) return sdk.wallet.getEthereumProvider();
+      if (sdk && sdk.wallet && sdk.wallet.getEthereumProvider) { providerKind = "farcaster"; return sdk.wallet.getEthereumProvider(); }
       return window.ethereum || null;
     }).catch(function () { return window.ethereum || null; })
       .then(function (p) { provider = p; watchProvider(); return p; });
@@ -902,6 +1046,12 @@ button.act{border-radius:16px;padding:15px}
     watching = true;
     provider.on("accountsChanged", function (accs) {
       account = accs && accs[0] ? accs[0] : null;
+      try {
+        if (account && localStorage.getItem("catsniper-wallet-off") !== "1") {
+          localStorage.setItem("catsniper-wallet", JSON.stringify({ address: account }));
+          loadChainCats(account); // same wallet login: its NFT appears again
+        } else if (!account) localStorage.removeItem("catsniper-wallet");
+      } catch (e) {}
     });
     provider.on("chainChanged", function (chainId) {
       if (String(chainId).toLowerCase() !== BASE_CHAIN_ID)
@@ -947,6 +1097,10 @@ button.act{border-radius:16px;padding:15px}
     }).then(function (accs) {
       if (!accs || !accs[0]) throw new Error("No account selected. 未选择账户。");
       account = accs[0];
+      try {
+        localStorage.removeItem("catsniper-wallet-off");
+        localStorage.setItem("catsniper-wallet", JSON.stringify({ address: account }));
+      } catch (e) {}
       watchProvider();
       return ensureBase();
     }).then(function () {
@@ -977,6 +1131,7 @@ button.act{border-radius:16px;padding:15px}
       return waitReceipt(txHash, 20).then(function (receipt) {
         if (receipt && receipt.status === "0x1" && hasMintTransfer(receipt)) {
           saveCat(txHash, false);
+          loadChainCats(account); // attach tokenId from chain to the minted cat
           statusEl.innerHTML = "🎉 Your cat NFT \"" + catName() + "\" is minted to your wallet! It is now locked in My Cats and cannot be minted again. Share it below 👇 你的猫咪 NFT 已铸造到钱包！它已在我的猫咪中锁定，不能重复铸造。在下方分享 👇<br>Tx: " + link;
         } else if (receipt) {
           clearPendingMint(txHash);
@@ -994,6 +1149,29 @@ button.act{border-radius:16px;padding:15px}
   }
   mintBtn.addEventListener("click", mintCat);
   refreshMintState();
+  (function autoLoadNft() {
+    try {
+      if (localStorage.getItem("catsniper-wallet-off") === "1") return;
+      var saved = JSON.parse(localStorage.getItem("catsniper-wallet") || "null");
+      if (saved && saved.address) { account = saved.address; loadChainCats(saved.address); return; }
+    } catch (e) {}
+    getProvider().then(function (p) {
+      if (!p) return null;
+      return p.request({ method: "eth_accounts" }).catch(function () { return []; })
+        .then(function (accs) {
+          if (accs && accs[0]) return accs;
+          if (providerKind === "farcaster")
+            return p.request({ method: "eth_requestAccounts" }).catch(function () { return []; });
+          return [];
+        });
+    }).then(function (accs) {
+      if (accs && accs[0]) {
+        account = accs[0];
+        try { localStorage.setItem("catsniper-wallet", JSON.stringify({ address: account })); } catch (e) {}
+        loadChainCats(account);
+      }
+    }).catch(function () {});
+  })();
 })();
 </script>
 </body>
