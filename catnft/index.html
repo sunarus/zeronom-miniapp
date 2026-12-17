@@ -99,6 +99,12 @@ h1{font-size:23px;color:#fff;letter-spacing:.5px;text-shadow:0 2px 14px rgba(255
 .sw{width:38px;height:38px;border-color:rgba(255,255,255,.25)}
 .sw.on{border-color:#ff8ac6;box-shadow:0 0 0 2px #ff4fa3,0 0 12px rgba(255,79,163,.5)}
 #princessCard .chips{display:grid;grid-template-columns:1fr 1fr}
+#kingCard{background:radial-gradient(300px 200px at 50% 0,rgba(147,197,253,.22),transparent),linear-gradient(180deg,#123a6b,#0a1e42);border-color:#60a5fa!important;box-shadow:0 0 20px rgba(59,130,246,.35)}
+#kingCard .chips{display:grid;grid-template-columns:1fr 1fr}
+.kingBtn{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);color:#dbeafe;border-radius:16px;padding:12px 6px;font-size:13.5px}
+.kingBtn.on{border-color:#60a5fa;background:rgba(59,130,246,.3);color:#fff;box-shadow:0 0 12px rgba(59,130,246,.55)}
+#powerBar{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#06b6d4,#fde68a);border-radius:999px;transition:width .35s}
+#powerTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .princessBtn{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);color:#ffe3f4;border-radius:16px;padding:12px 6px;font-size:13.5px}
 .princessBtn.on{border-color:#ff8ac6;background:rgba(255,79,163,.28);color:#fff;box-shadow:0 0 12px rgba(255,79,163,.5)}
 .glamWrap{background:rgba(255,255,255,.14);border:0;height:20px}
@@ -137,6 +143,18 @@ button.act{border-radius:16px;padding:15px}
       <button class="princessBtn" type="button" data-princess="kimono">🌸 Kimono 和服</button>
       <button class="princessBtn" type="button" data-princess="party">✨ Party Dress 派对裙</button>
       <button class="princessBtn" type="button" data-princess="rose">🎀 Rose Dress 玫瑰裙</button>
+    </div>
+  </div>
+
+  <div class="card" id="kingCard">
+    <div class="lbl">♂ MALE CAT SETUP 公猫造型</div>
+    <div style="font-size:12.5px;color:#bfdbfe;text-align:center;line-height:1.55;margin-bottom:8px">One tap for a male look, then mint it as your Cat NFT.<br>一键公猫造型，然后铸造为你的猫咪 NFT。</div>
+    <div class="glamWrap"><div id="powerBar"></div><div id="powerTxt">⚡ POWER 战斗力 0/100</div></div>
+    <div class="chips">
+      <button class="kingBtn" type="button" data-king="king">👑 King Cat 国王猫</button>
+      <button class="kingBtn" type="button" data-king="sniper">🎯 Sniper Cat 狙击猫</button>
+      <button class="kingBtn" type="button" data-king="ninja">🥷 Ninja Cat 忍者猫</button>
+      <button class="kingBtn" type="button" data-king="hero">🦸 Hero Cat 英雄猫</button>
     </div>
   </div>
 
@@ -248,6 +266,37 @@ button.act{border-radius:16px;padding:15px}
     Array.prototype.forEach.call(document.querySelectorAll(".princessBtn"), function (b) {
       var p = PRINCESS[b.dataset.princess], on = !!p;
       if (p) ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (k) { if (t[k] !== p[k]) on = false; });
+      b.classList.toggle("on", on);
+    });
+  }
+
+  // ---- Male Cat setup presets (existing traits only, mint logic untouched) ----
+  var KING = {
+    king:   { name: "King Sniper", gender: 0, fur: 2, eyes: 5, acc: 2, glasses: 2, bg: 5, outfit: 3 },
+    sniper: { name: "Sniper Cat",  gender: 0, fur: 0, eyes: 0, acc: 3, glasses: 2, bg: 1, outfit: 2 },
+    ninja:  { name: "Shadow",      gender: 0, fur: 2, eyes: 3, acc: 4, glasses: 0, bg: 5, outfit: 5 },
+    hero:   { name: "Captain Cat", gender: 0, fur: 6, eyes: 1, acc: 4, glasses: 1, bg: 0, outfit: 4 }
+  };
+  function power() {
+    if (t.gender !== 0) return Math.min(30, (t.acc === 2 ? 18 : t.acc > 0 ? 8 : 0) + (t.bg === 5 ? 10 : 4));
+    var s = 20;
+    s += [0, 12, 28, 20, 15][t.acc] || 0;
+    s += [10, 14, 20, 18, 24, 20][t.outfit] || 0;
+    s += [8, 10, 3, 9, 7, 14][t.bg] || 0;
+    s += (t.fur === 2 || t.fur === 6 || t.fur === 7) ? 8 : t.fur === 0 ? 5 : 3;
+    s += (t.eyes === 5 || t.eyes === 3) ? 7 : (t.eyes === 0 || t.eyes === 1) ? 5 : 3;
+    s += [0, 2, 5, 4][t.glasses] || 0;
+    return Math.max(0, Math.min(100, s));
+  }
+  function updatePower() {
+    var bar = document.getElementById("powerBar"), txt = document.getElementById("powerTxt");
+    if (!bar || !txt) return;
+    var p = power();
+    bar.style.width = p + "%";
+    txt.textContent = "⚡ POWER 战斗力 " + p + "/100";
+    Array.prototype.forEach.call(document.querySelectorAll(".kingBtn"), function (b) {
+      var k = KING[b.dataset.king], on = !!k;
+      if (k) ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (key) { if (t[key] !== k[key]) on = false; });
       b.classList.toggle("on", on);
     });
   }
@@ -459,6 +508,7 @@ button.act{border-radius:16px;padding:15px}
     ctx.restore();
     document.getElementById("rarity").textContent = rarity();
     updateGlamour();
+    updatePower();
     refreshMintState();
   }
 
@@ -514,10 +564,24 @@ button.act{border-radius:16px;padding:15px}
       ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (k) { t[k] = p[k]; });
       var nameEl = document.getElementById("catName");
       var cur = (nameEl.value || "").trim();
-      var defaults = ["Sniper Cat", "Princess Mimi", "Sakura", "Luna", "Rosie", ""];
+      var defaults = ["Sniper Cat", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", ""];
       if (defaults.indexOf(cur) >= 0) nameEl.value = p.name;
       buildControls(); draw();
       statusEl.textContent = "👑 Princess look ready! Glamour " + glamour() + "/100. Save her or mint her as NFT. 公主造型完成！可以保存或铸造 NFT。";
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".kingBtn"), function (b) {
+    b.addEventListener("click", function () {
+      var k = KING[b.dataset.king];
+      if (!k) return;
+      ["gender","fur","eyes","acc","glasses","bg","outfit"].forEach(function (key) { t[key] = k[key]; });
+      var nameEl = document.getElementById("catName");
+      var cur = (nameEl.value || "").trim();
+      var defaults = ["Sniper Cat", "Princess Mimi", "Sakura", "Luna", "Rosie", "King Sniper", "Shadow", "Captain Cat", ""];
+      if (defaults.indexOf(cur) >= 0) nameEl.value = k.name;
+      buildControls(); draw();
+      statusEl.textContent = "♂ Male look ready! Power " + power() + "/100. Save him or mint him as NFT. 公猫造型完成！可以保存或铸造 NFT。";
     });
   });
 
