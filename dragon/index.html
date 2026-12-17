@@ -89,7 +89,7 @@ h1{text-align:center;font-size:clamp(26px,6.5vw,40px);letter-spacing:1px;line-he
     <button id="buyBtn">BUY FREE SPIN<br>100x BET</button>
     <button id="depBtn">FREE DEPOSIT<br>+1,000,000</button>
     <button id="dailyBtn">DAILY BONUS<br>每日奖励</button>
-    <button id="shareFcBtn" style="background:linear-gradient(180deg,#a855f7,#6d28d9);color:#fff;border-color:#d8b4fe">🟣 SHARE<br>FARCASTER</button><button id="shareFbBtn" style="background:linear-gradient(180deg,#2f8cff,#1877f2);color:#fff;border-color:#93c5fd">f SHARE<br>FACEBOOK</button>
+    <button id="shareFcBtn" style="background:linear-gradient(180deg,#a855f7,#6d28d9);color:#fff;border-color:#d8b4fe">🟣 SHARE<br>FARCASTER</button><button id="shareFbBtn" style="background:linear-gradient(180deg,#2f8cff,#1877f2);color:#fff;border-color:#93c5fd">f SHARE<br>FACEBOOK</button><button id="donateBtn" style="background:linear-gradient(180deg,#ff8ad8,#c2188f);color:#fff;border-color:#ffb3e2">💖 DONATE<br>捐赠支持</button>
   </div>
   <div class="best" id="best"></div>
   <div class="rules"><h3>📜 HOW TO PLAY 玩法</h3><div id="rulesBody"></div>
@@ -102,6 +102,13 @@ h1{text-align:center;font-size:clamp(26px,6.5vw,40px);letter-spacing:1px;line-he
   <h2>💰 FREE DEPOSIT</h2>
   <p>Get 1,000,000 dSNIPE play credits for free. No real money, cannot be cashed out.<br>免费领取100万游戏币，不能提现。</p>
   <button id="depYes">+1,000,000 dSNIPE</button><button class="ghost" id="depNo">CLOSE</button>
+</div></div>
+<div class="modal" id="donateModal"><div class="mbox">
+  <h2>💖 DONATE 捐赠</h2>
+  <p>Donations are voluntary gifts to support catsniper. They do not buy credits and give no rewards.<br>自愿捐赠支持我们，不购买游戏币，也没有奖励。</p>
+  <p style="font-size:11px;letter-spacing:1.4px;font-weight:700;opacity:.85;margin-bottom:6px">EVM WALLET (ETH / BASE / BSC)</p>
+  <p id="donateAddr" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;background:rgba(0,0,0,.35);border-radius:10px;padding:10px">0xbb7ae3f19aafe374eecedec0d65611d445921826</p>
+  <button id="donateCopy">COPY ADDRESS</button><button class="ghost" id="donateClose">CLOSE</button>
 </div></div>
 <div id="celebrate"><div class="tier" id="celTier">BIG WIN</div><div class="amt" id="celAmt"></div>
   <div class="tap">tap to continue 点击继续</div></div>
@@ -442,6 +449,19 @@ $("musicBtn").textContent=musicOn?"🎵":"🔇";
 $("musicBtn").onclick=()=>{musicOn=!musicOn;
  try{sessionStorage.setItem("zeronomMusic",musicOn?"on":"off")}catch(e){}
  $("musicBtn").textContent=musicOn?"🎵":"🔇";if(musicOn)musicStart();else musicStop()};
+</script>
+<script>
+(function(){var ov=document.getElementById("donateModal");if(!ov)return;
+document.getElementById("donateBtn").addEventListener("click",function(){ov.classList.add("show")});
+document.getElementById("donateClose").addEventListener("click",function(){ov.classList.remove("show")});
+ov.addEventListener("click",function(e){if(e.target===ov)ov.classList.remove("show")});
+var cb=document.getElementById("donateCopy");
+cb.addEventListener("click",function(){var addr=document.getElementById("donateAddr").textContent.trim();
+function done(){cb.textContent="COPIED!";setTimeout(function(){cb.textContent="COPY ADDRESS"},1600)}
+function fb(){var ta=document.createElement("textarea");ta.value=addr;ta.setAttribute("readonly","");
+ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(ta)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(addr).then(done,fb)}else{fb()}});})();
 </script>
 </body>
 </html>
