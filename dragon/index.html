@@ -37,6 +37,7 @@ h1{text-align:center;font-size:clamp(26px,6.5vw,40px);letter-spacing:1px;line-he
 .spin{flex:1.6;border:none;cursor:pointer;border-radius:999px;padding:15px 10px;font-size:clamp(18px,5vw,23px);font-weight:900;letter-spacing:1px;color:#4a2400;background:linear-gradient(180deg,#ffe98a,#ffb52e 55%,#ff7b1c);box-shadow:0 5px 0 #9a4a00,0 10px 22px rgba(0,0,0,.45)}
 .spin:active{transform:translateY(3px);box-shadow:0 2px 0 #9a4a00}
 .spin:disabled{opacity:.55}
+.spin.stopping{background:linear-gradient(180deg,#ff9a8a,#f0442e 55%,#c81e1e);color:#fff;box-shadow:0 5px 0 #7f1d1d,0 10px 22px rgba(0,0,0,.45)}
 .ctl{flex:1;border:1.5px solid rgba(255,255,255,.35);cursor:pointer;border-radius:999px;padding:10px 4px;font-size:13px;font-weight:800;color:#fff;background:rgba(255,255,255,.1)}
 .ctl.on{background:linear-gradient(180deg,#c084fc,#7c3aed);border-color:#e9d5ff}
 .feat{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -109,14 +110,22 @@ const CFG={"cols": 6, "rows": 5, "mode": "cluster", "fs_trigger": 4, "fs_award":
 const CUR="dSNIPE", SHARE="https://farcaster.xyz/miniapps/f9r7KB8lJ8a1/catsniper-game", GAMEID="dragon";
 const $=id=>document.getElementById(id);
 const BETS=[100,200,500,1000,2000,5000,10000];
-let balance=1000000,betIdx=2,busy=false,autoLeft=0,turbo=false,soundOn=true;
+let balance=1000000,betIdx=2,busy=false,autoLeft=0,turbo=false,soundOn=true,quickStop=false;
 let grid=[],lastWin=0,fsLeft=0,fsTotal=0,fsGlobal=0,sticky={},bassCollect=0,bassLevel=1,special=-1;
 const SYMS=CFG.symbols, COLS=CFG.cols, ROWS=CFG.rows;
 const LINES3=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,0,0],[2,2,1,2,2],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]];
 const LINES4=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[3,3,3,3,3],[0,1,2,3,3],[3,2,1,0,0],[0,0,1,0,0],[2,2,1,2,2],[1,0,0,0,1],[1,2,2,2,1],[2,3,3,3,2],[1,1,0,1,1],[1,1,2,1,1],[0,1,1,1,0],[2,1,1,1,2],[3,3,2,3,3],[0,1,0,1,0],[2,1,2,1,2],[1,2,3,2,1],[2,1,0,1,2]];
 const LINES=ROWS===4?LINES4:LINES3;
 const fmt=n=>Math.round(n).toLocaleString("en-US");
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Quick stop: pressing STOP fast-forwards the current spin to its result.
+const sleepers=new Set();
+const sleep=ms=>new Promise(resolve=>{
+  if(quickStop){setTimeout(resolve,10);return}
+  let timer=null;const done=()=>{sleepers.delete(done);clearTimeout(timer);resolve()};
+  done.cancel=()=>{clearTimeout(timer);done()};
+  sleepers.add(done);timer=setTimeout(done,ms);});
+function setQuickStop(){quickStop=true;[...sleepers].forEach(d=>d.cancel())}
+function setBusyUI(){$("spinBtn").classList.toggle("stopping",busy);updatePanel()}
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let AC=null;
@@ -129,7 +138,7 @@ function sndWin(big){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18
 function msg(t){$("banner").textContent=t}
 function updatePanel(){$("bal").textContent=fmt(balance);$("bet").textContent=fmt(BETS[betIdx]);
   $("win").textContent=fmt(lastWin);
-  $("spinBtn").textContent=fsLeft>0?("FREE SPIN "+fsLeft):"SPIN";}
+  $("spinBtn").textContent=busy?"STOP":(fsLeft>0?("FREE SPIN "+fsLeft):"SPIN");}
 function showBest(){const b=lsGet("best-"+GAMEID,null);
   $("best").textContent=b?("🏆 BEST WIN: "+fmt(b.amount)+" "+CUR+" ("+b.mult+"x) · "+b.date):"🏆 BEST WIN: no wins yet - good luck!";}
 function pickSym(){let tot=0;for(const s of SYMS)tot+=s.w;let r=Math.random()*tot;
@@ -198,8 +207,9 @@ async function celebrate(amount,bet){
   $("celAmt").textContent=fmt(amount)+" "+CUR;
   const el=$("celebrate");el.classList.add("show");sndWin(true);
   await new Promise(r=>{const done=()=>{el.classList.remove("show");el.onclick=null;r()};
-    el.onclick=done;setTimeout(done,turbo?900:2200);});}
+    el.onclick=done;setTimeout(done,quickStop?10:(turbo?900:2200));});}
 async function spinOnce(isFS){
+  quickStop=false; // STOP fast-forwards one spin at a time
   const bet=BETS[betIdx];
   if(!isFS){balance-=bet}
   lastWin=0;updatePanel();beep(440,.08,"square");
@@ -329,32 +339,32 @@ async function doSpin(){
   if(busy)return;
   const bet=BETS[betIdx];
   if(balance<bet){$("depModal").classList.add("show");autoLeft=0;$("autoBtn").textContent="AUTO";$("autoBtn").classList.remove("on");return}
-  busy=true;$("spinBtn").disabled=true;
+  busy=true;quickStop=false;setBusyUI();
   const r=await spinOnce(false);
   if(r.scatter>=CFG.fs_trigger)await runFreeSpins(CFG.fs_award);
   else await celebrate(r.win,bet);
-  busy=false;$("spinBtn").disabled=false;updatePanel();
+  busy=false;quickStop=false;setBusyUI();
   if(autoLeft>0){autoLeft--;$("autoBtn").textContent=autoLeft>0?("STOP "+autoLeft):"AUTO";
     if(autoLeft===0)$("autoBtn").classList.remove("on");
     if(autoLeft>0)setTimeout(doSpin,turbo?150:450);}
 }
-$("spinBtn").onclick=doSpin;
+$("spinBtn").onclick=()=>{if(busy){setQuickStop();return}doSpin()};
 $("betPlus").onclick=()=>{if(!busy&&betIdx<BETS.length-1){betIdx++;updatePanel()}};
 $("betMinus").onclick=()=>{if(!busy&&betIdx>0){betIdx--;updatePanel()}};
 $("turboBtn").onclick=()=>{turbo=!turbo;$("turboBtn").classList.toggle("on",turbo);
   $("turboBtn").textContent=turbo?"TURBO ON":"TURBO"};
 $("autoBtn").onclick=()=>{
-  if(autoLeft>0){autoLeft=0;$("autoBtn").textContent="AUTO";$("autoBtn").classList.remove("on");return}
+  if(autoLeft>0){autoLeft=0;$("autoBtn").textContent="AUTO";$("autoBtn").classList.remove("on");if(busy)setQuickStop();return}
   autoLeft=autoLeft===0?10:0;
   $("autoBtn").textContent="STOP "+autoLeft;$("autoBtn").classList.add("on");
   if(!busy)doSpin();};
 $("buyBtn").onclick=async()=>{
   if(busy)return;const cost=BETS[betIdx]*100;
   if(balance<cost){$("depModal").classList.add("show");return}
-  busy=true;$("spinBtn").disabled=true;balance-=cost;updatePanel();
+  busy=true;quickStop=false;balance-=cost;setBusyUI();
   msg("BUY FREE SPIN -"+fmt(cost)+" "+CUR);
   await runFreeSpins(CFG.fs_award);
-  busy=false;$("spinBtn").disabled=false;updatePanel();};
+  busy=false;quickStop=false;setBusyUI();};
 $("depBtn").onclick=()=>$("depModal").classList.add("show");
 $("depNo").onclick=()=>$("depModal").classList.remove("show");
 $("depYes").onclick=()=>{balance+=1000000;$("depModal").classList.remove("show");
