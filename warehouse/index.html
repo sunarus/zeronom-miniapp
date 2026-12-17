@@ -38,6 +38,20 @@ h1{margin:12px 0 2px;font-size:34px;line-height:1.02}h1 span{color:#f5b301}
 .bx:before{content:"";position:absolute;left:11px;top:0;width:4px;height:100%;background:#8a5a1d}
 .truck{position:absolute;right:16px;bottom:14px;font-size:56px;transition:transform 1.1s ease-in;filter:drop-shadow(0 6px 4px rgba(0,0,0,.5))}
 .truck.drive{transform:translateX(340px)}
+.crew{position:absolute;left:6px;right:6px;bottom:44px;height:64px;z-index:2;pointer-events:none}
+.worker{position:absolute;bottom:0;font-size:30px;animation:bob .9s ease-in-out infinite alternate;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+.worker i{font-style:normal;font-size:16px;position:relative;left:-8px;top:4px}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.forklift{position:absolute;bottom:2px;width:58px;height:48px;animation:drive2 5s ease-in-out infinite alternate}
+@keyframes drive2{from{transform:translateX(0)}to{transform:translateX(24px)}}
+.forklift .body{position:absolute;left:2px;bottom:8px;width:34px;height:18px;background:#f5b301;border:2px solid #92400e;border-radius:5px}
+.forklift .cab{position:absolute;left:8px;bottom:24px;width:18px;height:16px;border:3px solid #334155;border-bottom:0;border-radius:4px 4px 0 0}
+.forklift .mast{position:absolute;right:8px;bottom:6px;width:5px;height:42px;background:#334155}
+.forklift .fork{position:absolute;right:-8px;bottom:12px;width:20px;height:4px;background:#475569;animation:lift 2.2s ease-in-out infinite alternate}
+.forklift .load{position:absolute;right:-8px;bottom:16px;width:18px;height:18px;background:#d6a354;border:2px solid #8a5a1d;border-radius:3px;animation:lift 2.2s ease-in-out infinite alternate}
+@keyframes lift{from{transform:translateY(4px)}to{transform:translateY(-8px)}}
+.forklift .wheel{position:absolute;bottom:0;width:13px;height:13px;background:#111827;border:3px solid #64748b;border-radius:50%}
+.crewtag{position:absolute;left:10px;top:34px;z-index:4;background:rgba(7,17,31,.72);color:#ffe08a;font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px}
 .pop{position:absolute;z-index:5;font-weight:900;color:#ffe08a;font-size:20px;pointer-events:none;animation:up .8s ease-out forwards;text-shadow:0 2px 3px #000}
 @keyframes up{to{transform:translateY(-52px);opacity:0}}
 .order{margin-top:14px;background:#fff;color:#14243a;border-radius:18px;padding:14px}
@@ -81,6 +95,7 @@ button small{display:block;font-size:12px;font-weight:700;opacity:.75}
 <div class="wh" id="wh">
 <div class="roof">CATSNIPER LOGISTICS</div><div class="cat">🐱</div>
 <div class="shelf s1"></div><div class="shelf s2"></div><div class="shelf s3"></div>
+<div class="crewtag" id="crewtag"></div><div class="crew" id="crew"></div>
 <div class="boxes" id="boxes"></div><div class="truck" id="truck">🚚</div>
 </div>
 <div class="order">
@@ -151,6 +166,14 @@ function render(){
  var bx="",n=Math.min(Math.floor(S.packed),12);
  for(var i=0;i<n;i++)bx+='<div class="bx"></div>';
  $("boxes").innerHTML=bx;
+ /* crew grows every level: +1 worker per LV, forklift from LV2, upgrades add more */
+ var nWork=Math.min(1+(lv-1)+S.up.worker,8);
+ var nFork=Math.min((lv>=2?1:0)+S.up.forklift,4);
+ var ch="";
+ for(var w=0;w<nWork;w++)ch+='<span class="worker" style="left:'+(1+(w%4)*12)+'%;bottom:'+(w>=4?38:0)+'px;animation-delay:'+(w*0.17)+'s">👷<i>📦</i></span>';
+ for(var f=0;f<nFork;f++)ch+='<span class="forklift" style="left:'+(50+f*19)+'%;animation-delay:'+(f*1.3)+'s"><span class="cab"></span><span class="body"></span><span class="mast"></span><span class="fork"></span><span class="load"></span><span class="wheel" style="left:4px"></span><span class="wheel" style="left:26px"></span></span>';
+ $("crew").innerHTML=ch;
+ $("crewtag").textContent="👷 x"+nWork+" · 🏗️ x"+nFork+" · LV "+lv;
  var uh="";
  UPGS.forEach(function(u){
   var c=cost(u);
@@ -181,10 +204,12 @@ $("shipBtn").addEventListener("click",function(){
  shipping=true;render();
  $("truck").className="truck drive";haptic();
  setTimeout(function(){
-  var rew=orderReward();
+  var rew=orderReward(),lvBefore=level(S);
   S.packed-=need;S.coins+=rew;S.deliveries+=1;S.xp+=need;S.dest=(S.dest+1)%DEST.length;
   $("truck").className="truck";shipping=false;
-  toast("✅ Delivered! +🪙 "+fmt(rew)+" · 配送完成! +🪙 "+fmt(rew));
+  var lvAfter=level(S);
+  if(lvAfter>lvBefore){toast("⭐ LEVEL UP! LV "+lvAfter+" — new worker joined the crew! 升级! 新工人加入!");pop("⭐ LV "+lvAfter);}
+  else toast("✅ Delivered! +🪙 "+fmt(rew)+" · 配送完成! +🪙 "+fmt(rew));
   save();render();
  },1150);
 });
