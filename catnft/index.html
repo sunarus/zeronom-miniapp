@@ -108,7 +108,8 @@
   var BGS = ["#0b3d91", "#312e81", "#831843", "#064e3b", "#7c2d12", "#111827"];
   var BG_NAMES = ["Ocean 海洋", "Night 夜空", "Rose 玫瑰", "Forest 森林", "Sunset 日落", "Space 太空"];
   var OUTS = ["#dc2626", "#2563eb", "#16a34a", "#9333ea", "#eab308", "#ec4899"];
-  var OUT_NAMES = ["Red 红色", "Blue 蓝色", "Green 绿色", "Purple 紫色", "Gold 金色", "Pink 粉色"];
+  var OUT_NAMES_M = ["Hoodie 连帽衫", "Jacket 夹克", "Tactical Vest 战术背心", "Suit 西装", "Hero Armor 英雄铠甲", "Ninja 忍者服"];
+  var OUT_NAMES_F = ["Dress 连衣裙", "Princess Gown 公主裙", "Blouse + Skirt 上衣裙子", "Kimono 和服", "Party Dress 派对裙", "Denim Jacket 牛仔夹克"];
   var GLASSES = ["None 无", "Round 圆框", "Shades 墨镜", "Monocle 单片镜"];
   var ACC_M = ["None 无", "Cap 鸭舌帽", "Crown 皇冠", "Scope Band 瞄准带", "Star Clip 星星发夹"];
   var ACC_F = ["None 无", "Bow 蝴蝶结", "Tiara 公主冠", "Flower 花朵", "Star Clip 星星发夹"];
@@ -170,13 +171,67 @@
     // body + outfit
     ctx.fillStyle = fur;
     ctx.beginPath(); ctx.ellipse(200, 330, 104, 86, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = OUTS[t.outfit];
-    ctx.beginPath();
-    ctx.moveTo(118, 300); ctx.quadraticCurveTo(200, 262, 282, 300);
-    ctx.lineTo(282, 400); ctx.lineTo(118, 400); ctx.closePath(); ctx.fill();
-    circ(200, 318, 13, "#fde047"); // bell
-    ctx.strokeStyle = "#b45309"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(200, 318, 13, 0, 7); ctx.stroke();
+    // outfit shape by gender + index (light canvas paths, color = OUTS)
+    (function outfit() {
+      var c = OUTS[t.outfit], dark = "rgba(0,0,0,.35)", lite = "rgba(255,255,255,.85)";
+      function torso(flare) {
+        ctx.fillStyle = c; ctx.beginPath();
+        ctx.moveTo(118, 290); ctx.quadraticCurveTo(200, 256, 282, 290);
+        ctx.lineTo(282 + flare, 400); ctx.lineTo(118 - flare, 400); ctx.closePath(); ctx.fill();
+      }
+      function line(x1,y1,x2,y2,col,w){ctx.strokeStyle=col;ctx.lineWidth=w||5;ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+      function rect(x,y,w,h,col,r){ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,w,h,r||6);ctx.fill();}
+      if (t.gender === 0) {
+        if (t.outfit === 0) { // Hoodie
+          ctx.fillStyle = c; ctx.beginPath(); ctx.arc(200, 272, 62, Math.PI, 0); ctx.fill();
+          torso(6); line(186,282,182,312,lite,4); line(214,282,218,312,lite,4);
+          rect(162,330,76,34,dark,10);
+        } else if (t.outfit === 1) { // Jacket
+          torso(4); poly([[168,268],[200,300],[186,268]],dark); poly([[232,268],[200,300],[214,268]],dark);
+          line(200,300,200,400,"#111827",5); rect(140,336,34,22,dark); rect(226,336,34,22,dark);
+        } else if (t.outfit === 2) { // Tactical Vest
+          torso(2); rect(142,286,116,112,"rgba(17,24,39,.55)",12);
+          line(158,282,158,398,dark,10); line(242,282,242,398,dark,10);
+          rect(166,322,28,26,"#374151"); rect(206,322,28,26,"#374151"); rect(186,356,28,22,"#374151");
+        } else if (t.outfit === 3) { // Suit
+          torso(2); poly([[172,266],[228,266],[200,336]],"#f8fafc");
+          poly([[192,282],[208,282],[200,300]],"#dc2626"); poly([[194,300],[206,300],[202,344],[198,344]],"#dc2626");
+          poly([[168,266],[196,330],[176,336],[150,282]],dark); poly([[232,266],[204,330],[224,336],[250,282]],dark);
+        } else if (t.outfit === 4) { // Hero Armor
+          circ(124,292,30,c); circ(276,292,30,c); torso(4);
+          ctx.strokeStyle=lite;ctx.lineWidth=5;ctx.beginPath();ctx.arc(200,318,52,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+          ctx.fillStyle="#fde047";ctx.beginPath();
+          for(var i=0;i<10;i++){var r=i%2?10:24,a=-Math.PI/2+i*Math.PI/5,x=200+r*Math.cos(a),y=322+r*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+          ctx.closePath();ctx.fill();
+        } else { // Ninja
+          torso(2); poly([[132,292],[268,352],[268,384],[132,324]],"rgba(17,24,39,.75)");
+          rect(132,382,136,16,"#111827",4); circ(252,390,10,"#facc15");
+        }
+      } else {
+        if (t.outfit === 0) { // Dress
+          torso(34); rect(156,312,88,14,"#fde047",7); poly([[176,266],[224,266],[200,292]],lite);
+        } else if (t.outfit === 1) { // Princess Gown
+          torso(48); rect(158,306,84,16,"#fde047",8); circ(200,314,10,"#38bdf8");
+          [140,180,220,260].forEach(function(x){circ(x,392,20,"rgba(255,255,255,.35)");});
+        } else if (t.outfit === 2) { // Blouse + Skirt
+          torso(0); poly([[140,330],[260,330],[292,400],[108,400]],"rgba(17,24,39,.65)");
+          [292,312].forEach(function(y){circ(200,y,5,"#fff");}); rect(150,326,100,10,"#fde047",5);
+        } else if (t.outfit === 3) { // Kimono
+          torso(16); line(162,268,238,336,lite,7); line(238,268,162,336,"rgba(255,255,255,.45)",7);
+          rect(146,332,108,26,"#7c2d12",6); rect(188,336,24,18,"#fde047",4);
+        } else if (t.outfit === 4) { // Party Dress
+          torso(40); rect(156,310,88,13,"rgba(255,255,255,.8)",7);
+          poly([[200,316],[172,300],[172,332]],"#fde047"); poly([[200,316],[228,300],[228,332]],"#fde047"); circ(200,316,8,"#f59e0b");
+          [[160,352],[200,368],[240,350],[180,388],[224,388]].forEach(function(p){circ(p[0],p[1],4,"#fff");});
+        } else { // Denim Jacket
+          torso(4); poly([[168,268],[200,300],[186,268]],dark); poly([[232,268],[200,300],[214,268]],dark);
+          ctx.setLineDash([6,5]); line(188,300,188,400,lite,3); line(212,300,212,400,lite,3); ctx.setLineDash([]);
+          [316,340,364].forEach(function(y){circ(200,y,5,"#fde047");});
+          rect(142,330,32,20,dark); rect(226,330,32,20,dark);
+        }
+      }
+    })();
     // head
     circ(200, 188, 96, fur);
     ctx.strokeStyle = t.fur === 3 ? "#cbd5e1" : "rgba(0,0,0,.2)";
@@ -317,7 +372,7 @@
     controls.appendChild(row("ACCESSORY 配饰", "acc", t.gender === 0 ? ACC_M : ACC_F));
     controls.appendChild(row("GLASSES 眼镜", "glasses", GLASSES));
     controls.appendChild(row("BACKGROUND 背景", "bg", BG_NAMES));
-    controls.appendChild(row("OUTFIT 服装 — " + OUT_NAMES[t.outfit], "outfit", OUTS, true));
+    controls.appendChild(row("OUTFIT 服装 — " + (t.gender === 0 ? OUT_NAMES_M : OUT_NAMES_F)[t.outfit], "outfit", OUTS, true));
   }
   buildControls(); draw();
   document.getElementById("catName").addEventListener("input", draw);
