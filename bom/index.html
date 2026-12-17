@@ -1144,7 +1144,7 @@ function renderRecords() {
 function shareWin(label, amount, bet) {
   const mult = bet ? Math.round(amount / bet) : 0;
   const text = "I just hit a " + label + " " + mult + "x (" + fmt(amount) + " dSNIPE) on " + GAME_NAME + "! Play free:";
-  const url = "https://zeronom.itch.io/zeronom-games";
+  const url = "https://farcaster.xyz/miniapps/f9r7KB8lJ8a1/catsniper-game";
   return {
     text: text, url: url,
     x: "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url),
