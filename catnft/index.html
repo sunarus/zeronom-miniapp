@@ -36,16 +36,25 @@
     font-size:14px;font-weight:800;cursor:pointer;margin-top:10px}
   #status{font-size:13.5px;color:#c7d2f2;text-align:center;margin-top:12px;min-height:20px;line-height:1.6;word-break:break-word}
   #status a{color:#8ab4ff}
+  #shareMint{margin-top:12px;padding:12px;border:1.5px solid #a855f7;border-radius:12px;background:linear-gradient(180deg,rgba(88,28,135,.55),rgba(30,27,75,.65));text-align:center}
+  #shareMint .shareTitle{font-weight:900;color:#f5d0fe;letter-spacing:.5px}
+  .shareGrid{display:flex;gap:8px;margin-top:10px}
+  .shareGrid button{flex:1;padding:11px 4px;border-radius:10px;font-size:12.5px;font-weight:900;cursor:pointer;color:#fff}
+  #shareFarcaster{background:linear-gradient(180deg,#a855f7,#6d28d9);border:1.5px solid #d8b4fe}
+  #shareX{background:#111827;border:1.5px solid #e5e7eb}
+  #copyShare{background:#1e40af;border:1.5px solid #60a5fa}
+  #shareMint .shareHint{font-size:12px;color:#c7d2f2;margin-top:8px;line-height:1.5}
   .coll{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
   .coll figure{margin:0;width:94px;text-align:center;padding:7px;border:1.5px solid #26325c;border-radius:12px;background:#0b1020}
   .coll figure.sel{border-color:#ffe98a;box-shadow:0 0 0 2px #ffb52e}
   .coll img{width:76px;height:76px;border-radius:10px;border:1.5px solid #3b4a7d;cursor:pointer}
   .coll figcaption{font-size:11px;color:#9fb0d8;margin-top:3px;word-break:break-word;line-height:1.45}
-  .coll .selBtn,.coll .mintBtn,.coll .delBtn{width:100%;margin-top:6px;padding:7px 3px;border-radius:8px;font-size:11.5px;font-weight:900;cursor:pointer}
+  .coll .selBtn,.coll .mintBtn,.coll .delBtn,.coll .shareBtn{width:100%;margin-top:6px;padding:7px 3px;border-radius:8px;font-size:11.5px;font-weight:900;cursor:pointer}
   .coll .selBtn{background:#1e40af;color:#fff;border:1px solid #60a5fa}
   .coll .mintBtn{background:linear-gradient(180deg,#ffe98a,#ffb52e);color:#4a2400;border:0}
   .coll .mintBtn:disabled{opacity:.6;cursor:not-allowed;background:#334155;color:#cbd5e1}
   .coll .delBtn{background:#3b1220;color:#fda4af;border:1px solid #9f1239}
+  .coll .shareBtn{background:linear-gradient(180deg,#a855f7,#6d28d9);color:#fff;border:1px solid #d8b4fe}
   .coll .delBtn:disabled{opacity:.55;cursor:not-allowed;background:#1e293b;color:#94a3b8;border-color:#334155}
   .coll .delBtn.arm{background:#9f1239;color:#fff;border-color:#fda4af}
   .foot{text-align:center;font-size:13px;color:#7c8cbc;margin-top:18px;line-height:1.7}
@@ -80,6 +89,15 @@
       <button id="save" type="button">💾 SAVE CAT 保存猫咪</button>
     </div>
     <div id="status">Pick a style, randomize, then mint your cat.<br>选择造型，随机搭配，然后铸造你的猫咪。</div>
+    <div id="shareMint" style="display:none">
+      <div class="shareTitle">🎉 SHARE YOUR MINT 分享铸造结果</div>
+      <div class="shareGrid">
+        <button id="shareFarcaster" type="button">🟣 FARCASTER</button>
+        <button id="shareX" type="button">𝕏 SHARE ON X</button>
+        <button id="copyShare" type="button">📋 COPY TEXT 复制</button>
+      </div>
+      <div class="shareHint">Opens a ready-to-post composer with your cat name, rarity and tx link.<br>打开已填好的发布窗口，包含猫咪名字、稀有度和交易链接。</div>
+    </div>
   </div>
 
   <div class="card" id="collCard" style="display:none">
@@ -422,6 +440,7 @@
   function refreshMintState() {
     var b = document.getElementById("mint");
     if (!b) return;
+    refreshShareMint();
     if (selectedCat >= 0) {
       var sel = loadColl()[selectedCat];
       if (!sel || sel.traits !== packed() || sel.name !== catName()) {
@@ -441,6 +460,56 @@
       b.textContent = "🪙 MINT NFT 铸造";
     }
   }
+  // ---- share mint result (plain links, no SDK) ----
+  function shareGameUrl() {
+    return /Zeronom/.test(document.title)
+      ? "https://zeronom.itch.io/zeronom-games"
+      : "https://farcaster.xyz/miniapps/f9r7KB8lJ8a1/catsniper-game";
+  }
+  function mintShareData() {
+    var done = currentMinted();
+    if (!done || done.pending || !done.tx) return null;
+    return { name: done.name || catName(), rarity: rarity(), tx: done.tx };
+  }
+  function mintShareText(d) {
+    return "\u{1F431} I just minted \"" + d.name + "\" (" + d.rarity + ") as a Cat NFT on Base! Free mint — create your own cat \u{1F447}\n" +
+      "我刚在 Base 铸造了猫咪 NFT「" + d.name + "」（" + d.rarity + "）！免费铸造，来创建你的猫咪 \u{1F447}\n" +
+      "Tx: https://basescan.org/tx/" + d.tx;
+  }
+  function refreshShareMint() {
+    var panel = document.getElementById("shareMint");
+    if (panel) panel.style.display = mintShareData() ? "" : "none";
+  }
+  function openShare(kind) {
+    var d = mintShareData();
+    if (!d) { refreshShareMint(); return; }
+    var text = mintShareText(d), game = shareGameUrl();
+    if (kind === "farcaster") {
+      window.open("https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) +
+        "&embeds[]=" + encodeURIComponent(game) +
+        "&embeds[]=" + encodeURIComponent("https://basescan.org/tx/" + d.tx), "_blank", "noopener");
+    } else if (kind === "x") {
+      window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) +
+        "&url=" + encodeURIComponent(game), "_blank", "noopener");
+    } else {
+      var full = text + "\n" + game;
+      var doneCopy = function () { statusEl.textContent = "Share text copied 📋 Paste it anywhere. 分享文案已复制，可粘贴到任何地方。"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(full).then(doneCopy).catch(function () { fallbackCopy(full, doneCopy); });
+      } else fallbackCopy(full, doneCopy);
+    }
+  }
+  function fallbackCopy(text, doneCopy) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); doneCopy(); }
+    catch (e) { statusEl.textContent = text; }
+    document.body.removeChild(ta);
+  }
+  document.getElementById("shareFarcaster").addEventListener("click", function () { openShare("farcaster"); });
+  document.getElementById("shareX").addEventListener("click", function () { openShare("x"); });
+  document.getElementById("copyShare").addEventListener("click", function () { openShare("copy"); });
   function loadSavedCat(i) {
     var c = loadColl()[i];
     if (!c) return;
@@ -467,6 +536,7 @@
         "<button type='button' class='selBtn' data-sel='" + i + "'>👆 SELECT 选择</button>" +
         "<button type='button' class='mintBtn' data-mint='" + i + "'" + (done ? " disabled" : "") + ">" +
         (done ? (c.pending ? "⏳ PENDING" : "✅ MINTED 已铸造") : "🪙 MINT 铸造") + "</button>" +
+        (done && !c.pending ? "<button type='button' class='shareBtn' data-share='" + i + "'>📣 SHARE 分享</button>" : "") +
         (done ? "" : "<button type='button' class='delBtn" + (i === pendingDelete ? " arm" : "") + "' data-del='" + i + "'>" +
         (i === pendingDelete ? "⚠️ TAP AGAIN TO DELETE 再点一次删除" : "🗑️ DELETE 删除") + "</button>") + "</figure>";
     }).join("");
@@ -482,6 +552,16 @@
         if (isMinted(loadColl()[i])) return; // anti-double lock
         loadSavedCat(i);
         mintCat();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#coll .shareBtn"), function (btn) {
+      btn.addEventListener("click", function () {
+        loadSavedCat(parseInt(btn.dataset.share, 10));
+        refreshShareMint();
+        statusEl.textContent = "Share your minted cat below 👇 在下方分享你铸造的猫咪 👇";
+        setTimeout(function () {
+          document.getElementById("shareMint").scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 350);
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll("#coll .delBtn"), function (btn) {
@@ -645,7 +725,7 @@
       return waitReceipt(txHash, 20).then(function (receipt) {
         if (receipt && receipt.status === "0x1") {
           saveCat(txHash, false);
-          statusEl.innerHTML = "🎉 Your cat NFT \"" + catName() + "\" is minted to your wallet! It is now locked in My Cats and cannot be minted again. 你的猫咪 NFT 已铸造到钱包！它已在我的猫咪中锁定，不能重复铸造。<br>Tx: " + link;
+          statusEl.innerHTML = "🎉 Your cat NFT \"" + catName() + "\" is minted to your wallet! It is now locked in My Cats and cannot be minted again. Share it below 👇 你的猫咪 NFT 已铸造到钱包！它已在我的猫咪中锁定，不能重复铸造。在下方分享 👇<br>Tx: " + link;
         } else if (receipt) {
           clearPendingMint(txHash);
           statusEl.innerHTML = "Mint transaction failed on-chain. Try again. 链上铸造失败，请重试。<br>Tx: " + link;
