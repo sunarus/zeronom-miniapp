@@ -177,7 +177,7 @@ try{
 function save(){S.last=Date.now();try{var j=JSON.stringify(S);localStorage.setItem(KEY,j);
  if(parseSave(j))localStorage.setItem(KEY+"-backup-v1",j);}catch(e){}}
 var MAX_LEVEL=999,MAX_XP=50*(MAX_LEVEL-1)*(MAX_LEVEL-1);
-var RANKS=[[1,"Warehouse Starter","仓库新手"],[10,"Packing Pro","打包高手"],[25,"Warehouse Supervisor","仓库主管"],[50,"Warehouse Manager","仓库经理"],[100,"Logistics Director","物流总监"],[200,"Supply Chain Master","供应链大师"],[300,"Global Logistics Leader","全球物流领袖"],[400,"Logistics Empire Builder","物流帝国建造者"],[500,"Legendary Logistic Tycoon","传奇物流大亨"],[650,"Continental Logistics Monarch","洲际物流君主"],[800,"World Logistics Sovereign","世界物流主宰"],[999,"Supreme Logistic Emperor","至尊物流帝王"]];
+var RANKS=[[1,"Warehouse Starter","仓库新手","Pemula Gudang","Principiante de almacén","Pemula Gudang"],[10,"Packing Pro","打包高手","Ahli Packing","Experto en embalaje","Pakar Pembungkusan"],[25,"Supervisor","仓库主管","Supervisor","Supervisor","Penyelia"],[50,"Warehouse Manager","仓库经理","Manajer Gudang","Gerente de almacén","Pengurus Gudang"],[100,"Logistics Director","物流总监","Direktur Logistik","Director de logística","Pengarah Logistik"],[200,"Supply Chain Master","供应链大师","Master Rantai Pasok","Maestro de cadena de suministro","Pakar Rantaian Bekalan"],[300,"Global Logistics Leader","全球物流领袖","Pemimpin Logistik Global","Líder global de logística","Pemimpin Logistik Global"],[400,"Empire Builder","物流帝国建造者","Pembangun Imperium","Constructor de imperios","Pembina Empayar"],[500,"Legendary Logistic Tycoon","传奇物流大亨","Taipan Logistik Legendaris","Magnate logístico legendario","Taikun Logistik Legenda"],[650,"Continental Logistics Monarch","洲际物流君主","Penguasa Logistik Benua","Monarca logístico continental","Raja Logistik Benua"],[800,"World Logistics Sovereign","世界物流主宰","Penguasa Logistik Dunia","Soberano logístico mundial","Pemerintah Logistik Dunia"],[999,"Supreme Logistic Emperor","至尊物流帝王","Kaisar Logistik Tertinggi","Emperador logístico supremo","Maharaja Logistik Tertinggi"]];
 function level(s){return Math.min(MAX_LEVEL,Math.floor(Math.sqrt(Math.max(0,s.xp||0)/50))+1);}
 function rankFor(lv){var r=RANKS[0];for(var i=0;i<RANKS.length;i++){if(lv>=RANKS[i][0])r=RANKS[i];}return r;}
 function nextRank(lv){for(var i=0;i<RANKS.length;i++){if(lv<RANKS[i][0])return RANKS[i];}return null;}
@@ -197,7 +197,12 @@ function render(){
  var rank=rankFor(lv),nr=nextRank(lv);
  $("lv").textContent=(lv>=MAX_LEVEL?"👑 ":"🏭 ")+"LV "+lv+"/"+MAX_LEVEL;
  $("xpfill").style.width=(lv>=MAX_LEVEL?100:Math.min(100,xpCur/xpNext*100))+"%";
- $("lvInfo").textContent=lv>=MAX_LEVEL?"👑 "+rank[1]+" "+rank[2]+" · MAX LEVEL 999 已满级":"⭐ "+rank[1]+" "+rank[2]+" · XP "+fmt(xpCur)+" / "+fmt(xpNext)+" to LV "+(lv+1)+(nr?" · Next rank LV "+nr[0]:"");
+ var _lg="en";try{_lg=localStorage.getItem("zro-lang")||"en";}catch(e){}
+ var _ri={en:1,zh:2,id:3,es:4,ms:5}[_lg]||1;
+ var _mx={en:"MAX LEVEL 999",zh:"已满级 999",id:"LEVEL MAKS 999",es:"NIVEL MÁX 999",ms:"TAHAP MAKS 999"}[_lg]||"MAX LEVEL 999";
+ var _to={en:"to LV",zh:"升至 LV",id:"ke LV",es:"al NV",ms:"ke LV"}[_lg]||"to LV";
+ var _nt={en:"Next title LV",zh:"下一头衔 LV",id:"Jabatan berikutnya LV",es:"Siguiente título NV",ms:"Jawatan seterusnya LV"}[_lg]||"Next title LV";
+ $("lvInfo").textContent=lv>=MAX_LEVEL?"👑 LV "+lv+"/"+MAX_LEVEL+" · "+rank[_ri]+" · "+_mx:"⭐ LV "+lv+"/"+MAX_LEVEL+" · "+rank[_ri]+" · XP "+fmt(xpCur)+" / "+fmt(xpNext)+" "+_to+" "+(lv+1)+(nr?" · "+_nt+" "+nr[0]:"");
  $("coins").textContent="🪙 "+fmt(S.coins);
  $("packed").textContent="📦 "+fmt(S.packed);
  $("deliv").textContent="🚚 "+fmt(S.deliveries);
@@ -329,7 +334,8 @@ document.querySelectorAll("[data-level-share]").forEach(function(btn){btn.addEve
 var zeronom=document.title.indexOf("Zeronom")===0,brand=zeronom?"zeronom":"catsniper",name=zeronom?"Zeronom":"Catsniper";
 var lv=1;try{lv=Math.max(1,level(S))}catch(e){}
 var url="https://zeronom-bonus.zeronom.workers.dev/share/achievement?kind=level&brand="+brand+"&game=warehouse&value="+lv;
-var text="I reached Level "+lv+"/999 in "+name+" Logistic! Free to play, play credits only. build by "+(zeronom?"zeronom":"defisniper");
+var _rk="";try{_rk=rankFor(lv)[1];}catch(e){}
+var text="I reached Level "+lv+"/999 — "+_rk+" in "+name+" Logistic! Free to play, play credits only. build by "+(zeronom?"zeronom":"defisniper");
 if(btn.dataset.levelShare==="fb")(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text),"_blank","noopener")))));
 else window.__fcShare(text,url,"https://farcaster.xyz/~/compose?text="+encodeURIComponent(text)+"&embeds[]="+encodeURIComponent(url));
 })});
