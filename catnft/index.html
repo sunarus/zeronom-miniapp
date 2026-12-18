@@ -206,6 +206,7 @@ window.__fcSdkP=(async function(){
     <div style="font-size:12.5px;color:#9fb0d8;line-height:1.55">Select a saved cat, then mint it. Minted cats are locked so they cannot be minted twice. Cats already minted in your wallet are read from the Base contract when the same wallet is connected, even on a new phone or browser. You can delete cats that are not minted yet; minted cats cannot be deleted.</div>
     <button class="act" id="loadNft" type="button" style="background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;margin:10px 0 6px">🔗 CONNECT WALLET &amp; LOAD MY NFT</button>
     <div id="chainStatus" style="font-size:12.5px;color:#9fb0d8;text-align:center;line-height:1.55;margin-bottom:6px"></div>
+    <div id="collNotice" role="status" style="display:none;font-size:12.5px;color:#fde68a;background:rgba(120,53,15,.45);border:1.5px solid #f59e0b;border-radius:12px;padding:10px 12px;text-align:center;line-height:1.55;margin-bottom:6px"></div>
     <div class="coll" id="coll"></div>
   </div>
 
@@ -624,9 +625,64 @@ window.__fcSdkP=(async function(){
   });
 
   // ---- local collection ----
+  // Guard (screening bug 10): a corrupt local value (string/object/number,
+  // broken JSON, damaged items) used to make showColl() throw on list.map,
+  // aborting this script before the mint/load listeners were registered, so
+  // both buttons died silently. loadColl() now always returns a valid array:
+  // unreadable data is backed up to a spare key, the repaired list is saved
+  // back, and a friendly notice is shown. On-chain NFT are never touched.
+  var collRepaired = false, collNoticeShown = false;
+  function cleanCat(c) {
+    if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+    var out = {}, k;
+    for (k in c) if (Object.prototype.hasOwnProperty.call(c, k)) out[k] = c[k];
+    out.name = (typeof c.name === "string" && c.name.trim()) ? c.name.slice(0, 120) : "Sniper Cat";
+    var tr = parseInt(c.traits, 10);
+    out.traits = isNaN(tr) ? 0 : Math.max(0, Math.min(69119, tr));
+    out.tx = (typeof c.tx === "string" && /^0x[0-9a-fA-F]{64}$/.test(c.tx)) ? c.tx : "";
+    out.minted = !!c.minted;
+    out.pending = !!c.pending && !!out.tx;
+    out.img = (typeof c.img === "string" &&
+      /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(c.img)) ? c.img : "";
+    var tid = parseInt(c.tokenId, 10);
+    if (!isNaN(tid) && tid > 0) out.tokenId = tid; else delete out.tokenId;
+    if (typeof c.owner === "string" && /^0x[0-9a-fA-F]{40}$/.test(c.owner)) out.owner = c.owner;
+    else delete out.owner;
+    return out;
+  }
+  function showCollNotice() {
+    var n = document.getElementById("collNotice");
+    if (!n || !collRepaired || collNoticeShown) return;
+    collNoticeShown = true;
+    n.textContent = "\u26a0\ufe0f \u672c\u673a\u4fdd\u5b58\u7684\u732b\u54aa\u5217\u8868\u5df2\u4fee\u590d\uff1b\u94fe\u4e0a\u732b\u54aa\u5b89\u5168\u65e0\u6059\uff0c\u8fde\u63a5\u94b1\u5305\u5373\u53ef\u91cd\u65b0\u52a0\u8f7d\u3002 " +
+      "Your saved My Cats list on this device was damaged, so it has been repaired. " +
+      "Cats that could not be read were removed from this device's list only \u2014 your on-chain cats are safe. " +
+      "Connect your wallet and tap the wallet load button above to load them again.";
+    n.style.display = "";
+  }
   function loadColl() {
-    try { return JSON.parse(localStorage.getItem("catnft-collection") || "[]"); }
-    catch (e) { return []; }
+    var raw = null;
+    try { raw = localStorage.getItem("catnft-collection"); } catch (e) { return []; }
+    if (raw === null || raw === "") return [];
+    var parsed = null, ok = true;
+    try { parsed = JSON.parse(raw); } catch (e) { ok = false; }
+    var list = [];
+    if (ok && Array.isArray(parsed)) {
+      for (var i = 0; i < parsed.length && list.length < 48; i++) {
+        var c = cleanCat(parsed[i]);
+        if (c) list.push(c);
+      }
+      if (JSON.stringify(list) === JSON.stringify(parsed)) return list;
+    }
+    // Corrupt / damaged: keep a backup of the original, save the repair.
+    collRepaired = true;
+    try {
+      if (localStorage.getItem("catnft-collection-corrupt-backup") !== raw)
+        localStorage.setItem("catnft-collection-corrupt-backup", raw);
+    } catch (e) {}
+    try { localStorage.setItem("catnft-collection", JSON.stringify(list)); } catch (e) {}
+    showCollNotice();
+    return list;
   }
   function unpack(p) {
     p = Math.max(0, Math.min(69119, parseInt(p, 10) || 0));
@@ -739,10 +795,20 @@ window.__fcSdkP=(async function(){
   function showColl() {
     var list = loadColl();
     document.getElementById("collCard").style.display = "";
+    showCollNotice();
+    if (!list.length) {
+      document.getElementById("coll").innerHTML =
+        "<div style='width:100%;font-size:12.5px;color:#9fb0d8;text-align:center;line-height:1.55;padding:10px 6px'>" +
+        "No cats saved yet \u2014 design your cat above, then tap SAVE CAT or MINT NFT. " +
+        "Minted Cat NFT also appear here after you connect your wallet and load them.</div>";
+      return;
+    }
     document.getElementById("coll").innerHTML = list.map(function (c, i) {
       var done = isMinted(c);
       return "<figure data-i='" + i + "'" + (i === selectedCat ? " class='sel'" : "") + ">" +
-        "<img src='" + c.img + "' alt='cat' title='Select'><figcaption>" +
+        (c.img ? "<img src='" + c.img + "' alt='cat' title='Select'>"
+               : "<div class='noImg' title='Select' style='width:76px;height:76px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:42px;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);cursor:pointer'>\u{1F431}</div>") +
+        "<figcaption>" +
         String(c.name || "").replace(/[<>&"]/g, "") +
         (done ? (c.pending ? "<br>⏳ mint pending" : "<br>✅ minted" + (c.tokenId ? " #" + c.tokenId : "") + "") : "<br>not minted") +
         "</figcaption>" +
@@ -753,7 +819,7 @@ window.__fcSdkP=(async function(){
         (done ? "" : "<button type='button' class='delBtn" + (i === pendingDelete ? " arm" : "") + "' data-del='" + i + "'>" +
         (i === pendingDelete ? "⚠️ TAP AGAIN TO DELETE" : "🗑️ DELETE") + "</button>") + "</figure>";
     }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll("#coll figure img, #coll .selBtn"), function (el) {
+    Array.prototype.forEach.call(document.querySelectorAll("#coll figure img, #coll .noImg, #coll .selBtn"), function (el) {
       el.addEventListener("click", function () {
         var fig = el.closest("figure");
         loadSavedCat(parseInt(fig.dataset.i, 10));

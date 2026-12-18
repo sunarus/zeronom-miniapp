@@ -63,6 +63,7 @@ input,select,textarea{border-radius:12px!important}
   <div class="card">
     <h2>1. Connect Wallet (Base)</h2>
     <button id="connect" type="button">CONNECT WALLET</button>
+    <button id="disconnect" type="button" style="display:none;margin-top:10px;background:#2a3357;color:#c7d2f2">DISCONNECT WALLET</button>
     <div class="addr" id="addr"></div>
     <div class="bal" id="bal"></div>
     <div id="status">No wallet connected yet.</div>
@@ -71,7 +72,7 @@ input,select,textarea{border-radius:12px!important}
   <div class="bonus-panel locked" id="bonusPanel">
     <div class="bp-title" id="bpTitle">🔒 BONUS LOCKED · 奖励未解锁</div>
     <div class="bp-amount" id="bpAmount">100 $defisniper</div>
-    <div class="bp-note" id="bpNote">Connect your wallet above to unlock your easy bonus claim.<br>连接上方钱包即可解锁奖励领取。</div>
+    <div class="bp-note" id="bpNote">Connect your wallet above and reach an easy target (list below) to unlock your easy bonus claim.<br>连接上方钱包并达成下方任一简单目标即可解锁奖励领取。</div>
     <div class="bp-rare">🔒 Rare / big bonus — <b>1,000 $defisniper</b>: not open yet (MAX WIN / perfect shooter).<br>稀有奖励尚未开放。</div>
   </div>
 
@@ -106,9 +107,9 @@ input,select,textarea{border-radius:12px!important}
 
   <div class="card">
     <h2>3. Claim</h2>
-    <p>✅ <b>Claims are open.</b> The bonus pool is funded on Base. Connect your wallet, tap claim, and confirm the transaction in your wallet — you pay a small Base gas fee and receive <b>100 $defisniper</b>. Easy bonus is limited to <b>1 claim per wallet per day</b>. No one will ever ask for your seed phrase or private key.</p>
+    <p>✅ <b>Claims are open.</b> The bonus pool is funded on Base. Connect your wallet, reach an easy target, tap claim, and confirm the transaction in your wallet — you pay a small Base gas fee and receive <b>100 $defisniper</b>. Easy bonus is limited to <b>1 claim per wallet per day</b>. No one will ever ask for your seed phrase or private key.</p>
     <p>Pool contract: <code>0x78a31a169A42cB78A1ad8f9f7b2424Ee18eDcF52</code></p>
-    <button id="claim" type="button">CLAIM EASY BONUS — 100 $defisniper</button>
+    <button id="claim" type="button" disabled>🔒 CONNECT WALLET TO UNLOCK CLAIM</button>
     <div id="claimStatus"></div>
   </div>
 
@@ -127,6 +128,7 @@ input,select,textarea{border-radius:12px!important}
   var VOUCHER_URL = "https://zeronom-bonus.zeronom.workers.dev/voucher";
   var BASE_CHAIN_ID = "0x2105"; // 8453
   var connectBtn = document.getElementById("connect");
+  var disconnectBtn = document.getElementById("disconnect");
   var claimBtn = document.getElementById("claim");
   var claimStatusEl = document.getElementById("claimStatus");
   var addrEl = document.getElementById("addr");
@@ -183,18 +185,102 @@ input,select,textarea{border-radius:12px!important}
 
   function refreshBalance() {
     if (!account) return;
+    var acct = account;
     var data = "0x70a08231" + pad32(account.slice(2).toLowerCase());
     Promise.all([ethCall(data), ethCall("0x313ce567")]).then(function (res) {
+      if (account !== acct) return; // disconnected/switched meanwhile
       var raw = BigInt(res[0]);
       var decimals = Number(BigInt(res[1]));
       balEl.innerHTML = formatUnits(raw, decimals) + " <small>$defisniper</small>";
       balEl.style.display = "block";
-      setStatus("Connected on Base. Claim your easy bonus below.");
+      setStatus(easyTarget().met ? "Connected on Base. Easy target reached \u2014 claim your bonus below."
+        : "Connected on Base. Reach an easy target below to unlock the claim.");
     }).catch(function () {
+      if (account !== acct) return;
       setStatus("Connected, but the balance could not be read. Check you are on Base network.");
     });
   }
 
+
+
+  // Easy-target check (bug 9): AVAILABLE only when a condition is proven
+  // by data actually recorded on this device. Conditions with no local
+  // record (12 Word perfect streak, shooter target score) can never be
+  // verified here and are shown as such instead of pretending.
+  function lsJSON(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
+  }
+  function lsNum(key) {
+    try { var n = Number(localStorage.getItem(key)); return isFinite(n) && n > 0 ? n : 0; }
+    catch (e) { return 0; }
+  }
+  function easyTarget() {
+    var rows = [];
+    // Scatter BIG WIN or better (>=15x): best/history records + MAX WIN count.
+    var bestMult = 0;
+    ["pays", "black", "bom", "classic"].forEach(function (g) {
+      var b = lsJSON("zeronom_best_" + g);
+      if (b && Number(b.mult) > bestMult) bestMult = Number(b.mult);
+      var h = lsJSON("zeronom_hist_" + g);
+      if (Array.isArray(h)) h.forEach(function (e) {
+        if (e && Number(e.mult) > bestMult) bestMult = Number(e.mult);
+      });
+    });
+    ["dragon", "book", "bass", "west"].forEach(function (g) {
+      var b = lsJSON("best-" + g);
+      if (b && Number(b.mult) > bestMult) bestMult = Number(b.mult);
+    });
+    var prog = lsJSON("zro-progress") || {};
+    var maxWins = Number(prog.maxWins) || 0;
+    if (maxWins > 0 && bestMult < 500) bestMult = 500;
+    rows.push({ met: bestMult >= 15,
+      label: "Scatter BIG WIN or better (15x+)",
+      detail: bestMult > 0 ? "best recorded on this device: " + bestMult + "x"
+                            : "no BIG WIN recorded on this device yet" });
+    // Crypto Quiz: total answered (zro-progress.quiz).
+    var quiz = Number(prog.quiz) || 0;
+    rows.push({ met: quiz >= 50, label: "Crypto Quiz: answer 50 questions",
+      detail: quiz + "/50 answered on this device" });
+    // Memory Match HARD clear: only the single best result is stored.
+    var mem = lsJSON("zro-memory-best");
+    var memHard = !!(mem && String(mem.difficulty || "").toLowerCase() === "hard");
+    rows.push({ met: memHard, label: "Memory Match: clear HARD",
+      detail: memHard ? "HARD clear recorded on this device"
+        : (mem && mem.difficulty ? "best recorded result is " +
+             String(mem.difficulty).toUpperCase() + ", not HARD"
+           : "no Memory result recorded on this device yet") });
+    // Coin Catcher 9,000.
+    var catchBest = lsNum("zro-catch-best");
+    rows.push({ met: catchBest >= 9000, label: "Coin Catcher: reach 9,000 points",
+      detail: "best on this device: " + catchBest.toLocaleString("en-US") + "/9,000" });
+    // 12 Word perfect 3 in a row: no result/streak is recorded locally
+    // (game12saved only holds saved word lists), so it cannot be verified.
+    rows.push({ met: false, label: "12 Word: perfect 3 rounds in a row",
+      detail: "not recorded on this device \u2014 cannot be verified here" });
+    // 24 Word perfect 24/24 once.
+    var w24 = lsNum("game24best");
+    rows.push({ met: w24 >= 24, label: "24 Word: perfect 24/24 in one round",
+      detail: "best on this device: " + w24 + "/24" });
+    // Logistic Level 5 + 10 orders shipped (deliveries).
+    var wh = lsJSON("catsniper-warehouse-v1") || lsJSON("catsniper-warehouse-v1-backup-v1") || {};
+    var xp = Number(wh.xp) || 0;
+    var lv = Math.min(999, Math.floor(Math.sqrt(Math.max(0, xp) / 50)) + 1);
+    var orders = Number(wh.deliveries) || 0;
+    rows.push({ met: lv >= 5 && orders >= 10,
+      label: "Logistic: Level 5 and 10 orders shipped",
+      detail: "on this device: Level " + lv + "/5, " + orders + "/10 orders" });
+    // Shooter target score: not set yet, so best scores prove nothing.
+    rows.push({ met: false, label: "Shooter games: reach the target score",
+      detail: "target score not set yet \u2014 cannot be verified here" });
+    var metRow = null;
+    rows.forEach(function (r) { if (r.met && !metRow) metRow = r; });
+    return { met: !!metRow, metLabel: metRow ? metRow.label : "", rows: rows };
+  }
+  function targetListHtml(t) {
+    return t.rows.map(function (r) {
+      return (r.met ? "\u2705 " : "\u2022 ") + r.label + " \u2014 " + r.detail;
+    }).join("<br>");
+  }
 
   // Bonus panel open/closed: open (gold, claim button enabled) only when a
   // wallet is connected and today's easy bonus is still available; otherwise
@@ -202,7 +288,7 @@ input,select,textarea{border-radius:12px!important}
   var bonusPanel = document.getElementById("bonusPanel");
   var bpTitle = document.getElementById("bpTitle");
   var bpNote = document.getElementById("bpNote");
-  var bonusState = "locked"; // locked | open | claimed | limited
+  var bonusState = "locked"; // locked | target | open | claimed | limited
   function todayKey() {
     var d = new Date();
     return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
@@ -221,9 +307,17 @@ input,select,textarea{border-radius:12px!important}
     bonusPanel.className = "bonus-panel " + (state === "open" ? "open" : "locked");
     if (state === "open") {
       bpTitle.textContent = "🎁 BONUS AVAILABLE · 有奖励可领";
-      bpNote.innerHTML = "Your easy bonus is ready — tap the green claim button below.<br>奖励已准备好，点击下方绿色按钮领取。";
+      bpNote.innerHTML = "Easy target reached on this device: <b>" + easyTarget().metLabel +
+        "</b>. Tap the green claim button below.<br>已达成简单目标，点击下方绿色按钮领取。";
       claimBtn.disabled = false;
       claimBtn.textContent = "CLAIM EASY BONUS — 100 $defisniper";
+    } else if (state === "target") {
+      bpTitle.textContent = "🔒 BONUS LOCKED — TARGET NOT REACHED YET · 目标未达成";
+      bpNote.innerHTML = "Wallet connected, but no easy target is recorded on this device yet. " +
+        "Reach any ONE of these, then come back:<br>" + targetListHtml(easyTarget()) +
+        "<br>钱包已连接，但本设备尚未记录达成任一简单目标。达成任意一项后再回来。";
+      claimBtn.disabled = true;
+      claimBtn.textContent = "🔒 REACH AN EASY TARGET TO UNLOCK CLAIM";
     } else if (state === "claimed") {
       bpTitle.textContent = "🔒 BONUS CLAIMED TODAY · 今日已领取";
       bpNote.innerHTML = "Easy bonus already claimed for this wallet today. Come back tomorrow.<br>该钱包今日已领取，明天再来。";
@@ -236,26 +330,56 @@ input,select,textarea{border-radius:12px!important}
       claimBtn.textContent = "🔒 CLAIM CLOSED — TRY AGAIN LATER";
     } else {
       bpTitle.textContent = "🔒 BONUS LOCKED · 奖励未解锁";
-      bpNote.innerHTML = "Connect your wallet above to unlock your easy bonus claim.<br>连接上方钱包即可解锁奖励领取。";
+      bpNote.innerHTML = account
+        ? "Switch your wallet to Base network (8453) to unlock your easy bonus claim.<br>请将钱包切换到 Base 网络。"
+        : "Connect your wallet above and reach an easy target (list below) to unlock your easy bonus claim.<br>连接上方钱包并达成下方任一简单目标即可解锁奖励领取。";
       claimBtn.disabled = true;
-      claimBtn.textContent = "🔒 CONNECT WALLET TO UNLOCK CLAIM";
+      claimBtn.textContent = account ? "🔒 SWITCH TO BASE TO UNLOCK CLAIM"
+                                     : "🔒 CONNECT WALLET TO UNLOCK CLAIM";
     }
   }
   function refreshBonusPanel() {
     if (!account) setBonusPanel("locked");
     else if (claimedToday()) setBonusPanel("claimed");
-    else setBonusPanel("open");
+    else if (easyTarget().met) setBonusPanel("open");
+    else setBonusPanel("target");
   }
 
   function showAccount() {
-    try { localStorage.setItem("catsniper-wallet", JSON.stringify({ address: account })); } catch (e) {}
+    // Remember the wallet for the dashboard/other pages, unless the user
+    // disconnected (catsniper-wallet-off=1) \u2014 a manual connect clears
+    // that flag before calling this (bug 7).
+    try {
+      if (localStorage.getItem("catsniper-wallet-off") !== "1")
+        localStorage.setItem("catsniper-wallet", JSON.stringify({ address: account }));
+    } catch (e) {}
     addrEl.textContent = account;
     addrEl.style.display = "block";
     connectBtn.textContent = "WALLET CONNECTED";
+    disconnectBtn.style.display = "block";
     refreshBonusPanel();
     refreshBalance();
     watchProvider();
   }
+
+  // Bug 8: disconnect must clean everything \u2014 status, address, balance,
+  // saved wallet \u2014 and remember the choice so auto-connect stays off.
+  function disconnectWallet() {
+    account = null;
+    try {
+      localStorage.removeItem("catsniper-wallet");
+      localStorage.setItem("catsniper-wallet-off", "1");
+    } catch (e) {}
+    addrEl.textContent = "";
+    addrEl.style.display = "none";
+    balEl.textContent = "";
+    balEl.style.display = "none";
+    connectBtn.textContent = "CONNECT WALLET";
+    disconnectBtn.style.display = "none";
+    setStatus("Wallet disconnected.");
+    refreshBonusPanel();
+  }
+  disconnectBtn.addEventListener("click", disconnectWallet);
 
   function activeProvider() {
     return (typeof provider !== "undefined" && provider) || window.ethereum || null;
@@ -292,10 +416,12 @@ input,select,textarea{border-radius:12px!important}
     if (!P || !P.on || watching) return;
     watching = true;
     P.on("accountsChanged", function (accs) {
-      account = accs && accs[0] ? accs[0] : null;
-      if (account) showAccount();
-      else { addrEl.style.display = "none"; balEl.style.display = "none";
-        connectBtn.textContent = "CONNECT WALLET"; refreshBonusPanel(); }
+      var next = accs && accs[0] ? accs[0] : null;
+      if (!next) { disconnectWallet(); return; }
+      // User disconnected here/dashboard: do not silently reconnect.
+      try { if (localStorage.getItem("catsniper-wallet-off") === "1") return; } catch (e) {}
+      account = next;
+      showAccount();
     });
     P.on("chainChanged", function (chainId) {
       if (String(chainId).toLowerCase() !== BASE_CHAIN_ID) {
@@ -330,7 +456,12 @@ input,select,textarea{border-radius:12px!important}
         account = accounts[0];
         return ensureBase();
       })
-      .then(showAccount);
+      .then(function () {
+        // Manual connect succeeded: forget any earlier disconnect so a
+        // reload auto-connects again instead of staying LOCKED (bug 7).
+        try { localStorage.removeItem("catsniper-wallet-off"); } catch (e) {}
+        showAccount();
+      });
   }
 
   connectBtn.addEventListener("click", function () {
@@ -372,6 +503,11 @@ input,select,textarea{border-radius:12px!important}
   }
 
   claimBtn.addEventListener("click", function () {
+    if (!easyTarget().met) {
+      refreshBonusPanel();
+      setClaimStatus("No easy target recorded on this device yet \u2014 reach one of the targets above first, then claim.");
+      return;
+    }
     claimBtn.disabled = true;
     var ready = account ? ensureBase() : connect();
     ready.then(function () {
@@ -421,7 +557,7 @@ input,select,textarea{border-radius:12px!important}
           setClaimStatus("🎉 Bonus claimed — 100 $defisniper sent to your wallet.<br>Tx: " + link);
           refreshBalance();
         } else if (receipt) {
-          setBonusPanel("open");
+          refreshBonusPanel();
           setClaimStatus("Claim did not transfer any bonus (failed or wrong chain). Your voucher may still be valid — try again on Base.<br>Tx: " + link);
         } else {
           setClaimStatus("Claim sent, confirmation is taking a while. Check the tx:<br>" + link);

@@ -163,9 +163,19 @@ var MIS=[
 ];
 function fresh(){return{coins:50,packed:0,totalPacked:0,deliveries:0,xp:0,dest:0,up:{worker:0,forklift:0,truck:0,warehouse:0},last:Date.now()};}
 var S=fresh();
-try{if(localStorage.getItem(KEY)&&!localStorage.getItem(KEY+"-backup-v1"))localStorage.setItem(KEY+"-backup-v1",localStorage.getItem(KEY));}catch(e){}
-try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&typeof v==="object"&&v.up)S=Object.assign(fresh(),v);}catch(e){}
-function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* Backup mirrors the last healthy save: save() refreshes it on every write
+   (pack/ship/buy/reset), so a corrupt main save recovers the latest progress,
+   and after a reset it recovers the fresh state -- never pre-reset progress. */
+function parseSave(raw){try{var o=JSON.parse(raw||"null");
+ if(o&&typeof o==="object"&&!Array.isArray(o)&&(o.up||o.coins!==undefined||o.xp!==undefined||o.deliveries!==undefined||o.v2))return o;}catch(e){}return null;}
+try{
+ var loaded=parseSave(localStorage.getItem(KEY))||parseSave(localStorage.getItem(KEY+"-backup-v1"));
+ if(loaded){S=Object.assign(fresh(),loaded);
+  if(!S.up||typeof S.up!=="object")S.up=fresh().up;
+  ["worker","forklift","truck","warehouse"].forEach(function(k){if(!isFinite(Number(S.up[k])))S.up[k]=0;});}
+}catch(e){}
+function save(){S.last=Date.now();try{var j=JSON.stringify(S);localStorage.setItem(KEY,j);
+ if(parseSave(j))localStorage.setItem(KEY+"-backup-v1",j);}catch(e){}}
 var MAX_LEVEL=999,MAX_XP=50*(MAX_LEVEL-1)*(MAX_LEVEL-1);
 var RANKS=[[1,"Warehouse Starter","仓库新手"],[10,"Packing Pro","打包高手"],[25,"Warehouse Supervisor","仓库主管"],[50,"Warehouse Manager","仓库经理"],[100,"Logistics Director","物流总监"],[200,"Supply Chain Master","供应链大师"],[300,"Global Logistics Leader","全球物流领袖"],[400,"Logistics Empire Builder","物流帝国建造者"],[500,"Legendary Logistic Tycoon","传奇物流大亨"],[650,"Continental Logistics Monarch","洲际物流君主"],[800,"World Logistics Sovereign","世界物流主宰"],[999,"Supreme Logistic Emperor","至尊物流帝王"]];
 function level(s){return Math.min(MAX_LEVEL,Math.floor(Math.sqrt(Math.max(0,s.xp||0)/50))+1);}
