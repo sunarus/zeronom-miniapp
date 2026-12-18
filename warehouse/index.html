@@ -101,9 +101,9 @@ input,select,textarea{border-radius:12px!important}
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style><div class="w">
 <div class="top"><span class="badge">FARCASTER • TELEGRAM</span><span class="lv" id="lv">🏭 LV 1</span></div>
 <h1>CATSNIPER<br><span>LOGISTIC</span></h1>
-<div class="sub">Warehouse tycoon · Max LV 500 · 仓库大亨 · 最高500级 · build by defisniper</div>
+<div class="sub">Warehouse tycoon · Max LV 999 · 仓库大亨 · 最高999级 · build by defisniper</div>
 <div class="xpbar"><i id="xpfill"></i></div>
-<div class="lvinfo" id="lvInfo">⭐ LV 1/500</div>
+<div class="lvinfo" id="lvInfo">⭐ LV 1/999</div>
 <div class="stats">
 <div class="stat"><b id="coins">🪙 0</b><small>Coins 金币</small></div>
 <div class="stat"><b id="packed">📦 0</b><small>Packed 已打包</small></div>
@@ -156,15 +156,18 @@ var MIS=[
  {ic:"🥈",en:"Reach LV 100",zh:"达到100级",cur:function(s){return level(s)},goal:100},
  {ic:"🥇",en:"Reach LV 200",zh:"达到200级",cur:function(s){return level(s)},goal:200},
  {ic:"💎",en:"Reach LV 350",zh:"达到350级",cur:function(s){return level(s)},goal:350},
- {ic:"👑",en:"MAX LV 500",zh:"满级500",cur:function(s){return level(s)},goal:500}
+ {ic:"👑",en:"MAX LV 500",zh:"满级500",cur:function(s){return level(s)},goal:500},
+ {ic:"🌐",en:"Reach LV 650",zh:"达到650级",cur:function(s){return level(s)},goal:650},
+ {ic:"🌍",en:"Reach LV 800",zh:"达到800级",cur:function(s){return level(s)},goal:800},
+ {ic:"👑",en:"MAX LV 999",zh:"满级999",cur:function(s){return level(s)},goal:999}
 ];
 function fresh(){return{coins:50,packed:0,totalPacked:0,deliveries:0,xp:0,dest:0,up:{worker:0,forklift:0,truck:0,warehouse:0},last:Date.now()};}
 var S=fresh();
 try{if(localStorage.getItem(KEY)&&!localStorage.getItem(KEY+"-backup-v1"))localStorage.setItem(KEY+"-backup-v1",localStorage.getItem(KEY));}catch(e){}
 try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&typeof v==="object"&&v.up)S=Object.assign(fresh(),v);}catch(e){}
 function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-var MAX_LEVEL=500,MAX_XP=50*(MAX_LEVEL-1)*(MAX_LEVEL-1);
-var RANKS=[[1,"Warehouse Starter","仓库新手"],[10,"Packing Pro","打包高手"],[25,"Warehouse Supervisor","仓库主管"],[50,"Warehouse Manager","仓库经理"],[100,"Logistics Director","物流总监"],[200,"Supply Chain Master","供应链大师"],[300,"Global Logistics Leader","全球物流领袖"],[400,"Logistics Empire Builder","物流帝国建造者"],[500,"Legendary Logistic Tycoon","传奇物流大亨"]];
+var MAX_LEVEL=999,MAX_XP=50*(MAX_LEVEL-1)*(MAX_LEVEL-1);
+var RANKS=[[1,"Warehouse Starter","仓库新手"],[10,"Packing Pro","打包高手"],[25,"Warehouse Supervisor","仓库主管"],[50,"Warehouse Manager","仓库经理"],[100,"Logistics Director","物流总监"],[200,"Supply Chain Master","供应链大师"],[300,"Global Logistics Leader","全球物流领袖"],[400,"Logistics Empire Builder","物流帝国建造者"],[500,"Legendary Logistic Tycoon","传奇物流大亨"],[650,"Continental Logistics Monarch","洲际物流君主"],[800,"World Logistics Sovereign","世界物流主宰"],[999,"Supreme Logistic Emperor","至尊物流帝王"]];
 function level(s){return Math.min(MAX_LEVEL,Math.floor(Math.sqrt(Math.max(0,s.xp||0)/50))+1);}
 function rankFor(lv){var r=RANKS[0];for(var i=0;i<RANKS.length;i++){if(lv>=RANKS[i][0])r=RANKS[i];}return r;}
 function nextRank(lv){for(var i=0;i<RANKS.length;i++){if(lv<RANKS[i][0])return RANKS[i];}return null;}
@@ -184,7 +187,7 @@ function render(){
  var rank=rankFor(lv),nr=nextRank(lv);
  $("lv").textContent=(lv>=MAX_LEVEL?"👑 ":"🏭 ")+"LV "+lv+"/"+MAX_LEVEL;
  $("xpfill").style.width=(lv>=MAX_LEVEL?100:Math.min(100,xpCur/xpNext*100))+"%";
- $("lvInfo").textContent=lv>=MAX_LEVEL?"👑 "+rank[1]+" "+rank[2]+" · MAX LEVEL 500 已满级":"⭐ "+rank[1]+" "+rank[2]+" · XP "+fmt(xpCur)+" / "+fmt(xpNext)+" to LV "+(lv+1)+(nr?" · Next rank LV "+nr[0]:"");
+ $("lvInfo").textContent=lv>=MAX_LEVEL?"👑 "+rank[1]+" "+rank[2]+" · MAX LEVEL 999 已满级":"⭐ "+rank[1]+" "+rank[2]+" · XP "+fmt(xpCur)+" / "+fmt(xpNext)+" to LV "+(lv+1)+(nr?" · Next rank LV "+nr[0]:"");
  $("coins").textContent="🪙 "+fmt(S.coins);
  $("packed").textContent="📦 "+fmt(S.packed);
  $("deliv").textContent="🚚 "+fmt(S.deliveries);
@@ -239,7 +242,7 @@ $("shipBtn").addEventListener("click",function(){
   S.packed-=need;S.coins+=rew;S.deliveries+=1;S.xp=Math.min(MAX_XP,(S.xp||0)+need);S.dest=(S.dest+1)%DEST.length;
   $("truck").className="truck";shipping=false;
   var lvAfter=level(S);
-  if(lvAfter>lvBefore){var rk=rankFor(lvAfter);toast(lvAfter>=MAX_LEVEL?"👑 MAX LEVEL 500! Legendary Logistic Tycoon! 满级500! 传奇物流大亨!":"⭐ LEVEL UP! LV "+lvAfter+"/"+MAX_LEVEL+" · "+rk[1]+" "+rk[2]+" · 升级!");pop((lvAfter>=MAX_LEVEL?"👑 MAX ":"⭐ LV ")+lvAfter);}
+  if(lvAfter>lvBefore){var rk=rankFor(lvAfter);toast(lvAfter>=MAX_LEVEL?"👑 MAX LEVEL 999! Supreme Logistic Emperor! 满级999! 至尊物流帝王!":"⭐ LEVEL UP! LV "+lvAfter+"/"+MAX_LEVEL+" · "+rk[1]+" "+rk[2]+" · 升级!");pop((lvAfter>=MAX_LEVEL?"👑 MAX ":"⭐ LV ")+lvAfter);}
   else toast("✅ Delivered! +🪙 "+fmt(rew)+" · 配送完成! +🪙 "+fmt(rew));
   save();render();
  },1150);
@@ -308,7 +311,7 @@ document.querySelectorAll("[data-level-share]").forEach(function(btn){btn.addEve
 var zeronom=document.title.indexOf("Zeronom")===0,brand=zeronom?"zeronom":"catsniper",name=zeronom?"Zeronom":"Catsniper";
 var lv=1;try{lv=Math.max(1,level(S))}catch(e){}
 var url="https://zeronom-bonus.zeronom.workers.dev/share/achievement?kind=level&brand="+brand+"&game=warehouse&value="+lv;
-var text="I reached Level "+lv+"/500 in "+name+" Logistic! Free to play, play credits only. build by "+(zeronom?"zeronom":"defisniper");
+var text="I reached Level "+lv+"/999 in "+name+" Logistic! Free to play, play credits only. build by "+(zeronom?"zeronom":"defisniper");
 try{if(window.ZroProgress&&ZroProgress.shared)ZroProgress.shared();else{var p=Object.assign({lastDay:"",streak:0,bestStreak:0,spins:0,maxWins:0,quiz:0,shares:0},JSON.parse(localStorage.getItem("zro-progress")||"{}"));p.shares=(Number(p.shares)||0)+1;localStorage.setItem("zro-progress",JSON.stringify(p))}}catch(e){}
 if(btn.dataset.levelShare==="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text),"_blank","noopener");
 else window.__fcShare(text,url,"https://farcaster.xyz/~/compose?text="+encodeURIComponent(text)+"&embeds[]="+encodeURIComponent(url));
@@ -547,7 +550,7 @@ function claimRoute(id){
  v.routes.splice(i,1);v.routeDone+=1;if(r.intl)v.intlDone=1;
  var lvB=level(S);S.coins+=r.reward;S.xp=Math.min(MAX_XP,(S.xp||0)+r.xp);
  haptic();save();render();renderPanels();
- toast(level(S)>lvB?"⭐ LEVEL UP! LV "+level(S)+"/500 · 升级!":"🎁 Route done! +🪙 "+fmt(r.reward)+" · XP +"+r.xp+" · 路线完成!");
+ toast(level(S)>lvB?"⭐ LEVEL UP! LV "+level(S)+"/999 · 升级!":"🎁 Route done! +🪙 "+fmt(r.reward)+" · XP +"+r.xp+" · 路线完成!");
 }
 function buyFleet(id){
  var v=V(),f=FLEET.filter(function(x){return x.id===id;})[0];if(!f||level(S)<f.lv)return;
