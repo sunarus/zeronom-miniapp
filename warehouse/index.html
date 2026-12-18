@@ -188,6 +188,8 @@ function orderReward(){return Math.round(orderNeed()*8*(1+S.up.truck*0.25)*(1+S.
 function cost(u){return Math.round(u.base*Math.pow(u.grow,S.up[u.id]));}
 function fmt(n){return Math.floor(n).toLocaleString("en-US");}
 var $=function(id){return document.getElementById(id);};
+/* only write text when the raw value changed: avoids MutationObserver/lang churn every tick */
+function setTxt(el,txt){if(el&&el.__rawTxt!==txt){el.__rawTxt=txt;el.textContent=txt;}}
 var toastT=null;
 function toast(msg){var t=$("toast");t.textContent=msg;t.className="toast show";clearTimeout(toastT);toastT=setTimeout(function(){t.className="toast";},4200);}
 function haptic(){try{var tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");else if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
@@ -195,23 +197,23 @@ function render(){
  var need=orderNeed(),rew=orderReward(),d=DEST[S.dest%DEST.length],lv=level(S);
  var xpCur=Math.max(0,Math.min(S.xp,MAX_XP)-50*(lv-1)*(lv-1)),xpNext=lv>=MAX_LEVEL?1:50*lv*lv-50*(lv-1)*(lv-1);
  var rank=rankFor(lv),nr=nextRank(lv);
- $("lv").textContent=(lv>=MAX_LEVEL?"👑 ":"🏭 ")+"LV "+lv+"/"+MAX_LEVEL;
+ setTxt($("lv"),(lv>=MAX_LEVEL?"👑 ":"🏭 ")+"LV "+lv+"/"+MAX_LEVEL);
  $("xpfill").style.width=(lv>=MAX_LEVEL?100:Math.min(100,xpCur/xpNext*100))+"%";
  var _lg="en";try{_lg=localStorage.getItem("zro-lang")||"en";}catch(e){}
  var _ri={en:1,zh:2,id:3,es:4,ms:5}[_lg]||1;
  var _mx={en:"MAX LEVEL 999",zh:"已满级 999",id:"LEVEL MAKS 999",es:"NIVEL MÁX 999",ms:"TAHAP MAKS 999"}[_lg]||"MAX LEVEL 999";
  var _to={en:"to LV",zh:"升至 LV",id:"ke LV",es:"al NV",ms:"ke LV"}[_lg]||"to LV";
  var _nt={en:"Next title LV",zh:"下一头衔 LV",id:"Jabatan berikutnya LV",es:"Siguiente título NV",ms:"Jawatan seterusnya LV"}[_lg]||"Next title LV";
- $("lvInfo").textContent=lv>=MAX_LEVEL?"👑 LV "+lv+"/"+MAX_LEVEL+" · "+rank[_ri]+" · "+_mx:"⭐ LV "+lv+"/"+MAX_LEVEL+" · "+rank[_ri]+" · XP "+fmt(xpCur)+" / "+fmt(xpNext)+" "+_to+" "+(lv+1)+(nr?" · "+_nt+" "+nr[0]:"");
- $("coins").textContent="🪙 "+fmt(S.coins);
- $("packed").textContent="📦 "+fmt(S.packed);
- $("deliv").textContent="🚚 "+fmt(S.deliveries);
- $("orderDesc").textContent="Ship "+need+" boxes to "+d[0]+" · 运送"+need+"箱到"+d[1]+" · Reward 奖励 🪙 "+fmt(rew);
+ setTxt($("lvInfo"),lv>=MAX_LEVEL?"👑 LV "+lv+"/"+MAX_LEVEL+" · "+rank[_ri]+" · "+_mx:"⭐ LV "+lv+"/"+MAX_LEVEL+" · "+rank[_ri]+" · XP "+fmt(xpCur)+" / "+fmt(xpNext)+" "+_to+" "+(lv+1)+(nr?" · "+_nt+" "+nr[0]:""));
+ setTxt($("coins"),"🪙 "+fmt(S.coins));
+ setTxt($("packed"),"📦 "+fmt(S.packed));
+ setTxt($("deliv"),"🚚 "+fmt(S.deliveries));
+ setTxt($("orderDesc"),"Ship "+need+" boxes to "+d[0]+" · 运送"+need+"箱到"+d[1]+" · Reward 奖励 🪙 "+fmt(rew));
  var have=Math.min(S.packed,need);
  $("ofill").style.width=(have/need*100)+"%";
- $("orderProg").textContent=fmt(have)+" / "+need+" boxes packed 已打包"+(S.packed>=need?" · Ready to ship! 可以发货了!":"");
+ setTxt($("orderProg"),fmt(have)+" / "+need+" boxes packed 已打包"+(S.packed>=need?" · Ready to ship! 可以发货了!":""));
  $("shipBtn").disabled=S.packed<need||shipping;
- $("packSub").textContent="打包 +"+packPower()+(autoRate()>0?" · auto 自动 +"+autoRate()+"/s":"");
+ setTxt($("packSub"),"打包 +"+packPower()+(autoRate()>0?" · auto 自动 +"+autoRate()+"/s":""));
  var bx="",n=Math.min(Math.floor(S.packed),12);
  if($("boxes").dataset.sig!==String(n)){$("boxes").dataset.sig=String(n);
  for(var i=0;i<n;i++)bx+='<div class="bx"></div>';
@@ -608,12 +610,12 @@ setInterval(function(){
  var v=V(),now=Date.now(),done=false;
  v.routes.forEach(function(r){
    if(now>=r.end)done=true;
-   Array.prototype.forEach.call(document.querySelectorAll('[data-timer="'+r.id+'"]'),function(el){el.textContent="⏳ "+fmtT(r.end-now);});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-timerbtn="'+r.id+'"]'),function(el){el.textContent="⏳ "+fmtT(r.end-now)+" left 剩余";});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-timer="'+r.id+'"]'),function(el){var tx="⏳ "+fmtT(r.end-now);if(el.textContent!==tx)el.textContent=tx;});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-timerbtn="'+r.id+'"]'),function(el){var tx="⏳ "+fmtT(r.end-now)+" left 剩余";if(el.textContent!==tx)el.textContent=tx;});
  });
  if(done&&!document.querySelector('[data-claim]'))renderPanels();
  if(on.id==="panel-cabang"){accrue();var amt=document.getElementById("branchBankAmt"),btn=document.getElementById("branchClaimBtn");
-   if(amt)amt.textContent="🪙 "+fmt(v.branchBank);
+   if(amt){var at="🪙 "+fmt(v.branchBank);if(amt.textContent!==at)amt.textContent=at;}
    if(btn){var bt="🎁 CLAIM 🪙 "+fmt(v.branchBank)+" 领取";btn.disabled=v.branchBank<1;if(btn.textContent!==bt)btn.textContent=bt;}}
 },1000);
 })();
@@ -832,4 +834,28 @@ setInterval(tick,1000);
 window.__whStage2={state:function(){return V3();},render:renderStage};
 })();
 </script>
+<style>/* WH-LAYOUT-STABLE: tab + dynamic text heights locked, no per-second shift */
+html,body{overflow-anchor:none}
+html{scrollbar-gutter:stable}
+#whTabs{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:99991!important;height:calc(70px + env(safe-area-inset-bottom,0px));box-sizing:border-box;transform:translateZ(0);will-change:transform;contain:layout paint}
+#whTabs button{height:54px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#whTabs button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvinfo{min-height:35px}
+.sub{min-height:19px}
+#orderDesc{min-height:40px;line-height:20px}
+#orderProg{min-height:20px;line-height:20px;font-variant-numeric:tabular-nums}
+.stat b{font-variant-numeric:tabular-nums}
+#whSpecial.on{min-height:78px}
+#whSpecial small{font-variant-numeric:tabular-nums}
+.whDailyCard{min-height:86px}
+.whCard small{font-variant-numeric:tabular-nums}
+.whCard .tag{font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:99992;margin:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.actions button{height:71px;overflow:hidden}
+#donateBtn{height:67px;overflow:hidden}
+[data-level-share]{height:54px;overflow:hidden;white-space:nowrap}
+.order{min-height:147px}
+.upg .card{min-height:132px}
+.mis{min-height:92px}
+</style>
 <script src="../lang.js?v=8"></script><!-- ZRO-LANG --></body></html>
