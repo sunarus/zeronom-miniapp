@@ -45,8 +45,33 @@
     { icon: "📣", en: "Share an Achievement", zh: "分享成就", cur: function () { return p.shares || 0; }, goal: 1 }
   ];
 
+  function countShare() {
+    p.shares = (p.shares || 0) + 1; save(p); refresh();
+  }
+  /* External sharers (Facebook / web compose) cannot confirm a post.
+     Best effort: count only if the popup stays open >=3s before the
+     player returns/closes it; a quick cancel click does not count. */
+  function shareExternal(url) {
+    var win = null;
+    try { win = window.open(url, "_blank", "noopener"); } catch (e) {}
+    if (!win) return null;
+    var start = Date.now(), done = false;
+    function finish() {
+      if (done) return; done = true;
+      clearInterval(iv);
+      window.removeEventListener("focus", onFocus);
+      if (Date.now() - start >= 3000) countShare();
+    }
+    function onFocus() { if (Date.now() - start >= 3000) finish(); }
+    var iv = setInterval(function () {
+      try { if (win.closed) finish(); } catch (e) { clearInterval(iv); }
+    }, 500);
+    window.addEventListener("focus", onFocus);
+    return win;
+  }
   function ensureFcShare() {
-    if (window.__fcShare) return;
+    /* Always install the confirming version, replacing any inline
+       __fcShare a game defined earlier. */
     if (!window.__fcSdkP) {
       window.__fcSdkP = (async function () {
         var urls = ["https://esm.sh/@farcaster/miniapp-sdk",
@@ -63,7 +88,8 @@
       })();
     }
     window.__fcShare = function (text, url, fallback) {
-      var fb = function () { window.open(fallback, "_blank", "noopener"); };
+      var embeds = Array.isArray(url) ? url : (url ? [url] : []);
+      var fb = function () { shareExternal(fallback); };
       (async function () {
         try {
           var sdk = await window.__fcSdkP;
@@ -81,7 +107,10 @@
           }
           if (!inside) return fb();
           try { if (sdk.actions.ready) await sdk.actions.ready(); } catch (e) {}
-          await sdk.actions.composeCast({ text: text, embeds: [url] });
+          var res = await sdk.actions.composeCast({ text: text, embeds: embeds });
+          /* Count only a confirmed cast; cancelling the composer
+             resolves with no cast and must not count. */
+          if (res && (res.cast || res.hash || res.castHash)) countShare();
         } catch (e) { if (!window.ReactNativeWebView) fb(); }
       })();
     };
@@ -96,11 +125,9 @@
     var text = "Day " + (p.streak || 1) + " streak in " + name +
       " Game! 18 free games, play credits only. build by " +
       (zeronom ? "zeronom" : "defisniper");
-    window.ZroProgress.shared();
     if (kind === "fb") {
-      window.open("https://www.facebook.com/sharer/sharer.php?u=" +
-        encodeURIComponent(url) + "&quote=" + encodeURIComponent(text),
-        "_blank", "noopener");
+      shareExternal("https://www.facebook.com/sharer/sharer.php?u=" +
+        encodeURIComponent(url) + "&quote=" + encodeURIComponent(text));
     } else {
       window.__fcShare(text, url,
         "https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) +
@@ -141,10 +168,12 @@
     spin: function () { p.spins = (p.spins || 0) + 1; save(p); },
     maxWin: function () { p.maxWins = (p.maxWins || 0) + 1; save(p); refresh(); },
     quiz: function () { p.quiz = (p.quiz || 0) + 1; save(p); },
-    shared: function () { p.shares = (p.shares || 0) + 1; save(p); refresh(); },
+    shared: countShare,
+    shareExternal: shareExternal,
     render: render
   };
   function hook() {
+    ensureFcShare();
     refresh();
     var sb = document.getElementById("spinBtn");
     /* Spins are counted by the scatter games themselves (one call per

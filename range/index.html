@@ -79,7 +79,7 @@ ctx.beginPath();ctx.arc(scope.x,scope.y,3,0,7);ctx.fillStyle='#7CFC9A';ctx.fill(
 function overlay(t){if(!playing){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,640,800);ctx.fillStyle='#ffe98a';ctx.font='900 42px sans-serif';ctx.textAlign='center';ctx.fillText(t,320,380);ctx.font='700 24px sans-serif';ctx.fillStyle='#fff';ctx.fillText('Tap START 开始',320,425);}}
 function loop(ts){if(!playing)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;update(dt);
 shots=shots.filter(s=>(s.r+=260*dt,s.a-=.03,s.a>0));draw();requestAnimationFrame(loop);}
-function endGame(txt){clearInterval(timer);playing=false;if(score>best){best=score;localStorage.setItem('rangeBest',best);document.getElementById('best').textContent=best;}
+function endGame(txt){clearInterval(timer);playing=false;items=[];shots=[];items=[];shots=[];if(score>best){best=score;localStorage.setItem('rangeBest',best);document.getElementById('best').textContent=best;}
 document.getElementById('msg').textContent=txt+' Final score '+score+' 最终分数 '+score;draw();}
 document.getElementById('start').onclick=()=>{score=0;timeLeft=45;items=[];shots=[];combo=0;extra=3;playing=true;last=performance.now();spawnT=0;
 document.getElementById('score').textContent=0;document.getElementById('time').textContent=45;
@@ -113,8 +113,7 @@ function share(kind){
   else if(GAME==="memory")text="I cleared Memory Match in "+v+" moves!";
   else text="I scored "+v.toLocaleString("en-US")+" "+UNIT.toLowerCase()+" in "+NAME+"!";
   text+=" Free to play, play credits only. build by "+(zeronom?"zeronom":"defisniper");
-  try{if(window.ZroProgress&&ZroProgress.shared)ZroProgress.shared();else{var p=JSON.parse(localStorage.getItem("zro-progress")||"{}");p.shares=(p.shares||0)+1;localStorage.setItem("zro-progress",JSON.stringify(p))}}catch(e){}
-  if(kind==="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text),"_blank","noopener");
+    if(kind==="fb")(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text),"_blank","noopener")))));
   else window.__fcShare(text,url,"https://farcaster.xyz/~/compose?text="+encodeURIComponent(text)+"&embeds[]="+encodeURIComponent(url));
 }
 var rows=[];
@@ -141,4 +140,4 @@ try{new MutationObserver(update).observe(document.body,{subtree:true,childList:t
 })();
 </script>
 <script src="../progress.js"></script>
-<script src="../lang.js?v=5"></script><!-- ZRO-LANG --></body></html>
+<script src="../lang.js?v=6"></script><!-- ZRO-LANG --></body></html>

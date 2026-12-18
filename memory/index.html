@@ -293,8 +293,16 @@ input,select,textarea{border-radius:12px!important}
   }
   function loadBest() {
     try {
-      var raw = localStorage.getItem("zro-memory-best");
-      return raw ? JSON.parse(raw) : null;
+      var raw = localStorage.getItem("zro-memory-best-" + difficulty);
+      if (raw) return JSON.parse(raw);
+      /* Migrate the old single best: it belongs to the difficulty it
+         was set on (unknown legacy bests count as NORMAL). The old
+         key is kept untouched. */
+      var legacy = JSON.parse(localStorage.getItem("zro-memory-best") || "null");
+      if (legacy && typeof legacy.moves === "number" &&
+          (legacy.difficulty ? legacy.difficulty === difficulty
+                             : difficulty === "normal")) return legacy;
+      return null;
     } catch (e) { return null; }
   }
   function showBest() {
@@ -303,7 +311,7 @@ input,select,textarea{border-radius:12px!important}
       bestEl.innerHTML = "&#127942; Best: <b>" + b.moves + " moves</b> in <b>" + fmtTime(b.time) + "</b>" +
         (b.difficulty ? " (" + b.difficulty.toUpperCase() + ")" : "");
     } else {
-      bestEl.textContent = "No best result yet — finish a game to set one!";
+      bestEl.textContent = "No best " + difficulty.toUpperCase() + " result yet — finish a game to set one!";
     }
   }
 
@@ -396,7 +404,7 @@ input,select,textarea{border-radius:12px!important}
     var isBest = !best || moves < best.moves || (moves === best.moves && seconds < best.time);
     if (isBest) {
       try {
-        localStorage.setItem("zro-memory-best",
+        localStorage.setItem("zro-memory-best-" + difficulty,
           JSON.stringify({ moves: moves, time: seconds, difficulty: difficulty }));
       } catch (e) { /* storage unavailable */ }
       document.getElementById("winBest").innerHTML = "&#127942; New best result!";
@@ -483,8 +491,7 @@ function share(kind){
   else if(GAME==="memory")text="I cleared Memory Match in "+v+" moves!";
   else text="I scored "+v.toLocaleString("en-US")+" "+UNIT.toLowerCase()+" in "+NAME+"!";
   text+=" Free to play, play credits only. build by "+(zeronom?"zeronom":"defisniper");
-  try{if(window.ZroProgress&&ZroProgress.shared)ZroProgress.shared();else{var p=JSON.parse(localStorage.getItem("zro-progress")||"{}");p.shares=(p.shares||0)+1;localStorage.setItem("zro-progress",JSON.stringify(p))}}catch(e){}
-  if(kind==="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text),"_blank","noopener");
+    if(kind==="fb")(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text),"_blank","noopener")))));
   else window.__fcShare(text,url,"https://farcaster.xyz/~/compose?text="+encodeURIComponent(text)+"&embeds[]="+encodeURIComponent(url));
 }
 var rows=[];
@@ -511,5 +518,5 @@ try{new MutationObserver(update).observe(document.body,{subtree:true,childList:t
 })();
 </script>
 <script src="../progress.js"></script>
-<script src="../lang.js?v=5"></script><!-- ZRO-LANG --></body>
+<script src="../lang.js?v=6"></script><!-- ZRO-LANG --></body>
 </html>

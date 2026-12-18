@@ -215,7 +215,7 @@ function render(){
  var nFork=Math.min((lv>=2?1:0)+S.up.forklift,4);
  var ch="";
  for(var w=0;w<nWork;w++)ch+='<span class="worker" style="left:'+(1+(w%4)*12)+'%;bottom:'+(w>=4?38:0)+'px;animation-delay:'+(w*0.17)+'s">👷<i>📦</i></span>';
- for(var f=0;f<nFork;f++)ch+='<span class="forklift" style="left:'+(50+f*19)+'%;animation-delay:'+(f*1.3)+'s"><span class="cab"></span><span class="body"></span><span class="mast"></span><span class="fork"></span><span class="load"></span><span class="wheel" style="left:4px"></span><span class="wheel" style="left:26px"></span></span>';
+ for(var f=0;f<nFork;f++)ch+='<span class="forklift" style="left:'+[44,58,72,82][f]+'%;animation-delay:'+(f*1.3)+'s"><span class="cab"></span><span class="body"></span><span class="mast"></span><span class="fork"></span><span class="load"></span><span class="wheel" style="left:4px"></span><span class="wheel" style="left:26px"></span></span>';
  $("crew").innerHTML=ch;
  $("crewtag").textContent="👷 x"+nWork+" · 🏗️ x"+nFork+" · LV "+lv+"/"+MAX_LEVEL;
  var uh="";
@@ -322,8 +322,7 @@ var zeronom=document.title.indexOf("Zeronom")===0,brand=zeronom?"zeronom":"catsn
 var lv=1;try{lv=Math.max(1,level(S))}catch(e){}
 var url="https://zeronom-bonus.zeronom.workers.dev/share/achievement?kind=level&brand="+brand+"&game=warehouse&value="+lv;
 var text="I reached Level "+lv+"/999 in "+name+" Logistic! Free to play, play credits only. build by "+(zeronom?"zeronom":"defisniper");
-try{if(window.ZroProgress&&ZroProgress.shared)ZroProgress.shared();else{var p=Object.assign({lastDay:"",streak:0,bestStreak:0,spins:0,maxWins:0,quiz:0,shares:0},JSON.parse(localStorage.getItem("zro-progress")||"{}"));p.shares=(Number(p.shares)||0)+1;localStorage.setItem("zro-progress",JSON.stringify(p))}}catch(e){}
-if(btn.dataset.levelShare==="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text),"_blank","noopener");
+if(btn.dataset.levelShare==="fb")(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text)):window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(text),"_blank","noopener")))));
 else window.__fcShare(text,url,"https://farcaster.xyz/~/compose?text="+encodeURIComponent(text)+"&embeds[]="+encodeURIComponent(url));
 })});
 })();
@@ -605,4 +604,4 @@ setInterval(function(){
 },1000);
 })();
 </script>
-<script src="../lang.js?v=5"></script><!-- ZRO-LANG --></body></html>
+<script src="../lang.js?v=6"></script><!-- ZRO-LANG --></body></html>

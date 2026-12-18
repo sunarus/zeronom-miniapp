@@ -147,7 +147,7 @@ body{background:#0b0620;padding:12px}
 <button id="copyLinkBtn" type="button" style="display:none">COPY LINK</button>
 <button id="disconnectBtn" type="button" style="display:none">DISCONNECT</button>
 </div>
-<button id="notifBtn" type="button" style="display:block;width:100%;margin:0 0 12px;padding:12px;border:1.5px solid rgba(147,197,253,.65);border-radius:12px;background:rgba(8,47,95,.75);color:#fff;font-weight:900;font-size:15px;cursor:pointer">🔔 ENABLE NOTIFICATIONS 启用通知</button><div id="notifMsg" style="text-align:center;font-size:12.5px;color:#93c5fd;margin:-6px 0 12px"></div>
+<button id="notifBtn" type="button" style="display:block;width:100%;margin:0 0 12px;padding:12px;border:1.5px solid rgba(147,197,253,.65);border-radius:12px;background:rgba(8,47,95,.75);color:#fff;font-weight:900;font-size:15px;cursor:pointer">🔔 ENABLE NOTIFICATIONS</button><div id="notifMsg" style="text-align:center;font-size:12.5px;color:#93c5fd;margin:-6px 0 12px"></div>
 <nav class="menu">
 <a class="gm-link" data-cat="word" href="word/index.html"><span class="badge">HOT</span><span class="emo">🔤</span><span class="gm-t">12 Word Game</span><span class="gm-d">Hafalkan 12 kata</span></a>
 <a class="gm-link" data-cat="word" href="word24/index.html" style="border-color:rgba(255,200,80,.85)"><span class="badge">NEW</span><span class="emo">✨</span><span class="gm-t">24 Word Game</span><span class="gm-d">Hafalkan 24 kata</span></a>
@@ -334,7 +334,7 @@ try {
   const KEY="catsniper-notif", API="https://zeronom-bonus.zeronom.workers.dev";
   let enabled=localStorage.getItem(KEY)==="enabled";
   function render(){
-    btn.textContent=enabled?"🔕 DISABLE NOTIFICATIONS 关闭通知":"🔔 ENABLE NOTIFICATIONS 启用通知";
+    btn.textContent=enabled?"🔕 DISABLE NOTIFICATIONS":"🔔 ENABLE NOTIFICATIONS";
     btn.style.opacity=enabled?".82":"1";
   }
   function setEnabled(v,text){
@@ -364,8 +364,8 @@ try {
         else if(!ctx.client.notificationDetails&&localStorage.getItem(KEY)==="enabled") setEnabled(false);
       }
       if(sdk.on){
-        const on=()=>setEnabled(true,"🔔 Notifications enabled! 已启用通知!");
-        const off=()=>setEnabled(false,"🔕 Notifications disabled. 已关闭通知。");
+        const on=()=>setEnabled(true,"🔔 Notifications enabled!");
+        const off=()=>setEnabled(false,"🔕 Notifications disabled.");
         ["miniAppAdded","miniappAdded","notificationsEnabled"].forEach(e=>{try{sdk.on(e,on)}catch(_){}});
         ["miniAppRemoved","miniappRemoved","notificationsDisabled"].forEach(e=>{try{sdk.on(e,off)}catch(_){}});
       }
@@ -379,7 +379,7 @@ try {
       const details=ctx&&ctx.client&&ctx.client.notificationDetails;
       if(enabled){
         if(fid&&details&&details.token) await post("/notif-disable",{fid:fid,token:details.token});
-        setEnabled(false,"🔕 Notifications disabled. 已关闭通知。");
+        setEnabled(false,"🔕 Notifications disabled.");
       }else{
         if(!sdk.actions.addMiniApp) throw new Error("no sdk");
         await sdk.actions.addMiniApp();
@@ -387,10 +387,10 @@ try {
         const fid2=(ctx2&&ctx2.user&&ctx2.user.fid)||fid;
         const d2=(ctx2&&ctx2.client&&ctx2.client.notificationDetails)||details;
         if(fid2&&d2&&d2.token&&d2.url) await post("/notif-enable",{fid:fid2,token:d2.token,url:d2.url});
-        setEnabled(true,"🔔 Notifications enabled! 已启用通知!");
+        setEnabled(true,"🔔 Notifications enabled!");
       }
     }catch(e){
-      msg.textContent="Open in Farcaster to change notifications. 请在 Farcaster 中打开以更改通知。";
+      msg.textContent="Open in Farcaster to change notifications.";
     }finally{ btn.disabled=false; render(); }
   });
 })();
@@ -414,4 +414,4 @@ try {
   select(saved);
 })();
 </script>
-<script src="lang.js?v=5"></script><!-- ZRO-LANG --></body></html>
+<script src="lang.js?v=6"></script><!-- ZRO-LANG --></body></html>

@@ -513,8 +513,7 @@ const shareGame=(kind)=>{
     url="https://zeronom-bonus.zeronom.workers.dev/share/achievement?kind=win&brand="+brand+"&game="+GAMEID+"&tier="+tier+"&amount="+Math.round(lastWin)+"&mult="+mult;
     txt="I just hit a "+label+" "+mult+"x ("+fmt(lastWin)+" "+CUR+") on WILD WEST CAT! Free to play, play credits only. build by "+(brand==="zeronom"?"zeronom":"defisniper");}
   else txt="I played WILD WEST CAT ("+CUR+")! Free to play, play credits only. build by "+(brand==="zeronom"?"zeronom":"defisniper");
-  try{if(window.ZroProgress&&ZroProgress.shared)ZroProgress.shared();else{var _p=JSON.parse(localStorage.getItem("zro-progress")||"{}");_p.shares=(_p.shares||0)+1;localStorage.setItem("zro-progress",JSON.stringify(_p))}}catch(e){}
-  if(kind==="fb")window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt),"_blank","noopener");else window.__fcShare(txt,url,"https://farcaster.xyz/~/compose?text="+encodeURIComponent(txt)+"&embeds[]="+encodeURIComponent(url));};
+    if(kind==="fb")(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt)):window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt),"_blank","noopener")))));else window.__fcShare(txt,url,"https://farcaster.xyz/~/compose?text="+encodeURIComponent(txt)+"&embeds[]="+encodeURIComponent(url));};
 $("shareFcBtn").onclick=()=>shareGame("fc");
 $("shareFbBtn").onclick=()=>shareGame("fb");
 $("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇"};
@@ -621,5 +620,5 @@ window.__fcShare=function(text,url,fallback){
 };
 </script>
 <script src="../progress.js"></script>
-<script src="../lang.js?v=5"></script><!-- ZRO-LANG --></body>
+<script src="../lang.js?v=6"></script><!-- ZRO-LANG --></body>
 </html>

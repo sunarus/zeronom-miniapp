@@ -264,6 +264,7 @@ window.__fcSdkP=(async function(){
     <button class="feat" data-auto="50">AUTO 50</button>
     <button class="feat" data-auto="100">AUTO 100</button>
     <button class="feat" id="dailyBtn">DAILY BONUS</button>
+    <button class="feat" id="shareBtn">📣 SHARE</button>
     <button class="feat" id="recordsBtn">BEST / HISTORY</button>
     <button class="feat" id="fsBtn" aria-label="Fullscreen">&#9974; FULLSCREEN</button>
   </div>
@@ -685,7 +686,7 @@ async function winCelebration(amount, bet) {
     const coins = tier === 3 ? 90 : tier === 2 ? 55 : 34;
     for (let i = 0; i < coins; i++) {
       const c = document.createElement("div");
-      c.className = "wc-coin"; c.textContent = "Z";
+      c.className = "wc-coin"; c.textContent = GAME_NAME.indexOf("Zeronom") === 0 ? "Z" : "C";
       c.style.left = Math.random() * 100 + "vw";
       c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
       c.style.animationDelay = (Math.random() * (dur / 1000 - 1.2)) + "s";
@@ -1094,8 +1095,10 @@ const LS_BEST = "zeronom_best_" + GAME_SLUG, LS_HIST = "zeronom_hist_" + GAME_SL
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function todayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+let lastWinShare = null;
 function recordWin(amount, bet) {
   if (!amount || amount <= 0) return;
+  lastWinShare = { amount: amount, bet: bet };
   const mult = bet ? Math.round(amount / bet * 10) / 10 : 0;
   const entry = { amount: Math.round(amount), mult: mult, date: todayKey() };
   const best = lsGet(LS_BEST, null);
@@ -1115,8 +1118,7 @@ function shareWin(label, amount, bet) {
   const tier = mult >= 500 ? "max" : mult >= 35 ? "mega" : mult >= 15 ? "big" : "win";
   const brand = GAME_NAME.indexOf("Zeronom") === 0 ? "zeronom" : "catsniper";
   const url = "https://zeronom-bonus.zeronom.workers.dev/share/achievement?kind=win&brand=" + brand + "&game=" + GAME_SLUG + "&tier=" + tier + "&amount=" + Math.round(amount) + "&mult=" + mult;
-  try{if(window.ZroProgress&&ZroProgress.shared)ZroProgress.shared();else{var _p=JSON.parse(localStorage.getItem("zro-progress")||"{}");_p.shares=(_p.shares||0)+1;localStorage.setItem("zro-progress",JSON.stringify(_p))}}catch(e){}
-  return {
+    return {
     text: text, url: url,
     fc: "https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) + "&embeds[]=" + encodeURIComponent(url),
     fb: "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url) + "&quote=" + encodeURIComponent(text),
@@ -1128,10 +1130,28 @@ function wireShareButtons(ov, label, amount, bet) {
     btn.addEventListener("click", e => {
       e.stopPropagation(); e.preventDefault();
       const s = shareWin(label, amount, bet);
-      if(btn.dataset.share === "fb")window.open(s.fb, "_blank", "noopener");else window.__fcShare(s.text, s.url, s.fc);
+      if(btn.dataset.share === "fb")(window.ZroProgress?ZroProgress.shareExternal(s.fb):window.open(s.fb,"_blank","noopener"));else window.__fcShare(s.text, s.url, s.fc);
     });
   });
 }
+function shareLastResult() {
+  var brand = GAME_NAME.indexOf("Zeronom") === 0 ? "zeronom" : "catsniper";
+  var text, url;
+  if (lastWinShare) {
+    var mult = lastWinShare.bet ? Math.round(lastWinShare.amount / lastWinShare.bet) : 0;
+    var label = mult >= 500 ? "MAX WIN" : mult >= 35 ? "MEGA WIN" : mult >= 15 ? "BIG WIN" : "WIN";
+    var s = shareWin(label, lastWinShare.amount, lastWinShare.bet);
+    text = s.text; url = s.url;
+  } else {
+    text = "I played " + GAME_NAME + "! Free to play, play credits only. build by " +
+      (brand === "zeronom" ? "zeronom" : "defisniper");
+    url = location.href.split("#")[0];
+  }
+  window.__fcShare(text, url,
+    "https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) +
+    "&embeds[]=" + encodeURIComponent(url));
+}
+(function(){var b=document.getElementById("shareBtn");if(b)b.addEventListener("click",shareLastResult);})();
 function updateAutoBtn() {
   const b = $("autoBtn");
   if (b) { b.classList.toggle("on", auto); b.textContent = auto ? ("STOP " + autoLeft) : "AUTO"; }
@@ -1257,5 +1277,5 @@ window.__fcShare=function(text,url,fallback){
   })();
 };
 </script>
-<script src="../lang.js?v=5"></script><!-- ZRO-LANG --></body>
+<script src="../lang.js?v=6"></script><!-- ZRO-LANG --></body>
 </html>

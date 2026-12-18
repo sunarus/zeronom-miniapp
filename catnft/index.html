@@ -748,7 +748,6 @@ window.__fcSdkP=(async function(){
     var d = mintShareData();
     if (!d) { refreshShareMint(); return; }
     var text = mintShareText(d), game = shareGameUrl();
-    try { if (window.ZroProgress && ZroProgress.shared) ZroProgress.shared(); } catch (e) {}
     var shareUrl = d.tokenId
       ? "https://zeronom-bonus.zeronom.workers.dev/share/cat/" + d.tokenId + "?v=2"
       : game;
@@ -758,11 +757,13 @@ window.__fcSdkP=(async function(){
       window.__fcShare(text, [shareUrl], "https://farcaster.xyz/~/compose?text=" + encodeURIComponent(text) +
         "&embeds[]=" + encodeURIComponent(shareUrl));
     } else if (kind === "facebook") {
-      window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl) +
-        "&quote=" + encodeURIComponent(text), "_blank", "noopener");
+      var fbUrl = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl) +
+        "&quote=" + encodeURIComponent(text);
+      if (window.ZroProgress) ZroProgress.shareExternal(fbUrl);
+      else window.open(fbUrl, "_blank", "noopener");
     } else {
       var full = text + "\n" + shareUrl;
-      var doneCopy = function () { statusEl.textContent = "Share text copied 📋 Paste it anywhere."; };
+      var doneCopy = function () { statusEl.textContent = "Share text copied 📋 Paste it anywhere."; try { if (window.ZroProgress) ZroProgress.shared(); } catch (e) {} };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(full).then(doneCopy).catch(function () { fallbackCopy(full, doneCopy); });
       } else fallbackCopy(full, doneCopy);
@@ -1288,5 +1289,5 @@ window.__fcShare=function(text,url,fallback){
 };
 </script>
 <script src="../progress.js"></script>
-<script src="../lang.js?v=5"></script><!-- ZRO-LANG --></body>
+<script src="../lang.js?v=6"></script><!-- ZRO-LANG --></body>
 </html>
