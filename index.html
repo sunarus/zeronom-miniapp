@@ -130,9 +130,15 @@ body{background:#0b0620;padding:12px}
 .gm-card .cat-tabs{grid-column:1/-1;margin:0}
 .gm-card .gm-note,.gm-card .gm-close{grid-column:1/-1}
 @media(max-width:360px){.menu{gap:10px}.menu .gm-t{font-size:13px}.gm-link .emo{font-size:34px}}
-</style></head>
+</style><style>/*TAB-TOP*/@media(max-width:430px){.cat-tabs button{font-size:11px;padding:8px 1px;letter-spacing:-.2px}.cat-tabs button small{font-size:10px}}</style></head>
 <body><div class="w">
 <img class="hero" src="cover.jpg" alt="Catsniper Game cover" loading="eager">
+<div class="cat-tabs" role="tablist" style="margin:0 0 12px">
+<button type="button" data-tab="scatter">🌟 Scatter<small>老虎机</small></button>
+<button type="button" data-tab="word">🔤 Word<small>单词</small></button>
+<button type="button" data-tab="shooter">🎯 Shooter<small>射击</small></button>
+<button type="button" data-tab="more">🎮 More<small>更多</small></button>
+</div>
 <h3 style="font-size:26px;color:#ffe98a">🎮 CATSNIPER GAME</h3>
 <div class="s">Free crypto games hub. Play credits (dSNIPE) only, no real money.</div>
 <div class="wallet" id="walletBar"><div class="who">🐱 Catsniper Game<small>18 free games · 18款免费游戏</small></div>
@@ -142,12 +148,6 @@ body{background:#0b0620;padding:12px}
 <button id="disconnectBtn" type="button" style="display:none">DISCONNECT</button>
 </div>
 <button id="notifBtn" type="button" style="display:block;width:100%;margin:0 0 12px;padding:12px;border:1.5px solid rgba(147,197,253,.65);border-radius:12px;background:rgba(8,47,95,.75);color:#fff;font-weight:900;font-size:15px;cursor:pointer">🔔 ENABLE NOTIFICATIONS 启用通知</button><div id="notifMsg" style="text-align:center;font-size:12.5px;color:#93c5fd;margin:-6px 0 12px"></div>
-<div class="cat-tabs" role="tablist">
-<button type="button" data-tab="scatter">🌟 Scatter<small>老虎机</small></button>
-<button type="button" data-tab="word">🔤 Word<small>单词</small></button>
-<button type="button" data-tab="shooter">🎯 Shooter<small>射击</small></button>
-<button type="button" data-tab="more">🎮 More<small>更多</small></button>
-</div>
 <nav class="menu">
 <a class="gm-link" data-cat="word" href="word/index.html"><span class="badge">HOT</span><span class="emo">🔤</span><span class="gm-t">12 Word Game</span><span class="gm-d">Hafalkan 12 kata</span></a>
 <a class="gm-link" data-cat="word" href="word24/index.html" style="border-color:rgba(255,200,80,.85)"><span class="badge">NEW</span><span class="emo">✨</span><span class="gm-t">24 Word Game</span><span class="gm-d">Hafalkan 24 kata</span></a>
