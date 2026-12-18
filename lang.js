@@ -1,7 +1,7 @@
 /* ZRO-LANG: satu tombol pilihan bahasa English/中文/Indonesia/Español/Melayu untuk semua game.
    Pilihan disimpan di localStorage key "zro-lang" (terpisah dari save progres).
    Default English. Teks dwibahasa ditampilkan satu bahasa saja. */
-(function(){var IS_DASH=!!(document.currentScript&&document.currentScript.getAttribute("src")==="lang.js");
+(function(){var IS_DASH=!!(document.currentScript&&/^lang\.js(\?|$)/.test(document.currentScript.getAttribute("src")||""));
 "use strict";
 var KEY="zro-lang";
 var lang="en";
@@ -134,11 +134,11 @@ function addBtn(){
   if(document.getElementById("zro-lang-wrap"))return;
   var wrap=document.createElement("div");
   wrap.id="zro-lang-wrap";
-  wrap.style.cssText="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:99992;font:800 12.5px system-ui,sans-serif";
+  wrap.style.cssText="position:relative;z-index:99992;font:800 12.5px system-ui,sans-serif;display:flex;justify-content:flex-end;width:100%;align-self:stretch;grid-column:1/-1;box-sizing:border-box;margin:0 0 8px";
   var b=document.createElement("button");
   b.id="zro-lang-btn";b.type="button";
   b.setAttribute("aria-label","Language");
-  b.style.cssText="height:36px;padding:0 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff;font:800 12.5px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer;-webkit-tap-highlight-color:transparent";
+  b.style.cssText="width:auto;flex:none;height:36px;padding:0 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff;font:800 12.5px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer;-webkit-tap-highlight-color:transparent";
   var nm="English";LANGS.forEach(function(L){if(L[0]===lang)nm=L[1];});
   b.textContent="🌐 "+nm+" ▾";
   var menu=document.createElement("div");
@@ -164,7 +164,10 @@ function addBtn(){
     if(!wrap.contains(ev.target))menu.style.display="none";
   });
   wrap.appendChild(b);wrap.appendChild(menu);
-  document.body.appendChild(wrap);
+  var notif=document.getElementById("notifBtn");
+  if(notif&&notif.parentNode){wrap.style.margin="0 0 12px";notif.parentNode.insertBefore(wrap,notif.nextSibling);}
+  else if(document.getElementById("walletBar")){var anchor=document.getElementById("walletBar");anchor.parentNode.insertBefore(wrap,anchor);}
+  else{wrap.style.cssText="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:max(8px,calc(50% - 252px));z-index:99992;font:800 12.5px system-ui,sans-serif";document.body.appendChild(wrap);}
 }
 function init(){
   addBtn();applyAll();
