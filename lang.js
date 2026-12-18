@@ -172,7 +172,9 @@ function trAttr(el,attr){
 }
 var applying=false;
 function applyAll(){
-  if(applying||!document.body)return;applying=true;
+  if(applying||!document.body)return;
+  if(IS_DASH&&!document.getElementById("zro-lang-wrap"))addBtn();
+  applying=true;
   try{
     var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
       acceptNode:function(n){
