@@ -171,8 +171,14 @@ function parseSave(raw){try{var o=JSON.parse(raw||"null");
 try{
  var loaded=parseSave(localStorage.getItem(KEY))||parseSave(localStorage.getItem(KEY+"-backup-v1"));
  if(loaded){S=Object.assign(fresh(),loaded);
-  if(!S.up||typeof S.up!=="object")S.up=fresh().up;
-  ["worker","forklift","truck","warehouse"].forEach(function(k){if(!isFinite(Number(S.up[k])))S.up[k]=0;});}
+  if(!S.up||typeof S.up!=="object"||Array.isArray(S.up))S.up=fresh().up;
+  /* sanitize corrupt saves: finite, non-negative, floored, sane caps; legit progress untouched */
+  function _cl(v,cap){v=Number(v);return isFinite(v)?Math.min(cap,Math.max(0,Math.floor(v))):0;}
+  S.coins=_cl(S.coins,1e15);S.packed=_cl(S.packed,1e12);S.totalPacked=_cl(S.totalPacked,1e12);
+  S.deliveries=_cl(S.deliveries,1e7);S.xp=Math.min(50*998*998,_cl(S.xp,50*998*998));
+  S.dest=_cl(S.dest,1e6)%DEST.length;
+  ["worker","forklift","truck","warehouse"].forEach(function(k){S.up[k]=_cl(S.up[k],10000);});
+  if(!isFinite(Number(S.last)))S.last=Date.now();}
 }catch(e){}
 function save(){S.last=Date.now();try{var j=JSON.stringify(S);localStorage.setItem(KEY,j);
  if(parseSave(j))localStorage.setItem(KEY+"-backup-v1",j);}catch(e){}}
@@ -188,7 +194,10 @@ function prestigeCount(){try{return Math.min(10,Math.max(0,parseInt(localStorage
 function prestigeMul(){return 1+prestigeCount()*0.1;}
 function orderReward(){return Math.round(orderNeed()*8*(1+S.up.truck*0.25)*(1+S.up.warehouse*0.5)*(1+(level(S)-1)*0.05)*prestigeMul());}
 function cost(u){return Math.round(u.base*Math.pow(u.grow,S.up[u.id]));}
-function fmt(n){return Math.floor(n).toLocaleString("en-US");}
+function fmt(n){n=Number(n);if(!isFinite(n))return "0";n=Math.floor(n);
+ if(n>=1e15)return (n/1e15).toFixed(2).replace(/\.00$/,"")+"Q";
+ if(n>=1e12)return (n/1e12).toFixed(2).replace(/\.00$/,"")+"T";
+ return n.toLocaleString("en-US");}
 var $=function(id){return document.getElementById(id);};
 /* only write text when the raw value changed: avoids MutationObserver/lang churn every tick */
 function setTxt(el,txt){if(el&&el.__rawTxt!==txt){el.__rawTxt=txt;el.textContent=txt;}}
@@ -264,7 +273,9 @@ $("shipBtn").addEventListener("click",function(){
  var need=orderNeed();if(S.packed<need||shipping)return;
  shipping=true;render();
  $("truck").className="truck drive";haptic();
+ var shipState=S;
  setTimeout(function(){
+  if(S!==shipState){shipping=false;$("truck").className="truck";render();return;} /* reset/prestige during ship: do not apply to fresh state */
   var rew=orderReward(),lvBefore=level(S);
   S.packed-=need;S.coins+=rew;S.deliveries+=1;S.xp=Math.min(MAX_XP,(S.xp||0)+need);S.dest=(S.dest+1)%DEST.length;
   $("truck").className="truck";shipping=false;
@@ -383,10 +394,11 @@ try{
  if(rawObj&&typeof rawObj==="object"){
    /* restore any old fields the legacy loader may have skipped; never lower existing values */
    ["coins","packed","totalPacked","deliveries","xp","dest"].forEach(function(k){
-     if(rawObj[k]!==undefined)S[k]=Math.max(num(S[k],0),num(rawObj[k],0));
+     if(rawObj[k]!==undefined)S[k]=Math.max(0,Math.floor(Math.max(num(S[k],0),num(rawObj[k],0))));
    });
+   S.xp=Math.min(50*998*998,S.xp);S.dest=S.dest%24;
    if(rawObj.up&&typeof rawObj.up==="object"){["worker","forklift","truck","warehouse"].forEach(function(k){
-     S.up[k]=Math.max(num(S.up[k],0),num(rawObj.up[k],0));});}
+     S.up[k]=Math.min(10000,Math.max(0,Math.floor(Math.max(num(S.up[k],0),num(rawObj.up[k],0)))));});}
    if(rawObj.v2&&typeof rawObj.v2==="object"&&!S.v2)S.v2=rawObj.v2;
  }
 }catch(e){}
@@ -406,7 +418,11 @@ function V(){
  v.branchBank=Math.max(0,num(v.branchBank,0));
  v.branchLast=num(v.branchLast,Date.now());
  if(!Array.isArray(v.routes))v.routes=[];
- v.routes=v.routes.filter(function(r){return r&&r.end&&r.reward!==undefined;}).slice(0,4);
+ v.routes=v.routes.filter(function(r){return r&&typeof r.id==="string"&&isFinite(Number(r.end));}).slice(0,4);
+ v.routes.forEach(function(r){r.end=Number(r.end);
+   r.dur=isFinite(Number(r.dur))&&Number(r.dur)>0?Number(r.dur):60000;
+   r.reward=Math.min(1e15,Math.max(0,Math.floor(num(r.reward,0))));
+   r.xp=Math.min(50*998*998,Math.max(0,Math.floor(num(r.xp,0))));r.intl=!!r.intl;});
  v.routeDone=Math.max(0,Math.floor(num(v.routeDone,0)));
  v.driverXp=Math.max(0,num(v.driverXp,0));
  return v;
@@ -529,7 +545,7 @@ function buildPanels(){
  if(panelBuilt)return;panelBuilt=true;
  /* RUTE */
  panelEls.ruteSec=mkEl("div","sec",pRute);
- mkEl("div","whNote",pRute,"Trucks drive automatically, claim coin + XP when done. Offline progress capped 2 hours. 卡车自动行驶，完成后领取金币和经验。离线进度上限2小时。");
+ mkEl("div","whNote",pRute,"Trucks drive automatically, claim coin + XP when done. Offline progress capped 2 hours.");
  ROUTES.forEach(function(r){
   var card=mkEl("div","whCard whRouteCard",pRute);
   var row=mkEl("div","row",card);
@@ -549,7 +565,7 @@ function buildPanels(){
   "All route slots busy. Buy more vehicles in Armada for more slots (max 4). 路线槽位已满，在车队购买更多车辆可增加槽位（最多4个）。");
  /* ARMADA */
  panelEls.armadaSec=mkEl("div","sec",pArmada);
- mkEl("div","whNote",pArmada,"Bigger fleet = bigger route rewards and more route slots. Every extra vehicle adds +15 route capacity (max +150). Play credits only. 车队越大，路线奖励越高，槽位越多。每辆额外车辆路线容量+15。仅游戏积分。");
+ mkEl("div","whNote",pArmada,"Bigger fleet = bigger route rewards and more route slots. Every extra vehicle adds +15 route capacity (max +150). Play credits only.");
  FLEET.forEach(function(f){
   var card=mkEl("div","whCard whFleetCard",pArmada);
   var row=mkEl("div","row",card);
@@ -671,7 +687,7 @@ function renderPanels(){
  setDis(fleetCards.cold.btn,v.cold>=3||S.coins<coldCost);
  var dlv=driverLv(),dxp=v.driverXp,dxpCur=dxp-100*(dlv-1)*(dlv-1),dxpNext=dlv>=50?1:100*dlv*dlv-100*(dlv-1)*(dlv-1);
  setT(panelEls.driverTitle,"Driver 司机 · LV "+dlv+"/50");
- setT(panelEls.driverSmall,"Route reward +"+((dlv-1)*2)+"% · routes "+Math.min(30,dlv-1)+"% faster · XP "+fmt(dxpCur)+"/"+fmt(dxpNext)+" · 路线奖励+"+((dlv-1)*2)+"%");
+ setT(panelEls.driverSmall,"Route reward +"+((dlv-1)*2)+"% · routes "+Math.min(30,dlv-1)+"% faster · XP "+(dlv>=50?"MAX":fmt(dxpCur)+"/"+fmt(dxpNext))+" · 路线奖励+"+((dlv-1)*2)+"%");
  setT(panelEls.driverTag,"LV "+dlv);
  var dpct=dlv>=50?100:Math.round(dxpCur/dxpNext*200)/2;
  if(panelEls.__dpct!==dpct){panelEls.__dpct=dpct;panelEls.driverBar.style.width=dpct+"%";}
@@ -683,17 +699,20 @@ function renderPanels(){
  setDis(panelEls.bankBtn,v.branchBank<1);
  BRANCH.forEach(function(b){
   var c=branchCards[b.id],l=v.branches[b.id],locked=lv<b.lv;
-  var costB=branchCost(b,l),lf=lvlFactor();
+  var costB=branchCost(b,l),lf=lvlFactor()*prestigeMul();
   var rate=(l>0?b.base*Math.pow(2,l-1):b.base)*lf;
   setT(c.title,b.en+" "+b.zh+(l>0?" · LV "+l:""));
-  setT(c.small,"Passive 🪙 "+fmt(rate)+"/min · 被动收入"+(l>0?" → next 下一级 🪙 "+fmt(b.base*Math.pow(2,l)*lf)+"/min":""));
+  setT(c.small,(l>0?"Passive 🪙 "+fmt(rate)+"/min · 被动收入 → next 下一级 🪙 "+fmt(b.base*Math.pow(2,l)*lf)+"/min"
+                     :"After opening: Passive 🪙 "+fmt(rate)+"/min · 开设后被动收入"));
   setCls(c.tag,locked?"tag lock":"tag gold");
   setT(c.tag,locked?"🔒 LV "+b.lv:"🪙 "+fmt(costB));
   setT(c.btn,(l===0?"OPEN BRANCH 开设分公司":"UPGRADE 升级")+" · 🪙 "+fmt(costB));
   setDis(c.btn,locked||S.coins<costB);
  });
 }
+var lastRouteClaim={id:null,at:0};
 function startRoute(id){
+ if(lastRouteClaim.id===id&&Date.now()-lastRouteClaim.at<700)return; /* double-tap on CLAIM must not start a new route */
  var v=V(),r=ROUTES.filter(function(x){return x.id===id;})[0];
  if(!r||level(S)<r.lv||v.routes.length>=slots())return;
  if(v.routes.some(function(x){return x.id===id;}))return;
@@ -707,7 +726,7 @@ function claimRoute(id){
  var v=V(),i=-1;
  v.routes.forEach(function(r,idx){if(r.id===id)i=idx;});
  if(i<0)return;var r=v.routes[i];if(Date.now()<r.end)return;
- v.routes.splice(i,1);v.routeDone+=1;if(r.intl)v.intlDone=1;
+ v.routes.splice(i,1);v.routeDone+=1;if(r.intl)v.intlDone=1;lastRouteClaim={id:id,at:Date.now()};
  var drvBefore=driverLv();v.driverXp+=Math.max(5,Math.round(r.xp/2));var drvAfter=driverLv();
  var lvB=level(S);S.coins+=r.reward;S.xp=Math.min(MAX_XP,(S.xp||0)+r.xp);
  haptic();save();render();renderPanels();
@@ -808,12 +827,19 @@ function V3(){
  if(!Array.isArray(v.daily.claimed))v.daily.claimed=[];
  v.daily.claimed=v.daily.claimed.filter(function(x){return typeof x==="string";}).slice(0,3);
  v.daily.contracts=v.daily.contracts.filter(function(c){return c&&c.id&&c.type&&num(c.goal,0)>0;}).slice(0,3);
+ v.daily.contracts.forEach(function(c){c.goal=Math.max(1,Math.floor(num(c.goal,1)));
+   c.coin=Math.min(1e12,Math.max(0,Math.floor(num(c.coin,0))));
+   c.xp=Math.min(50*998*998,Math.max(0,Math.floor(num(c.xp,0))));});
  if(v.daily.contracts.length!==3){v.daily.contracts=makeContracts();v.daily.claimed=[];}
  if(!v.special||typeof v.special!=="object")v.special=d.special;
  v.special.nextAt=num(v.special.nextAt,Date.now()+60000);
  v.special.done=Math.max(0,Math.floor(num(v.special.done,0)));
  if(v.special.active&&(!v.special.active.type||num(v.special.active.expires,0)<=Date.now())){
    v.special.active=null;v.special.nextAt=Math.min(v.special.nextAt,Date.now()+90000);
+ }
+ if(v.special.active&&v.special.active.consumed&&!window.__whShipLive){
+   /* reload during the 1.2s ship window: delivery never completed, unblock shipping */
+   delete v.special.active.consumed;
  }
  if(!v.golden||typeof v.golden!=="object")v.golden=d.golden;
  v.golden.nextAt=num(v.golden.nextAt,0);
@@ -852,21 +878,35 @@ function contractLabel(c){
  if(c.type==="route")return "Claim "+c.goal+" route rewards · 领取"+c.goal+"次路线奖励";
  return "Claim "+c.goal+" rewards · 领取"+c.goal+"次奖励";
 }
-var lastDailySig="",lastSpecialSig="";
+var lastDailySig="",lastSpecialSig="",dailyCards={};
 function renderStage(){
  var v=V3(),now=Date.now();
- var sig=JSON.stringify([v.daily.date,v.daily.contracts,v.daily.prog,v.daily.claimed]);
+ /* stable DOM: rebuild only when the contract set changes, update in place otherwise (no flicker on pack) */
+ var sig=v.daily.date+"|"+v.daily.contracts.map(function(c){return c.id+":"+c.goal;}).join(",");
  if(sig!==lastDailySig){
-  lastDailySig=sig;
+  lastDailySig=sig;dailyCards={};
   var h='<div class="sec">Daily Contracts · 每日合同</div><div class="whNote">New contracts every day · 每日更新</div><div class="whDailyGrid">';
   v.daily.contracts.forEach(function(c){
-   var cur=Math.min(v.daily.prog[c.type]||0,c.goal),done=cur>=c.goal,claimed=v.daily.claimed.indexOf(c.id)>=0;
-   h+='<div class="whDailyCard"><div class="row"><div><b>'+contractLabel(c)+'</b><small>'+fmt(cur)+" / "+c.goal+" · Reward 奖励 🪙 "+fmt(c.coin)+" · XP +"+c.xp+'</small></div>'+
-    '<button type="button" class="claim" data-daily-claim="'+c.id+'"'+((!done||claimed)?" disabled":"")+">"+(claimed?"CLAIMED 已领取":"CLAIM 领取")+"</button></div>"+
-    '<div class="whDailyBar"><i style="width:'+Math.min(100,cur/c.goal*100)+'%"></i></div></div>';
+   h+='<div class="whDailyCard" data-daily-card="'+c.id+'"><div class="row"><div><b>'+contractLabel(c)+'</b><small></small></div>'+
+    '<button type="button" class="claim" data-daily-claim="'+c.id+'"></button></div>'+
+    '<div class="whDailyBar"><i></i></div></div>';
   });
   dailyEl.innerHTML=h+"</div>";
+  v.daily.contracts.forEach(function(c){
+   var card=dailyEl.querySelector('[data-daily-card="'+c.id+'"]');
+   if(card)dailyCards[c.id]={small:card.querySelector("small"),btn:card.querySelector("[data-daily-claim]"),bar:card.querySelector(".whDailyBar i")};
+  });
  }
+ v.daily.contracts.forEach(function(c){
+  var el=dailyCards[c.id];if(!el)return;
+  var cur=Math.min(v.daily.prog[c.type]||0,c.goal),done=cur>=c.goal,claimed=v.daily.claimed.indexOf(c.id)>=0;
+  var txt=fmt(cur)+" / "+c.goal+" · Reward 奖励 🪙 "+fmt(Math.round(c.coin*prestigeMul()))+" · XP +"+c.xp;
+  if(el.small.__raw!==txt){el.small.__raw=txt;el.small.textContent=txt;}
+  var bt=claimed?"CLAIMED 已领取":"CLAIM 领取";
+  if(el.btn.__raw!==bt){el.btn.__raw=bt;el.btn.textContent=bt;}
+  var dis=!done||claimed;if(el.btn.disabled!==dis)el.btn.disabled=dis;
+  var w=Math.min(100,cur/c.goal*100)+"%";if(el.bar.__w!==w){el.bar.__w=w;el.bar.style.width=w;}
+ });
  var a=v.special.active;
  var ssig=a?a.type+":"+a.expires:"none";
  if(ssig!==lastSpecialSig){
@@ -928,12 +968,12 @@ if(shipBtn)shipBtn.addEventListener("click",function(){
  progress("ship",1);
  var v=V3();
  if(v.special.active&&!v.special.active.consumed){
-  v.special.active.consumed=1;save();
+  v.special.active.consumed=1;window.__whShipLive=1;save();
   var type=v.special.active.type;
   setTimeout(function(){
    var vv=V3();
    if(vv.special.active&&vv.special.active.type===type){
-    vv.special.active=null;vv.special.done+=1;vv.special.nextAt=Date.now()+(240000+Math.random()*240000);
+    vv.special.active=null;vv.special.done+=1;window.__whShipLive=0;vv.special.nextAt=Date.now()+(240000+Math.random()*240000);
     save();renderStage();toast("Special cargo delivered! Reward x3 · 特殊货物已送达，奖励3倍!");
    }
   },1175);
@@ -1008,7 +1048,7 @@ html{scrollbar-gutter:stable}
 
 <style>/* WH-V4 skins + prestige, stable heights */
 #prestigeBadge{min-height:20px;line-height:20px;color:#fde68a;font-size:12px;font-weight:900;text-align:center;margin-top:4px}
-.whSkinGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.whSkinGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}.whSkinCard{min-width:0}.whSkinCard .whBtn{white-space:normal;overflow-wrap:anywhere}
 .whSkinCard{background:#122a47;border:1.5px solid #24507e;border-radius:16px;padding:12px;min-height:128px;box-sizing:border-box;contain:layout paint}
 .whSkinCard .sw{height:34px;border-radius:10px;margin-bottom:8px;border:1.5px solid rgba(255,255,255,.35)}
 .whSkinCard b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1041,6 +1081,7 @@ var SKINS=[
 function V4(){
  if(!S.v4||typeof S.v4!=="object"||Array.isArray(S.v4))S.v4={skins:["classic"],skin:"classic"};
  if(!Array.isArray(S.v4.skins))S.v4.skins=["classic"];
+ S.v4.skins=S.v4.skins.filter(function(id,i,a){return SKINS.some(function(x){return x.id===id;})&&a.indexOf(id)===i;});
  if(S.v4.skins.indexOf("classic")<0)S.v4.skins.push("classic");
  if(!SKINS.some(function(x){return x.id===S.v4.skin;})||S.v4.skins.indexOf(S.v4.skin)<0)S.v4.skin="classic";
  return S.v4;
@@ -1130,4 +1171,4 @@ window.__whV4={render:renderV4,state:function(){return V4();}};
 })();
 </script>
 
-<script src="../lang.js?v=9"></script><!-- ZRO-LANG --></body></html>
+<script src="../lang.js?v=10"></script><!-- ZRO-LANG --></body></html>
