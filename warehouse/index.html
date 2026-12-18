@@ -101,13 +101,13 @@ input,select,textarea{border-radius:12px!important}
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style><div class="w">
 <div class="top"><span class="badge">FARCASTER • TELEGRAM</span><span class="lv" id="lv">🏭 LV 1</span></div>
 <h1>CATSNIPER<br><span>LOGISTIC</span></h1>
-<div class="sub">Warehouse tycoon · Max LV 999 · 仓库大亨 · 最高999级 · build by defisniper</div>
+<div class="sub">Warehouse tycoon · Max LV 999 · build by defisniper</div>
 <div class="xpbar"><i id="xpfill"></i></div>
 <div class="lvinfo" id="lvInfo">⭐ LV 1/999</div>
 <div class="stats">
-<div class="stat"><b id="coins">🪙 0</b><small>Coins 金币</small></div>
-<div class="stat"><b id="packed">📦 0</b><small>Packed 已打包</small></div>
-<div class="stat"><b id="deliv">🚚 0</b><small>Deliveries 配送</small></div>
+<div class="stat"><b id="coins">🪙 0</b><small>Coins</small></div>
+<div class="stat"><b id="packed">📦 0</b><small>Packed</small></div>
+<div class="stat"><b id="deliv">🚚 0</b><small>Deliveries</small></div>
 </div>
 <div class="wh" id="wh">
 <div class="roof">CATSNIPER LOGISTIC</div><div class="cat">🐱</div>
@@ -116,25 +116,25 @@ input,select,textarea{border-radius:12px!important}
 <div class="boxes" id="boxes"></div><div class="truck" id="truck">🚚</div>
 </div>
 <div class="order">
-<h2>📋 <span id="orderTitle">New Order 新订单</span></h2>
+<h2>📋 <span id="orderTitle">New Order</span></h2>
 <p id="orderDesc"></p>
 <div class="progress"><i id="ofill"></i></div>
 <p><b id="orderProg"></b></p>
 </div>
 <div class="actions">
-<button class="pack" id="packBtn">📦 PACK BOX<small id="packSub">打包 +1</small></button>
-<button class="ship" id="shipBtn" disabled>🚚 SHIP IT<small>发货</small></button>
+<button class="pack" id="packBtn">📦 PACK BOX<small id="packSub">Pack +1</small></button>
+<button class="ship" id="shipBtn" disabled>🚚 SHIP IT<small>Ship</small></button>
 </div>
-<button type="button" id="donateBtn" style="display:block;width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px 8px;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ff8ad8,#c2188f);box-shadow:0 4px 0 #8e0f66">💖 DONATE 捐赠支持<small style="display:block;font-size:12px;font-weight:700;opacity:.85">voluntary support · 自愿支持</small></button>
+<button type="button" id="donateBtn" style="display:block;width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px 8px;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ff8ad8,#c2188f);box-shadow:0 4px 0 #8e0f66">💖 DONATE<small style="display:block;font-size:12px;font-weight:700;opacity:.85">voluntary support</small></button>
 <div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-level-share="fc" style="flex:1;min-height:44px;border:0;border-radius:999px;font-weight:900;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(180deg,#a855f7,#6d28d9)">🟣 SHARE LEVEL</button><button type="button" data-level-share="fb" style="flex:1;min-height:44px;border:0;border-radius:999px;font-weight:900;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(180deg,#2f8cff,#1877f2)">f FACEBOOK</button></div>
 <div class="toast" id="toast"></div>
-<div class="sec">⬆️ Upgrades 升级</div>
+<div class="sec">⬆️ Upgrades</div>
 <div class="upg" id="upg"></div>
-<div class="sec">🏆 Missions 任务</div>
+<div class="sec">🏆 Missions</div>
 <div class="missions" id="missions"></div>
-<div class="foot">Free to play · Play credits only · No real money<br>免费游玩 · 仅游戏积分 · 无真钱<br>
-<a href="../index.html">← Back to games 返回游戏</a><br>build by defisniper<br>
-<button class="reset" id="resetBtn">Reset progress 重置进度</button></div>
+<div class="foot">Free to play · Play credits only · No real money<br>
+<a href="../index.html">← Back to games</a><br>build by defisniper<br>
+<button class="reset" id="resetBtn">Reset progress</button></div>
 </div>
 <script>
 "use strict";
@@ -294,8 +294,8 @@ $("shipBtn").addEventListener("click",function(){
   S.packed-=need;S.coins+=rew;S.deliveries+=1;S.xp=Math.min(MAX_XP,(S.xp||0)+need);S.dest=(S.dest+1)%DEST.length;
   $("truck").className="truck";shipping=false;
   var lvAfter=level(S);
-  if(lvAfter>lvBefore){var rk=rankFor(lvAfter);toast(lvAfter>=MAX_LEVEL?"👑 MAX LEVEL 999! Supreme Logistic Emperor! 满级999! 至尊物流帝王!":"⭐ LEVEL UP! LV "+lvAfter+"/"+MAX_LEVEL+" · "+rk[1]+" "+rk[2]+" · 升级!");pop((lvAfter>=MAX_LEVEL?"👑 MAX ":"⭐ LV ")+lvAfter);}
-  else toast("✅ Delivered! +🪙 "+fmt(rew)+" · 配送完成! +🪙 "+fmt(rew));
+  if(lvAfter>lvBefore){var rk=rankFor(lvAfter);toast(lvAfter>=MAX_LEVEL?L("👑 MAX LEVEL 999! Supreme Logistic Emperor!","👑 满级999! 至尊物流帝王!","👑 LEVEL MAKS 999! Kaisar Logistik Tertinggi!","👑 ¡NIVEL MÁX 999! ¡Emperador Logístico Supremo!","👑 TAHAP MAKS 999! Maharaja Logistik Tertinggi!"):L("⭐ LEVEL UP! LV "+lvAfter+"/"+MAX_LEVEL+" · "+rk[1],"⭐ 升级! LV "+lvAfter+"/"+MAX_LEVEL+" · "+rk[2],"⭐ NAIK LEVEL! LV "+lvAfter+"/"+MAX_LEVEL+" · "+rk[3],"⭐ ¡SUBISTE DE NIVEL! NV "+lvAfter+"/"+MAX_LEVEL+" · "+rk[4],"⭐ NAIK TAHAP! LV "+lvAfter+"/"+MAX_LEVEL+" · "+rk[5]));pop((lvAfter>=MAX_LEVEL?"👑 MAX ":"⭐ LV ")+lvAfter);}
+  else toast(L("✅ Delivered! +🪙 "+fmt(rew),"✅ 配送完成! +🪙 "+fmt(rew),"✅ Terkirim! +🪙 "+fmt(rew),"✅ ¡Entregado! +🪙 "+fmt(rew),"✅ Dihantar! +🪙 "+fmt(rew)));
   save();render();
  },1150);
 });
@@ -303,15 +303,15 @@ function buy(id){
  var u=UPGS.filter(function(x){return x.id===id;})[0];if(!u)return;
  var c=cost(u);if(S.coins<c)return;
  S.coins-=c;S.up[id]+=1;haptic();
- toast(u.ic+" "+u.en+" LV "+S.up[id]+" · "+u.zh+"升级!");
+ toast(u.ic+" "+L(u.en,u.zh,{worker:"Pekerja",forklift:"Forklift",truck:"Truk",warehouse:"Gudang"}[id],{worker:"Trabajadores",forklift:"Carretilla",truck:"Camiones",warehouse:"Almacén"}[id],{worker:"Pekerja",forklift:"Forklift",truck:"Trak",warehouse:"Gudang"}[id])+" LV "+S.up[id]+"!");
  save();render();
 }
 var resetArm=false,resetT=null;
 $("resetBtn").addEventListener("click",function(){
- if(!resetArm){resetArm=true;this.textContent="⚠️ Tap again to reset 再点一次重置";
-  var b=this;resetT=setTimeout(function(){resetArm=false;b.textContent="Reset progress 重置进度";},5000);return;}
+ if(!resetArm){resetArm=true;this.textContent=L("⚠️ Tap again to reset","⚠️ 再点一次重置","⚠️ Ketuk lagi untuk reset","⚠️ Toca otra vez para reiniciar","⚠️ Ketuk lagi untuk set semula");
+  var b=this;resetT=setTimeout(function(){resetArm=false;b.textContent=L("Reset progress","重置进度","Reset progres","Reiniciar progreso","Set semula kemajuan");},5000);return;}
  clearTimeout(resetT);resetArm=false;S=fresh();save();render();
- this.textContent="Reset progress 重置进度";toast("Progress reset · 进度已重置");
+ this.textContent=L("Reset progress","重置进度","Reset progres","Reiniciar progreso","Set semula kemajuan");toast(L("Progress reset","进度已重置","Progres direset","Progreso reiniciado","Kemajuan diset semula"));
 });
 /* offline auto-pack, capped 2 hours */
 (function(){
@@ -319,7 +319,7 @@ $("resetBtn").addEventListener("click",function(){
  if(el>60&&autoRate()>0){
   var gain=Math.min(el,7200)*autoRate();
   S.packed+=gain;S.totalPacked+=gain;
-  setTimeout(function(){toast("👷 Workers packed +"+fmt(gain)+" boxes while you were away · 工人离线打包 +"+fmt(gain));},400);
+  setTimeout(function(){toast(L("👷 Workers packed +"+fmt(gain)+" boxes while you were away","👷 工人离线打包 +"+fmt(gain),"👷 Pekerja packing +"+fmt(gain)+" box saat kamu pergi","👷 Trabajadores empacaron +"+fmt(gain)+" cajas mientras no estabas","👷 Pekerja membungkus +"+fmt(gain)+" kotak semasa anda tiada"));},400);
  }
 })();
 var frac=0;
@@ -336,8 +336,8 @@ if(tg.setHeaderColor)tg.setHeaderColor("#07111f");
 if(tg.setBackgroundColor)tg.setBackgroundColor("#07111f");}}catch(e){}
 </script>
 <style>.dn-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:99995;padding:16px}.dn-ov.show{display:flex}.dn-box{background:linear-gradient(180deg,#1e3a6e,#0a1c3d);border:2px solid rgba(255,215,0,.7);border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center;color:#fff;font-family:system-ui,-apple-system,sans-serif}.dn-box h2{color:#ffe98a;margin:0 0 8px;font-size:22px}.dn-box p{font-size:14px;line-height:1.55;color:#dbe7ff;margin:0 0 14px}.dn-box button{border:none;cursor:pointer;border-radius:999px;padding:13px 22px;font-size:16px;font-weight:900;color:#4a2400;background:linear-gradient(180deg,#ffe98a,#ffb52e);margin:4px;width:auto}.dn-box button.dn-ghost{background:rgba(255,255,255,.14);color:#fff}.dn-addr{font-family:ui-monospace,Menlo,Consolas,monospace!important;font-size:13px!important;word-break:break-all;background:rgba(0,0,0,.35);border-radius:10px;padding:10px}</style><div class="dn-ov" id="donateModal"><div class="dn-box">
-  <h2>💖 DONATE 捐赠</h2>
-  <p>Donations are voluntary gifts to support catsniper. They do not buy credits and give no rewards.<br>自愿捐赠支持我们，不购买游戏币，也没有奖励。</p>
+  <h2>💖 DONATE</h2>
+  <p>Donations are voluntary gifts to support catsniper. They do not buy credits and give no rewards.</p>
   <p style="font-size:11px;letter-spacing:1.4px;font-weight:700;opacity:.85;margin-bottom:6px">EVM WALLET (ETH / BASE / BSC)</p>
   <p class="dn-addr" id="donateAddr">0xbb7ae3f19aafe374eecedec0d65611d445921826</p>
   <button id="donateCopy">COPY ADDRESS</button><button class="dn-ghost" id="donateClose">CLOSE</button>
@@ -374,7 +374,7 @@ else window.__fcShare(text,url,"https://farcaster.xyz/~/compose?text="+encodeURI
 <!-- WAREHOUSE-STAGE1 Rute+Armada+Cabang -->
 <style>
 #whTabs{position:fixed;left:0;right:0;bottom:0;z-index:99991;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(11,6,32,.96);border-top:1.5px solid rgba(245,179,1,.5)}
-#whTabs button{padding:10px 2px;border-radius:14px;background:#122a47;color:#dbeafe;font-size:13px;line-height:1.25}
+#whTabs button{padding:10px 1px;border-radius:14px;background:#122a47;color:#dbeafe;font-size:11.5px;line-height:1.25}
 #whTabs button small{display:block;font-size:10px;opacity:.8}
 #whTabs button.on{background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff}
 body{padding-bottom:86px!important}
@@ -445,10 +445,10 @@ V();
 
 /* ===== Data ===== */
 var FLEET=[
- {id:"pickup",ic:"🛻",en:"Pickup",zh:"皮卡",cap:20,cost:800,lv:1,desc:"Capacity 20 · 容量20"},
- {id:"box",ic:"🚚",en:"Box Truck",zh:"厢式货车",cap:60,cost:3500,lv:5,desc:"Capacity 60 · 容量60"},
- {id:"container",ic:"🚛",en:"Container Truck",zh:"集装箱车",cap:150,cost:15000,lv:10,desc:"Capacity 150 · 容量150"},
- {id:"ev",ic:"⚡",en:"EV Truck",zh:"电动卡车",cap:100,cost:30000,lv:15,desc:"Capacity 100 · routes 2x faster · 容量100 · 路线快2倍"}
+ {id:"pickup",ic:"🛻",en:"Pickup",zh:"皮卡",cap:20,cost:800,lv:1,desc:"Capacity 20",descZh:"容量20"},
+ {id:"box",ic:"🚚",en:"Box Truck",zh:"厢式货车",cap:60,cost:3500,lv:5,desc:"Capacity 60",descZh:"容量60"},
+ {id:"container",ic:"🚛",en:"Container Truck",zh:"集装箱车",cap:150,cost:15000,lv:10,desc:"Capacity 150",descZh:"容量150"},
+ {id:"ev",ic:"⚡",en:"EV Truck",zh:"电动卡车",cap:100,cost:30000,lv:15,desc:"Capacity 100 · routes 2x faster",descZh:"容量100 · 路线快2倍"}
 ];
 var BRANCH=[
  {id:"shanghai",ic:"🏢",en:"Shanghai HQ",zh:"上海总部",base:2,cost:0,lv:1},
@@ -521,9 +521,9 @@ if(toastEl)w.insertBefore(toastEl,gudang);
 function mkPanel(id){var p=document.createElement("div");p.className="whPanel";p.id="panel-"+id;w.insertBefore(p,foot);return p;}
 var pRute=mkPanel("rute"),pArmada=mkPanel("armada"),pCabang=mkPanel("cabang");
 var tabs=document.createElement("div");tabs.id="whTabs";
-tabs.innerHTML=[["gudang","📦","Gudang","仓库"],["rute","🗺️","Rute","路线"],
- ["armada","🚚","Armada","车队"],["cabang","🏢","Cabang","分公司"]].map(function(t){
- return '<button type="button" data-tab="'+t[0]+'"'+(t[0]==="gudang"?' class="on"':'')+'>'+t[1]+" "+t[2]+"<small>"+t[3]+"</small></button>";}).join("");
+tabs.innerHTML=[["gudang","📦",L("Warehouse","仓库","Gudang","Almacén","Gudang")],["rute","🗺️",L("Routes","路线","Rute","Rutas","Laluan")],
+ ["armada","🚚",L("Fleet","车队","Armada","Flota","Armada")],["cabang","🏢",L("Branches","分公司","Cabang","Sucursales","Cawangan")]].map(function(t){
+ return '<button type="button" data-tab="'+t[0]+'"'+(t[0]==="gudang"?' class="on"':'')+'>'+t[1]+" "+t[2]+"</button>";}).join("");
 document.body.appendChild(tabs);
 tabs.addEventListener("click",function(e){
  var b=e.target.closest("[data-tab]");if(!b)return;
@@ -559,13 +559,13 @@ function buildPanels(){
  if(panelBuilt)return;panelBuilt=true;
  /* RUTE */
  panelEls.ruteSec=mkEl("div","sec",pRute);
- mkEl("div","whNote",pRute,"Trucks drive automatically, claim coin + XP when done. Offline progress capped 2 hours.");
+ mkEl("div","whNote",pRute,L("Trucks drive automatically, claim coin + XP when done. Offline progress capped 2 hours.","卡车自动行驶，完成后领取金币+XP。离线进度上限2小时。","Truk jalan otomatis, klaim koin + XP saat selesai. Progres offline maks 2 jam.","Camiones automáticos, reclama monedas + XP al terminar. Progreso offline máx 2 horas.","Trak bergerak automatik, tuntut syiling + XP bila siap. Kemajuan offline maks 2 jam."));
  ROUTES.forEach(function(r){
   var card=mkEl("div","whCard whRouteCard",pRute);
   var row=mkEl("div","row",card);
   mkEl("span","ic",row,r.intl?"🌏":"🚚");
   var mid=mkEl("div","",row);
-  mkEl("b","",mid,r.from[0]+" → "+r.to[0]);
+  mkEl("b","",mid,(whLang()==="zh"?r.from[1]:r.from[0])+" → "+(whLang()==="zh"?r.to[1]:r.to[0]));
   var small=mkEl("small","",mid);
   var tag=mkEl("span","tag",row);
   var bar=mkEl("div","whBar off",card);var barFill=mkEl("i","",bar);
@@ -576,35 +576,35 @@ function buildPanels(){
   routeCards[r.id]={card:card,small:small,tag:tag,bar:bar,barFill:barFill,btn:btn};
  });
  panelEls.slotsNote=mkEl("div","whNote whSlotsNote",pRute,
-  "All route slots busy. Buy more vehicles in Armada for more slots (max 4). 路线槽位已满，在车队购买更多车辆可增加槽位（最多4个）。");
+  L("All route slots busy. Buy more vehicles in Fleet for more slots (max 4).","路线槽位已满，在车队购买更多车辆可增加槽位（最多4个）。","Semua slot rute penuh. Beli kendaraan di Armada untuk slot tambahan (maks 4).","Todos los espacios de ruta ocupados. Compra vehículos en Flota para más espacios (máx 4).","Semua slot laluan penuh. Beli kenderaan di Armada untuk slot tambahan (maks 4)."));
  /* ARMADA */
  panelEls.armadaSec=mkEl("div","sec",pArmada);
- mkEl("div","whNote",pArmada,"Bigger fleet = bigger route rewards and more route slots. Every extra vehicle adds +15 route capacity (max +150). Play credits only.");
+ mkEl("div","whNote",pArmada,L("Bigger fleet = bigger route rewards and more route slots. Every extra vehicle adds +15 route capacity (max +150). Play credits only.","车队越大，路线奖励越大，槽位越多。每辆额外车辆+15路线容量（最多+150）。仅游戏积分。","Armada besar = hadiah rute besar dan slot lebih banyak. Tiap kendaraan tambahan +15 kapasitas rute (maks +150). Hanya kredit game.","Flota grande = más recompensas y espacios. Cada vehículo extra +15 capacidad (máx +150). Solo créditos de juego.","Armada besar = ganjaran laluan besar dan slot lebih banyak. Setiap kenderaan tambahan +15 kapasiti (maks +150). Kredit permainan sahaja."));
  FLEET.forEach(function(f){
   var card=mkEl("div","whCard whFleetCard",pArmada);
   var row=mkEl("div","row",card);
   mkEl("span","ic",row,f.ic);
   var mid=mkEl("div","",row);
   var title=mkEl("b","",mid);
-  mkEl("small","",mid,f.desc+" · +15 route capacity per extra vehicle (max +150)");
+  mkEl("small","",mid,L(f.desc,f.descZh,(f.id==="ev"?"Kapasitas 100 · rute 2x lebih cepat":"Kapasitas "+f.cap),(f.id==="ev"?"Capacidad 100 · rutas 2x más rápidas":"Capacidad "+f.cap),(f.id==="ev"?"Kapasiti 100 · laluan 2x lebih pantas":"Kapasiti "+f.cap))+L(" · +15 route capacity per extra vehicle (max +150)"," · 每辆额外车辆+15路线容量（最多+150）"," · +15 kapasitas rute per kendaraan tambahan (maks +150)"," · +15 capacidad por vehículo extra (máx +150)"," · +15 kapasiti setiap kenderaan tambahan (maks +150)"));
   var tag=mkEl("span","tag gold",row);
   var btn=mkEl("button","whBtn",card);btn.type="button";
   btn.setAttribute("data-fleet",f.id);
   btn.onclick=function(){buyFleet(f.id);};
   fleetCards[f.id]={card:card,title:title,tag:tag,btn:btn};
  });
- [["turbo","🏎️","Turbo Engine 涡轮引擎","Routes 10% faster per level, max 30% · 每级路线快10%，最高30%"],
-  ["cold","❄️","Cold Storage 冷藏仓","Route reward +15% per level · 每级路线奖励+15%"]].forEach(function(u){
+ [["turbo","🏎️","Turbo Engine","涡轮引擎","Mesin Turbo","Motor Turbo","Enjin Turbo","Routes 10% faster per level, max 30%","每级路线快10%，最高30%","Rute 10% lebih cepat per level, maks 30%","Rutas 10% más rápidas por nivel, máx 30%","Laluan 10% lebih pantas setiap tahap, maks 30%"],
+  ["cold","❄️","Cold Storage","冷藏仓","Penyimpanan Dingin","Almacén Frío","Penyimpanan Sejuk","Route reward +15% per level","每级路线奖励+15%","Hadiah rute +15% per level","Recompensa de ruta +15% por nivel","Ganjaran laluan +15% setiap tahap"]].forEach(function(u){
   var card=mkEl("div","whCard whFleetCard",pArmada);
   var row=mkEl("div","row",card);
   mkEl("span","ic",row,u[1]);
   var mid=mkEl("div","",row);
   var title=mkEl("b","",mid);
-  mkEl("small","",mid,u[3]);
+  mkEl("small","",mid,L(u[7],u[8],u[9],u[10],u[11]));
   var btn=mkEl("button","whBtn",card);btn.type="button";
   btn.setAttribute("data-upg2",u[0]);
   btn.onclick=function(){buyUpg2(u[0]);};
-  fleetCards[u[0]]={card:card,title:title,name:u[2],btn:btn};
+  fleetCards[u[0]]={card:card,title:title,name:L(u[2],u[3],u[4],u[5],u[6]),btn:btn};
  });
  var dCard=mkEl("div","whCard whFleetCard",pArmada);
  var dRow=mkEl("div","row",dCard);
@@ -622,8 +622,8 @@ function buildPanels(){
  var brow=mkEl("div","row",bankCard);
  mkEl("span","ic",brow,"💰");
  var bmid=mkEl("div","",brow);
- mkEl("b","",bmid,"Branch bank 分公司金库");
- mkEl("small","",bmid,"Accumulates offline, capped 2 hours · 离线累积，上限2小时");
+ mkEl("b","",bmid,L("Branch bank","分公司金库","Bank cabang","Banco de sucursales","Bank cawangan"));
+ mkEl("small","",bmid,L("Accumulates offline, capped 2 hours","离线累积，上限2小时","Terkumpul offline, maks 2 jam","Se acumula offline, máx 2 horas","Terkumpul offline, maks 2 jam"));
  panelEls.bankAmt=mkEl("span","tag gold",brow);panelEls.bankAmt.id="branchBankAmt";
  panelEls.bankBtn=mkEl("button","whBtn",bankCard);panelEls.bankBtn.type="button";
  panelEls.bankBtn.id="branchClaimBtn";panelEls.bankBtn.setAttribute("data-branch-claim","1");
@@ -647,17 +647,19 @@ function renderPanels(){
  buildPanels();
  var v=V(),lv=level(S),now=Date.now();accrue();
  /* RUTE: update cards in place */
- setT(panelEls.ruteSec,"🗺️ Routes 路线 · Slots 槽位 "+v.routes.length+"/"+slots());
+ setT(panelEls.ruteSec,L("🗺️ Routes · Slots ","🗺️ 路线 · 槽位 ","🗺️ Rute · Slot ","🗺️ Rutas · Espacios ","🗺️ Laluan · Slot ")+v.routes.length+"/"+slots());
  var active={};v.routes.forEach(function(r){active[r.id]=r;});
  ROUTES.forEach(function(r){
   var c=routeCards[r.id],run=active[r.id],locked=lv<r.lv,rew=routeReward(r);
   var wth=weatherFor(r);
-  setT(c.small,r.from[1]+" → "+r.to[1]+" · "+fmt(r.km)+" km · "+
-   fmtT(r.min*60000*speedMul()*wth.dur)+" · Reward 奖励 🪙 "+fmt(Math.round(rew*wth.rew))+" · XP +"+routeXp(r)+
-   " · "+wth.ic+" "+wth.en+" "+wth.zh+(r.region?" · "+r.region+" x"+r.mul:(r.intl?" · International 国际 x2":"")));
+  var _wn={clear:["Clear","晴天","Cerah","Despejado","Cerah"],wind:["Wind","大风","Angin","Viento","Angin"],rain:["Rain","下雨","Hujan","Lluvia","Hujan"],storm:["Storm","暴风雨","Badai","Tormenta","Ribut"]}[wth.id];
+  var _rg=r.region?{Asia:["Asia","亚洲","Asia","Asia","Asia"],Europe:["Europe","欧洲","Eropa","Europa","Eropah"],America:["America","美洲","Amerika","América","Amerika"],World:["World","世界","Dunia","Mundo","Dunia"]}[r.region.split(" ")[0]]:null;
+  setT(c.small,(whLang()==="zh"?r.from[1]:r.from[0])+" → "+(whLang()==="zh"?r.to[1]:r.to[0])+" · "+fmt(r.km)+" km · "+
+   fmtT(r.min*60000*speedMul()*wth.dur)+L(" · Reward 🪙 "," · 奖励 🪙 "," · Hadiah 🪙 "," · Recompensa 🪙 "," · Ganjaran 🪙 ")+fmt(Math.round(rew*wth.rew))+" · XP +"+routeXp(r)+
+   " · "+wth.ic+" "+L(_wn[0],_wn[1],_wn[2],_wn[3],_wn[4])+(_rg?" · "+L(_rg[0],_rg[1],_rg[2],_rg[3],_rg[4])+" x"+r.mul:(r.intl?L(" · International x2"," · 国际 x2"," · Internasional x2"," · Internacional x2"," · Antarabangsa x2"):"")));
   if(locked){setCls(c.tag,"tag lock");setT(c.tag,"🔒 LV "+r.lv);}
   else if(run){setCls(c.tag,"tag gold");setT(c.tag,"⏳ "+fmtT(run.end-now));}
-  else{setCls(c.tag,"tag");setT(c.tag,"READY 就绪");}
+  else{setCls(c.tag,"tag");setT(c.tag,L("READY","就绪","SIAP","LISTO","SEDIA"));}
   if(run){
    setCls(c.bar,"whBar");
    var pct=Math.min(100,Math.max(0,(1-(run.end-now)/run.dur)*100));
@@ -666,61 +668,61 @@ function renderPanels(){
    if(now>=run.end){
     setCls(c.btn,"whBtn");c.btn.setAttribute("data-act","claim");
     c.btn.setAttribute("data-claim",r.id);c.btn.removeAttribute("data-timerbtn");
-    setT(c.btn,"🎁 CLAIM 🪙 "+fmt(run.reward)+" · XP +"+run.xp+" 领取");setDis(c.btn,false);
+    setT(c.btn,L("🎁 CLAIM 🪙 ","🎁 领取 🪙 ","🎁 KLAIM 🪙 ","🎁 RECLAMAR 🪙 ","🎁 TUNTUT 🪙 ")+fmt(run.reward)+" · XP +"+run.xp);setDis(c.btn,false);
    }else{
     setCls(c.btn,"whBtn");c.btn.setAttribute("data-act","none");
     c.btn.removeAttribute("data-claim");c.btn.setAttribute("data-timerbtn",r.id);
-    setT(c.btn,"⏳ "+fmtT(run.end-now)+" left 剩余");setDis(c.btn,true);
+    setT(c.btn,"⏳ "+fmtT(run.end-now)+L(" left"," 剩余"," lagi"," restantes"," lagi"));setDis(c.btn,true);
    }
   }else{
    setCls(c.bar,"whBar off");c.__pct=0;c.barFill.style.width="0%";
    setCls(c.btn,"whBtn alt");c.btn.setAttribute("data-act","start");
    c.btn.removeAttribute("data-claim");c.btn.removeAttribute("data-timerbtn");
-   setT(c.btn,"▶️ START ROUTE 开始路线");
+   setT(c.btn,L("▶️ START ROUTE","▶️ 开始路线","▶️ MULAI RUTE","▶️ INICIAR RUTA","▶️ MULA LALUAN"));
    setDis(c.btn,locked||v.routes.length>=slots());
   }
  });
  panelEls.slotsNote.style.visibility=v.routes.length>=slots()?"visible":"hidden";
  /* ARMADA */
- setT(panelEls.armadaSec,"🚚 Fleet 车队 · Vehicles 车辆 "+fleetCount()+" · Route capacity 路线容量 "+bestCap());
+ setT(panelEls.armadaSec,L("🚚 Fleet · Vehicles ","🚚 车队 · 车辆 ","🚚 Armada · Kendaraan ","🚚 Flota · Vehículos ","🚚 Armada · Kenderaan ")+fleetCount()+L(" · Route capacity "," · 路线容量 "," · Kapasitas rute "," · Capacidad de ruta "," · Kapasiti laluan ")+bestCap());
  FLEET.forEach(function(f){
   var c=fleetCards[f.id],owned=v.fleet[f.id],locked=lv<f.lv;
   var costF=Math.round(f.cost*Math.pow(1.8,owned));
-  setT(c.title,f.en+" "+f.zh+" · x"+owned);
+  setT(c.title,L(f.en,f.zh,{pickup:"Pickup",box:"Truk Box",container:"Truk Kontainer",ev:"Truk EV"}[f.id],{pickup:"Pickup",box:"Camión Caja",container:"Camión Contenedor",ev:"Camión EV"}[f.id],{pickup:"Pickup",box:"Lori Kotak",container:"Lori Kontena",ev:"Lori EV"}[f.id])+" · x"+owned);
   setCls(c.tag,locked?"tag lock":"tag gold");
   setT(c.tag,locked?"🔒 LV "+f.lv:"🪙 "+fmt(costF));
-  setT(c.btn,"BUY 购买 · 🪙 "+fmt(costF));
+  setT(c.btn,L("BUY","购买","BELI","COMPRAR","BELI")+" · 🪙 "+fmt(costF));
   setDis(c.btn,locked||S.coins<costF);
  });
  var turboCost=Math.round(4000*Math.pow(2.2,v.turbo)),coldCost=Math.round(3000*Math.pow(2.2,v.cold));
  setT(fleetCards.turbo.title,fleetCards.turbo.name+" · LV "+v.turbo+"/3");
- setT(fleetCards.turbo.btn,v.turbo>=3?"MAX 已满级":"UPGRADE 升级 · 🪙 "+fmt(turboCost));
+ setT(fleetCards.turbo.btn,v.turbo>=3?L("MAX","已满级","MAKS","MÁX","MAKS"):L("UPGRADE","升级","UPGRADE","MEJORAR","NAIK TARAF")+" · 🪙 "+fmt(turboCost));
  setDis(fleetCards.turbo.btn,v.turbo>=3||S.coins<turboCost);
  setT(fleetCards.cold.title,fleetCards.cold.name+" · LV "+v.cold+"/3");
- setT(fleetCards.cold.btn,v.cold>=3?"MAX 已满级":"UPGRADE 升级 · 🪙 "+fmt(coldCost));
+ setT(fleetCards.cold.btn,v.cold>=3?L("MAX","已满级","MAKS","MÁX","MAKS"):L("UPGRADE","升级","UPGRADE","MEJORAR","NAIK TARAF")+" · 🪙 "+fmt(coldCost));
  setDis(fleetCards.cold.btn,v.cold>=3||S.coins<coldCost);
  var dlv=driverLv(),dxp=v.driverXp,dxpCur=dxp-100*(dlv-1)*(dlv-1),dxpNext=dlv>=50?1:100*dlv*dlv-100*(dlv-1)*(dlv-1);
- setT(panelEls.driverTitle,"Driver 司机 · LV "+dlv+"/50");
- setT(panelEls.driverSmall,"Route reward +"+((dlv-1)*2)+"% · routes "+Math.min(30,dlv-1)+"% faster · XP "+(dlv>=50?"MAX":fmt(dxpCur)+"/"+fmt(dxpNext))+" · 路线奖励+"+((dlv-1)*2)+"%");
+ setT(panelEls.driverTitle,L("Driver","司机","Sopir","Conductor","Pemandu")+" · LV "+dlv+"/50");
+ setT(panelEls.driverSmall,L("Route reward +","路线奖励+","Hadiah rute +","Recompensa de ruta +","Ganjaran laluan +")+((dlv-1)*2)+L("% · routes ","% · 路线快","% · rute ","% · rutas ","% · laluan ")+Math.min(30,dlv-1)+L("% faster · XP ","% · XP ","% lebih cepat · XP ","% más rápidas · XP ","% lebih pantas · XP ")+(dlv>=50?"MAX":fmt(dxpCur)+"/"+fmt(dxpNext)));
  setT(panelEls.driverTag,"LV "+dlv);
  var dpct=dlv>=50?100:Math.round(dxpCur/dxpNext*200)/2;
  if(panelEls.__dpct!==dpct){panelEls.__dpct=dpct;panelEls.driverBar.style.width=dpct+"%";}
- setT(panelEls.driverBtn,dlv>=50?"MAX DRIVER 司机满级":"Claim routes to gain Driver XP 领取路线获得司机经验");
+ setT(panelEls.driverBtn,dlv>=50?L("MAX DRIVER","司机满级","SOPIR MAKS","CONDUCTOR MÁX","PEMANDU MAKS"):L("Claim routes to gain Driver XP","领取路线获得司机经验","Klaim rute untuk XP Sopir","Reclama rutas para XP de conductor","Tuntut laluan untuk XP Pemandu"));
  /* CABANG */
- setT(panelEls.cabangSec,"🏢 Branches 分公司 · Passive 被动 🪙 "+fmt(branchRate())+"/min 每分钟");
+ setT(panelEls.cabangSec,L("🏢 Branches · Passive 🪙 ","🏢 分公司 · 被动 🪙 ","🏢 Cabang · Pasif 🪙 ","🏢 Sucursales · Pasivo 🪙 ","🏢 Cawangan · Pasif 🪙 ")+fmt(branchRate())+L("/min","/分钟","/mnt","/min","/min"));
  setT(panelEls.bankAmt,"🪙 "+fmt(v.branchBank));
- setT(panelEls.bankBtn,"🎁 CLAIM 🪙 "+fmt(v.branchBank)+" 领取");
+ setT(panelEls.bankBtn,L("🎁 CLAIM 🪙 ","🎁 领取 🪙 ","🎁 KLAIM 🪙 ","🎁 RECLAMAR 🪙 ","🎁 TUNTUT 🪙 ")+fmt(v.branchBank));
  setDis(panelEls.bankBtn,v.branchBank<1);
  BRANCH.forEach(function(b){
   var c=branchCards[b.id],l=v.branches[b.id],locked=lv<b.lv;
   var costB=branchCost(b,l),lf=lvlFactor()*prestigeMul();
   var rate=(l>0?b.base*Math.pow(2,l-1):b.base)*lf;
-  setT(c.title,b.en+" "+b.zh+(l>0?" · LV "+l:""));
-  setT(c.small,(l>0?"Passive 🪙 "+fmt(rate)+"/min · 被动收入 → next 下一级 🪙 "+fmt(b.base*Math.pow(2,l)*lf)+"/min"
-                     :"After opening: Passive 🪙 "+fmt(rate)+"/min · 开设后被动收入"));
+  setT(c.title,L(b.en,b.zh,{shanghai:"Kantor Pusat Shanghai",shenzhen:"Cabang Shenzhen",chengdu:"Cabang Chengdu"}[b.id]||b.en,{shanghai:"Sede Shanghái",shenzhen:"Sucursal Shenzhen",chengdu:"Sucursal Chengdu"}[b.id]||b.en,{shanghai:"Ibu Pejabat Shanghai",shenzhen:"Cawangan Shenzhen",chengdu:"Cawangan Chengdu"}[b.id]||b.en)+(l>0?" · LV "+l:""));
+  setT(c.small,(l>0?L("Passive 🪙 ","被动收入 🪙 ","Pasif 🪙 ","Pasivo 🪙 ","Pasif 🪙 ")+fmt(rate)+L("/min → next 🪙 ","/分钟 → 下一级 🪙 ","/mnt → berikutnya 🪙 ","/min → siguiente 🪙 ","/min → seterusnya 🪙 ")+fmt(b.base*Math.pow(2,l)*lf)+L("/min","/分钟","/mnt","/min","/min")
+                     :L("After opening: Passive 🪙 ","开设后被动收入 🪙 ","Setelah dibuka: Pasif 🪙 ","Tras abrir: Pasivo 🪙 ","Selepas dibuka: Pasif 🪙 ")+fmt(rate)+L("/min","/分钟","/mnt","/min","/min")));
   setCls(c.tag,locked?"tag lock":"tag gold");
   setT(c.tag,locked?"🔒 LV "+b.lv:"🪙 "+fmt(costB));
-  setT(c.btn,(l===0?"OPEN BRANCH 开设分公司":"UPGRADE 升级")+" · 🪙 "+fmt(costB));
+  setT(c.btn,(l===0?L("OPEN BRANCH","开设分公司","BUKA CABANG","ABRIR SUCURSAL","BUKA CAWANGAN"):L("UPGRADE","升级","UPGRADE","MEJORAR","NAIK TARAF"))+" · 🪙 "+fmt(costB));
   setDis(c.btn,locked||S.coins<costB);
  });
 }
@@ -734,7 +736,7 @@ function startRoute(id){
  var dur=Math.round(r.min*60000*speedMul()*wth.dur),rew=Math.round(routeReward(r)*wth.rew),xpg=routeXp(r);
  v=V();v.routes.push({id:id,end:Date.now()+dur,dur:dur,reward:rew,xp:xpg,intl:!!r.intl});
  haptic();save();render();renderPanels();
- toast("🚚 Route started: "+r.from[0]+" → "+r.to[0]+" · 路线已开始");
+ toast(L("🚚 Route started: "+r.from[0]+" → "+r.to[0],"🚚 路线已开始: "+r.from[1]+" → "+r.to[1],"🚚 Rute dimulai: "+r.from[0]+" → "+r.to[0],"🚚 Ruta iniciada: "+r.from[0]+" → "+r.to[0],"🚚 Laluan bermula: "+r.from[0]+" → "+r.to[0]));
 }
 function claimRoute(id){
  var v=V(),i=-1;
@@ -744,19 +746,19 @@ function claimRoute(id){
  var drvBefore=driverLv();v.driverXp+=Math.max(5,Math.round(r.xp/2));var drvAfter=driverLv();
  var lvB=level(S);S.coins+=r.reward;S.xp=Math.min(MAX_XP,(S.xp||0)+r.xp);
  haptic();save();render();renderPanels();
- toast(level(S)>lvB?"⭐ LEVEL UP! LV "+level(S)+"/999 · 升级!":drvAfter>drvBefore?"🧑‍✈️ Driver LV "+drvAfter+"! 司机升级!":"🎁 Route done! +🪙 "+fmt(r.reward)+" · XP +"+r.xp+" · 路线完成!");
+ toast(level(S)>lvB?L("⭐ LEVEL UP! LV "+level(S)+"/999","⭐ 升级! LV "+level(S)+"/999","⭐ NAIK LEVEL! LV "+level(S)+"/999","⭐ ¡SUBISTE DE NIVEL! NV "+level(S)+"/999","⭐ NAIK TAHAP! LV "+level(S)+"/999"):drvAfter>drvBefore?L("🧑‍✈️ Driver LV "+drvAfter+"!","🧑‍✈️ 司机 LV "+drvAfter+"!","🧑‍✈️ Sopir LV "+drvAfter+"!","🧑‍✈️ ¡Conductor NV "+drvAfter+"!","🧑‍✈️ Pemandu LV "+drvAfter+"!"):L("🎁 Route done! +🪙 "+fmt(r.reward)+" · XP +"+r.xp,"🎁 路线完成! +🪙 "+fmt(r.reward)+" · XP +"+r.xp,"🎁 Rute selesai! +🪙 "+fmt(r.reward)+" · XP +"+r.xp,"🎁 ¡Ruta completa! +🪙 "+fmt(r.reward)+" · XP +"+r.xp,"🎁 Laluan siap! +🪙 "+fmt(r.reward)+" · XP +"+r.xp));
 }
 function buyFleet(id){
  var v=V(),f=FLEET.filter(function(x){return x.id===id;})[0];if(!f||level(S)<f.lv)return;
  var c=Math.round(f.cost*Math.pow(1.8,v.fleet[id]));if(S.coins<c)return;
  S.coins-=c;v.fleet[id]+=1;haptic();save();render();renderPanels();
- toast(f.ic+" "+f.en+" x"+v.fleet[id]+" · "+f.zh+"已购买!");
+ toast(f.ic+" "+L(f.en,f.zh,f.en,f.en,f.en)+" x"+v.fleet[id]+"!");
 }
 function buyUpg2(id){
  var v=V();if(v[id]>=3)return;
  var c=Math.round((id==="turbo"?4000:3000)*Math.pow(2.2,v[id]));if(S.coins<c)return;
  S.coins-=c;v[id]+=1;haptic();save();render();renderPanels();
- toast((id==="turbo"?"🏎️ Turbo Engine":"❄️ Cold Storage")+" LV "+v[id]+" · 升级!");
+ toast((id==="turbo"?L("🏎️ Turbo Engine","🏎️ 涡轮引擎","🏎️ Mesin Turbo","🏎️ Motor Turbo","🏎️ Enjin Turbo"):L("❄️ Cold Storage","❄️ 冷藏仓","❄️ Penyimpanan Dingin","❄️ Almacén Frío","❄️ Penyimpanan Sejuk"))+" LV "+v[id]+"!");
 }
 function buyBranch(id){
  var v=V(),b=BRANCH.filter(function(x){return x.id===id;})[0];if(!b||level(S)<b.lv)return;
@@ -765,12 +767,12 @@ function buyBranch(id){
  if(S.coins<c)return;
  S.coins-=c;v.branches[id]=l+1;v.branchLast=Date.now();
  haptic();save();render();renderPanels();
- toast(b.ic+" "+b.en+" LV "+v.branches[id]+" · "+b.zh+"!");
+ toast(b.ic+" "+L(b.en,b.zh,b.en,b.en,b.en)+" LV "+v.branches[id]+"!");
 }
 function claimBranch(){
  var v=V();accrue();var amt=Math.floor(v.branchBank);if(amt<1)return;
  v.branchBank-=amt;S.coins+=amt;haptic();save();render();renderPanels();
- toast("💰 Branch income +🪙 "+fmt(amt)+" · 分公司收入!");
+ toast(L("💰 Branch income +🪙 "+fmt(amt),"💰 分公司收入 +🪙 "+fmt(amt),"💰 Pendapatan cabang +🪙 "+fmt(amt),"💰 Ingreso de sucursales +🪙 "+fmt(amt),"💰 Pendapatan cawangan +🪙 "+fmt(amt))+"!");
 }
 window.__whRenderPanels=renderPanels;
 renderPanels();render();save();
@@ -944,7 +946,7 @@ dailyEl.addEventListener("click",function(e){
  v.daily.claimed.push(id);b.disabled=true;
  var lvB=level(S);c={id:c.id,type:c.type,goal:c.goal,coin:Math.round(c.coin*prestigeMul()),xp:c.xp};S.coins+=c.coin;S.xp=Math.min(MAX_XP,(S.xp||0)+c.xp);
  haptic();save();render();renderStage();
- toast(level(S)>lvB?"⭐ LEVEL UP! LV "+level(S)+"/999 · 升级!":"Daily contract complete! +🪙 "+fmt(c.coin)+" · XP +"+c.xp+" · 每日合同完成!");
+ toast(level(S)>lvB?L("⭐ LEVEL UP! LV "+level(S)+"/999","⭐ 升级! LV "+level(S)+"/999","⭐ NAIK LEVEL! LV "+level(S)+"/999","⭐ ¡SUBISTE DE NIVEL! NV "+level(S)+"/999","⭐ NAIK TAHAP! LV "+level(S)+"/999"):L("Daily contract complete! +🪙 "+fmt(c.coin)+" · XP +"+c.xp,"每日合同完成! +🪙 "+fmt(c.coin)+" · XP +"+c.xp,"Kontrak harian selesai! +🪙 "+fmt(c.coin)+" · XP +"+c.xp,"¡Contrato diario completo! +🪙 "+fmt(c.coin)+" · XP +"+c.xp,"Kontrak harian siap! +🪙 "+fmt(c.coin)+" · XP +"+c.xp));
 });
 function showGolden(){
  var v=V3(),wh=document.getElementById("wh");if(!wh||document.getElementById("whGolden"))return;
@@ -959,7 +961,7 @@ function showGolden(){
   var coin=Math.round((30+level(S)*6+Math.random()*40)*(1+(level(S)-1)*0.05)*prestigeMul()),xp=5+Math.floor(level(S)/2);
   var lvB=level(S);S.coins+=coin;S.xp=Math.min(MAX_XP,(S.xp||0)+xp);
   b.remove();haptic();pop("Golden +"+fmt(coin));save();render();renderStage();
-  toast(level(S)>lvB?"⭐ LEVEL UP! LV "+level(S)+"/999 · 升级!":"Golden Box! +🪙 "+fmt(coin)+" · XP +"+xp+" · 黄金箱!");
+  toast(level(S)>lvB?L("⭐ LEVEL UP! LV "+level(S)+"/999","⭐ 升级! LV "+level(S)+"/999","⭐ NAIK LEVEL! LV "+level(S)+"/999","⭐ ¡SUBISTE DE NIVEL! NV "+level(S)+"/999","⭐ NAIK TAHAP! LV "+level(S)+"/999"):L("Golden Box! +🪙 "+fmt(coin)+" · XP +"+xp,"黄金箱! +🪙 "+fmt(coin)+" · XP +"+xp,"Kotak Emas! +🪙 "+fmt(coin)+" · XP +"+xp,"¡Caja Dorada! +🪙 "+fmt(coin)+" · XP +"+xp,"Kotak Emas! +🪙 "+fmt(coin)+" · XP +"+xp));
  });
  wh.appendChild(b);
 }
@@ -969,7 +971,7 @@ function maybeGolden(){
  if(Math.random()<0.05||v.golden.packsSince>=70){
   v.golden.x=8+Math.random()*66;v.golden.y=52+Math.random()*72;
   v.golden.activeUntil=now+7000;save();showGolden();
-  toast("Golden Box appeared! Tap it fast · 黄金箱出现，快点击!");
+  toast(L("Golden Box appeared! Tap it fast","黄金箱出现，快点击!","Kotak Emas muncul! Ketuk cepat","¡Caja Dorada! Tócala rápido","Kotak Emas muncul! Ketuk pantas"));
  }
 }
 var packBtn=document.getElementById("packBtn");
@@ -988,7 +990,7 @@ if(shipBtn)shipBtn.addEventListener("click",function(){
    var vv=V3();
    if(vv.special.active&&vv.special.active.type===type){
     vv.special.active=null;vv.special.done+=1;window.__whShipLive=0;vv.special.nextAt=Date.now()+(240000+Math.random()*240000);
-    save();renderStage();toast("Special cargo delivered! Reward x3 · 特殊货物已送达，奖励3倍!");
+    save();renderStage();toast(L("Special cargo delivered! Reward x3","特殊货物已送达，奖励3倍!","Kargo spesial terkirim! Hadiah x3","¡Carga especial entregada! Recompensa x3","Kargo khas dihantar! Ganjaran x3"));
    }
   },1175);
  }
@@ -1006,7 +1008,7 @@ function tick(){
  var v=V3(),now=Date.now();
  if(!v.special.active&&now>=v.special.nextAt){
   v.special.active={type:cargoKeys[Math.floor(Math.random()*cargoKeys.length)],expires:now+600000};
-  save();render();toast("Special Cargo arrived! Reward x3 · 特殊货物到达，奖励3倍!");
+  save();render();toast(L("Special Cargo arrived! Reward x3","特殊货物到达，奖励3倍!","Kargo Spesial tiba! Hadiah x3","¡Carga especial llegó! Recompensa x3","Kargo Khas tiba! Ganjaran x3"));
  }else if(before&&!v.special.active){save();render();}
  if(v.golden.activeUntil&&v.golden.activeUntil<=now){
   v.golden.activeUntil=0;v.golden.nextAt=now+60000;v.golden.packsSince=0;
@@ -1105,7 +1107,7 @@ var gudang=document.getElementById("panel-gudang");
 var badge=document.createElement("div");badge.id="prestigeBadge";
 var lvInfo=document.getElementById("lvInfo");
 if(lvInfo&&lvInfo.parentNode)lvInfo.parentNode.insertBefore(badge,lvInfo.nextSibling);
-var secP=document.createElement("div");secP.className="sec";secP.textContent="⭐ Prestige · 声望";
+var secP=document.createElement("div");secP.className="sec";secP.textContent=L("⭐ Prestige","⭐ 声望","⭐ Prestise","⭐ Prestigio","⭐ Prestij");
 var cardP=document.createElement("div");cardP.className="whCard";
 var rowP=document.createElement("div");rowP.className="row";
 rowP.innerHTML='<span class="ic">⭐</span>';
@@ -1116,15 +1118,15 @@ var tagP=document.createElement("span");tagP.className="tag gold";rowP.appendChi
 cardP.appendChild(rowP);
 var btnP=document.createElement("button");btnP.type="button";btnP.className="whBtn";btnP.id="prestigeBtn";
 cardP.appendChild(btnP);
-var secS=document.createElement("div");secS.className="sec";secS.textContent="🎨 Warehouse Skins · 仓库皮肤";
+var secS=document.createElement("div");secS.className="sec";secS.textContent=L("🎨 Warehouse Skins","🎨 仓库皮肤","🎨 Skin Gudang","🎨 Aspectos de almacén","🎨 Skin Gudang");
 var noteS=document.createElement("div");noteS.className="whNote";
-noteS.textContent="Buy skins with game coins, equip anytime. 用游戏金币购买皮肤，可随时装备。";
+noteS.textContent=L("Buy skins with game coins, equip anytime.","用游戏金币购买皮肤，可随时装备。","Beli skin pakai koin game, pakai kapan saja.","Compra aspectos con monedas, equipa cuando quieras.","Beli skin guna syiling permainan, pakai bila-bila.");
 var grid=document.createElement("div");grid.className="whSkinGrid";
 var skinCards={};
 SKINS.forEach(function(sk){
  var card=document.createElement("div");card.className="whSkinCard";
  var sw=document.createElement("div");sw.className="sw";sw.style.background=sk.sw;card.appendChild(sw);
- var b=document.createElement("b");b.textContent=sk.ic+" "+sk.en+" "+sk.zh;card.appendChild(b);
+ var b=document.createElement("b");b.textContent=sk.ic+" "+L(sk.en,sk.zh,sk.en,sk.en,sk.en);card.appendChild(b);
  var sm=document.createElement("small");card.appendChild(sm);
  var btn=document.createElement("button");btn.type="button";btn.className="whBtn";
  btn.setAttribute("data-skin-btn",sk.id);
@@ -1141,7 +1143,7 @@ function skinAction(sk){
   S.coins-=sk.cost;v.skins.push(sk.id);
  }
  v.skin=sk.id;haptic();save();render();renderV4();
- toast(sk.ic+" Skin equipped: "+sk.en+" · 皮肤已装备 "+sk.zh);
+ toast(sk.ic+" "+L("Skin equipped: "+sk.en,"皮肤已装备 "+sk.zh,"Skin dipakai: "+sk.en,"Aspecto equipado: "+sk.en,"Skin dipakai: "+sk.en));
 }
 var prestigeArm=false,prestigeT=null;
 btnP.onclick=function(){
@@ -1149,7 +1151,7 @@ btnP.onclick=function(){
  if(lv<100||p>=10)return;
  if(!prestigeArm){
   prestigeArm=true;renderV4();
-  toast("⚠️ Prestige resets ALL progress. Tap again to confirm. 声望将重置全部进度，再点一次确认。");
+  toast(L("⚠️ Prestige resets ALL progress. Tap again to confirm.","⚠️ 声望将重置全部进度，再点一次确认。","⚠️ Prestise reset SEMUA progres. Ketuk lagi untuk konfirmasi.","⚠️ Prestigio reinicia TODO el progreso. Toca otra vez para confirmar.","⚠️ Prestij set semula SEMUA kemajuan. Ketuk lagi untuk sahkan."));
   clearTimeout(prestigeT);prestigeT=setTimeout(function(){prestigeArm=false;renderV4();},6000);
   return;
  }
@@ -1159,23 +1161,23 @@ btnP.onclick=function(){
  if(window.__whRenderPanels)window.__whRenderPanels();
  if(window.__whStage2)window.__whStage2.render();
  renderV4();haptic();
- toast("⭐ PRESTIGE "+(p+1)+"! Permanent badge +"+((p+1)*10)+"% coins. 声望徽章永久生效!");
+ toast(L("⭐ PRESTIGE "+(p+1)+"! Permanent badge +"+((p+1)*10)+"% coins.","⭐ 声望 "+(p+1)+"! 徽章永久 +"+((p+1)*10)+"% 金币。","⭐ PRESTISE "+(p+1)+"! Badge permanen +"+((p+1)*10)+"% koin.","⭐ ¡PRESTIGIO "+(p+1)+"! Insignia permanente +"+((p+1)*10)+"% monedas.","⭐ PRESTIJ "+(p+1)+"! Lencana kekal +"+((p+1)*10)+"% syiling."));
 };
 function renderV4(){
  var v=V4(),p=prestigeCount(),lv=level(S);
  document.body.setAttribute("data-skin",v.skin);
- setT2(badge,p>0?"⭐ Prestige badge x"+p+" · +"+(p*10)+"% coins permanent · 声望徽章永久 +"+(p*10)+"% 金币"
-                :"⭐ Prestige unlocks at LV 100 · 声望在100级解锁");
- setT2(titleP,"Prestige 声望 · Badge 徽章 x"+p+"/10");
- setT2(smallP,"Requires LV 100. WARNING: resets coins, level, upgrades, fleet, branches, routes and skins. Keeps permanent badge: +10% coins each. 需要100级。警告：重置金币、等级、升级、车队、分公司、路线和皮肤。保留永久徽章：每枚+10%金币。");
+ setT2(badge,p>0?L("⭐ Prestige badge x"+p+" · +"+(p*10)+"% coins permanent","⭐ 声望徽章 x"+p+" · 永久 +"+(p*10)+"% 金币","⭐ Badge prestise x"+p+" · +"+(p*10)+"% koin permanen","⭐ Insignia de prestigio x"+p+" · +"+(p*10)+"% monedas permanente","⭐ Lencana prestij x"+p+" · +"+(p*10)+"% syiling kekal")
+                :L("⭐ Prestige unlocks at LV 100","⭐ 声望在100级解锁","⭐ Prestise terbuka di LV 100","⭐ Prestigio se desbloquea en NV 100","⭐ Prestij terbuka pada LV 100"));
+ setT2(titleP,L("Prestige · Badge x","声望 · 徽章 x","Prestise · Badge x","Prestigio · Insignia x","Prestij · Lencana x")+p+"/10");
+ setT2(smallP,L("Requires LV 100. WARNING: resets coins, level, upgrades, fleet, branches, routes and skins. Keeps permanent badge: +10% coins each.","需要100级。警告：重置金币、等级、升级、车队、分公司、路线和皮肤。保留永久徽章：每枚+10%金币。","Butuh LV 100. PERINGATAN: reset koin, level, upgrade, armada, cabang, rute dan skin. Badge permanen tetap: +10% koin tiap badge.","Requiere NV 100. AVISO: reinicia monedas, nivel, mejoras, flota, sucursales, rutas y aspectos. Insignia permanente: +10% monedas cada una.","Perlu LV 100. AMARAN: set semula syiling, tahap, naik taraf, armada, cawangan, laluan dan skin. Lencana kekal: +10% syiling setiap satu."));
  setT2(tagP,"+"+(p*10)+"%");
- setT2(btnP,p>=10?"MAX PRESTIGE 已满级":lv<100?"🔒 PRESTIGE LV 100 声望":
-   prestigeArm?"⚠️ TAP AGAIN TO RESET ALL 确认重置全部":"⭐ PRESTIGE NOW 立即声望");
+ setT2(btnP,p>=10?L("MAX PRESTIGE","声望已满级","PRESTISE MAKS","PRESTIGIO MÁX","PRESTIJ MAKS"):lv<100?L("🔒 PRESTIGE LV 100","🔒 声望 LV 100","🔒 PRESTISE LV 100","🔒 PRESTIGIO NV 100","🔒 PRESTIJ LV 100"):
+   prestigeArm?L("⚠️ TAP AGAIN TO RESET ALL","⚠️ 确认重置全部","⚠️ KETUK LAGI RESET SEMUA","⚠️ TOCA OTRA VEZ PARA REINICIAR TODO","⚠️ KETUK LAGI SET SEMULA SEMUA"):L("⭐ PRESTIGE NOW","⭐ 立即声望","⭐ PRESTISE SEKARANG","⭐ PRESTIGIO AHORA","⭐ PRESTIJ SEKARANG"));
  btnP.disabled=(lv<100||p>=10);
  SKINS.forEach(function(sk){
   var c=skinCards[sk.id],owned=v.skins.indexOf(sk.id)>=0,equipped=v.skin===sk.id;
-  setT2(c.small,equipped?"Equipped 已装备":owned?"Owned 已拥有":"Cost 价格 🪙 "+fmt(sk.cost));
-  setT2(c.btn,equipped?"EQUIPPED 已装备":owned?"EQUIP 装备":"BUY 购买 · 🪙 "+fmt(sk.cost));
+  setT2(c.small,equipped?L("Equipped","已装备","Dipakai","Equipado","Dipakai"):owned?L("Owned","已拥有","Dimiliki","Obtenido","Dimiliki"):L("Cost 🪙 ","价格 🪙 ","Harga 🪙 ","Costo 🪙 ","Harga 🪙 ")+fmt(sk.cost));
+  setT2(c.btn,equipped?L("EQUIPPED","已装备","DIPAKAI","EQUIPADO","DIPAKAI"):owned?L("EQUIP","装备","PAKAI","EQUIPAR","PAKAI"):L("BUY","购买","BELI","COMPRAR","BELI")+" · 🪙 "+fmt(sk.cost));
   c.btn.disabled=equipped||(!owned&&S.coins<sk.cost);
  });
 }
