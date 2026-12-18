@@ -468,7 +468,7 @@ async function spinOnce(isFS){
   if(total>0){sndWin(total>=15*bet);
     const b=lsGet("best-"+GAMEID,null);
     if(!b||total>b.amount){lsSet("best-"+GAMEID,{amount:total,mult:Math.round(total/bet*10)/10,
-      date:new Date().toISOString().slice(0,10)});showBest();}
+      date:(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})()});showBest();}
     msg("WIN "+fmt(total)+" "+CUR+"! "+det.slice(0,3).join(" · "));
   }else if(!isFS)msg("No win - spin again! 再来一次！");
   updatePanel();
@@ -539,14 +539,14 @@ $("depBtn").onclick=()=>$("depModal").classList.add("show");
 $("depNo").onclick=()=>$("depModal").classList.remove("show");
 $("depYes").onclick=()=>{balance+=1000000;$("depModal").classList.remove("show");
   msg("FREE DEPOSIT +1,000,000 "+CUR+"!");sndWin(false);updatePanel();};
-function dailyState(){const today=new Date().toISOString().slice(0,10);
+function dailyState(){const today=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
   return lsGet("daily-"+GAMEID,"")===today}
 function dailyBtnUpdate(){const b=$("dailyBtn");
   if(dailyState()){b.disabled=true;b.innerHTML="DAILY BONUS<br>come back tomorrow"}
   else{b.disabled=false;b.innerHTML="DAILY BONUS<br>每日奖励"}}
 $("dailyBtn").onclick=()=>{if(dailyState())return;
   const prize=[5000,10000,15000,25000,50000][Math.floor(Math.random()*5)];
-  balance+=prize;lsSet("daily-"+GAMEID,new Date().toISOString().slice(0,10));
+  balance+=prize;lsSet("daily-"+GAMEID,(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})());
   msg("DAILY BONUS +"+fmt(prize)+" "+CUR+"!");sndWin(false);updatePanel();dailyBtnUpdate();};
 const shareGame=(kind)=>{
   const brand=CUR==="ZRO"?"zeronom":"catsniper";
