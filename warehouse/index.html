@@ -201,6 +201,8 @@ function fmt(n){n=Number(n);if(!isFinite(n))return "0";n=Math.floor(n);
 var $=function(id){return document.getElementById(id);};
 /* only write text when the raw value changed: avoids MutationObserver/lang churn every tick */
 function setTxt(el,txt){if(el&&el.__rawTxt!==txt){el.__rawTxt=txt;el.textContent=txt;}}
+function whLang(){try{var l=(localStorage.getItem("zro-lang")||"en").toLowerCase();return ["en","zh","id","es","ms"].indexOf(l)>=0?l:"en";}catch(e){return "en";}}
+function L(en,zh,id,es,ms){var l=whLang();return l==="zh"?zh:l==="id"?id:l==="es"?es:l==="ms"?ms:en;}
 var toastT=null;
 function toast(msg){var t=$("toast");t.textContent=msg;t.className="toast show";clearTimeout(toastT);toastT=setTimeout(function(){t.className="toast";},4200);}
 function haptic(){try{var tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");else if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
@@ -219,12 +221,12 @@ function render(){
  setTxt($("coins"),"🪙 "+fmt(S.coins));
  setTxt($("packed"),"📦 "+fmt(S.packed));
  setTxt($("deliv"),"🚚 "+fmt(S.deliveries));
- setTxt($("orderDesc"),"Ship "+need+" boxes to "+d[0]+" · 运送"+need+"箱到"+d[1]+" · Reward 奖励 🪙 "+fmt(rew));
+ setTxt($("orderDesc"),L("Ship "+need+" boxes to "+d[0]+" · Reward 🪙 "+fmt(rew),"运送"+need+"箱到"+d[1]+" · 奖励 🪙 "+fmt(rew),"Kirim "+need+" box ke "+d[0]+" · Hadiah 🪙 "+fmt(rew),"Envía "+need+" cajas a "+d[0]+" · Recompensa 🪙 "+fmt(rew),"Hantar "+need+" kotak ke "+d[0]+" · Ganjaran 🪙 "+fmt(rew)));
  var have=Math.min(S.packed,need);
  $("ofill").style.width=(have/need*100)+"%";
- setTxt($("orderProg"),fmt(have)+" / "+need+" boxes packed 已打包"+(S.packed>=need?" · Ready to ship! 可以发货了!":""));
+ setTxt($("orderProg"),fmt(have)+" / "+need+L(" boxes packed"," 箱已打包"," box terpacking"," cajas empacadas"," kotak dibungkus")+(S.packed>=need?L(" · Ready to ship!"," · 可以发货了!"," · Siap kirim!"," · ¡Listo para enviar!"," · Sedia dihantar!"):""));
  $("shipBtn").disabled=S.packed<need||shipping;
- setTxt($("packSub"),"打包 +"+packPower()+(autoRate()>0?" · auto 自动 +"+autoRate()+"/s":""));
+ setTxt($("packSub"),L("Pack +","打包 +","Packing +","Empacar +","Bungkus +")+packPower()+(autoRate()>0?L(" · auto +"," · 自动 +"," · otomatis +"," · auto +"," · auto +")+autoRate()+"/s":""));
  var bx="",n=Math.min(Math.floor(S.packed),12);
  if($("boxes").dataset.sig!==String(n)){$("boxes").dataset.sig=String(n);
  for(var i=0;i<n;i++)bx+='<div class="bx"></div>';
@@ -240,25 +242,37 @@ function render(){
  $("crew").innerHTML=ch;
  var crewTag="👷 x"+nWork+" · 🏗️ x"+nFork+" · LV "+lv+"/"+MAX_LEVEL;
  if($("crewtag").textContent!==crewTag)$("crewtag").textContent=crewTag;}
- var upgSig=UPGS.map(function(u){return S.up[u.id]+":"+(S.coins>=cost(u)?1:0);}).join("|");
- if($("upg").dataset.sig!==upgSig){$("upg").dataset.sig=upgSig;
- var uh="";
+ /* upgrade cards built once, updated in place: buying one never rebuilds/flickers the other three */
+ if(!window.__upgCards){
+  window.__upgCards={};var uh="";
+  UPGS.forEach(function(u){uh+='<button class="card" data-up="'+u.id+'"><span class="ic">'+u.ic+'</span><b></b><small></small><span class="cost"></span></button>';});
+  $("upg").innerHTML=uh;
+  Array.prototype.forEach.call($("upg").querySelectorAll("[data-up]"),function(b){
+   window.__upgCards[b.getAttribute("data-up")]={btn:b,name:b.querySelector("b"),desc:b.querySelector("small"),cost:b.querySelector(".cost")};
+   b.addEventListener("click",function(){buy(b.getAttribute("data-up"));});
+  });
+ }
+ var UPN={worker:["Workers","工人","Pekerja","Trabajadores","Pekerja"],forklift:["Forklift","叉车","Forklift","Carretilla","Forklift"],truck:["Trucks","卡车","Truk","Camiones","Trak"],warehouse:["Warehouse","仓库","Gudang","Almacén","Gudang"]};
+ var UPD={worker:["+1 box/sec auto pack","+1箱/秒自动打包","+1 box/dtk packing otomatis","+1 caja/s empaque auto","+1 kotak/sa bungkus auto"],forklift:["+1 box per tap","每次点击+1箱","+1 box per ketuk","+1 caja por toque","+1 kotak setiap ketuk"],truck:["+25% order reward","订单奖励+25%","Hadiah order +25%","Recompensa de pedido +25%","Ganjaran pesanan +25%"],warehouse:["+50% reward, bigger orders","奖励+50%，订单更大","Hadiah +50%, order lebih besar","Recompensa +50%, pedidos más grandes","Ganjaran +50%, pesanan lebih besar"]};
  UPGS.forEach(function(u){
-  var c=cost(u);
-  uh+='<button class="card" data-up="'+u.id+'" '+(S.coins<c?"disabled":"")+'><span class="ic">'+u.ic+'</span><b>'+u.en+" "+u.zh+" · LV "+S.up[u.id]+'</b><small>'+u.desc+'</small><span class="cost">🪙 '+fmt(c)+'</span></button>';
+  var c=cost(u),el=window.__upgCards[u.id];if(!el)return;
+  var nm=UPN[u.id],ds=UPD[u.id];
+  setTxt(el.name,L(nm[0],nm[1],nm[2],nm[3],nm[4])+" · LV "+S.up[u.id]);
+  setTxt(el.desc,L(ds[0],ds[1],ds[2],ds[3],ds[4]));
+  setTxt(el.cost,"🪙 "+fmt(c));
+  var dis=S.coins<c;if(el.btn.disabled!==dis)el.btn.disabled=dis;
  });
- $("upg").innerHTML=uh;
- Array.prototype.forEach.call(document.querySelectorAll("[data-up]"),function(b){
-  b.addEventListener("click",function(){buy(b.getAttribute("data-up"));});
- });}
- var misSig=MIS.map(function(m){return Math.min(m.cur(S),m.goal);}).join("|");
- if($("missions").dataset.sig!==misSig){$("missions").dataset.sig=misSig;
- var mh="";
- MIS.forEach(function(m){
-  var c=Math.min(m.cur(S),m.goal),ok=c>=m.goal;
-  mh+='<div class="mis'+(ok?" ok":"")+'"><div class="ic">'+m.ic+'</div><small>'+m.en+"<br>"+m.zh+"<br>"+fmt(c)+"/"+m.goal+(ok?" ✓":"")+"</small></div>";
+ if(!window.__misCards){
+  window.__misCards=[];var mh="";
+  MIS.forEach(function(m){mh+='<div class="mis"><div class="ic">'+m.ic+'</div><small></small></div>';});
+  $("missions").innerHTML=mh;
+  Array.prototype.forEach.call($("missions").children,function(el){window.__misCards.push({box:el,small:el.querySelector("small")});});
+ }
+ MIS.forEach(function(m,i){
+  var c=Math.min(m.cur(S),m.goal),ok=c>=m.goal,el=window.__misCards[i];if(!el)return;
+  var cls="mis"+(ok?" ok":"");if(el.box.className!==cls)el.box.className=cls;
+  setTxt(el.small,(whLang()==="zh"?m.zh:m.en)+" "+fmt(c)+"/"+m.goal+(ok?" ✓":""));
  });
- $("missions").innerHTML=mh;}
 }
 function pop(txt){
  var p=document.createElement("div");p.className="pop";p.textContent=txt;
@@ -873,10 +887,10 @@ Array.prototype.forEach.call(document.querySelectorAll(".sec"),function(el){if(!
 if(upgSec&&upgSec.parentNode)upgSec.parentNode.insertBefore(dailyEl,upgSec);
 else if(orderEl&&orderEl.parentNode)orderEl.parentNode.appendChild(dailyEl);
 function contractLabel(c){
- if(c.type==="pack")return "Pack "+c.goal+" boxes · 打包"+c.goal+"箱";
- if(c.type==="ship")return "Ship "+c.goal+" orders · 发货"+c.goal+"单";
- if(c.type==="route")return "Claim "+c.goal+" route rewards · 领取"+c.goal+"次路线奖励";
- return "Claim "+c.goal+" rewards · 领取"+c.goal+"次奖励";
+ if(c.type==="pack")return L("Pack "+c.goal+" boxes","打包"+c.goal+"箱","Packing "+c.goal+" box","Empaca "+c.goal+" cajas","Bungkus "+c.goal+" kotak");
+ if(c.type==="ship")return L("Ship "+c.goal+" orders","发货"+c.goal+"单","Kirim "+c.goal+" order","Envía "+c.goal+" pedidos","Hantar "+c.goal+" pesanan");
+ if(c.type==="route")return L("Claim "+c.goal+" route rewards","领取"+c.goal+"次路线奖励","Klaim "+c.goal+" hadiah rute","Reclama "+c.goal+" recompensas de ruta","Tuntut "+c.goal+" ganjaran laluan");
+ return L("Claim "+c.goal+" rewards","领取"+c.goal+"次奖励","Klaim "+c.goal+" hadiah","Reclama "+c.goal+" recompensas","Tuntut "+c.goal+" ganjaran");
 }
 var lastDailySig="",lastSpecialSig="",dailyCards={};
 function renderStage(){
@@ -885,7 +899,7 @@ function renderStage(){
  var sig=v.daily.date+"|"+v.daily.contracts.map(function(c){return c.id+":"+c.goal;}).join(",");
  if(sig!==lastDailySig){
   lastDailySig=sig;dailyCards={};
-  var h='<div class="sec">Daily Contracts · 每日合同</div><div class="whNote">New contracts every day · 每日更新</div><div class="whDailyGrid">';
+  var h='<div class="sec">'+L("Daily Contracts","每日合同","Kontrak Harian","Contratos diarios","Kontrak Harian")+'</div><div class="whNote">'+L("New contracts every day","每日更新","Kontrak baru setiap hari","Contratos nuevos cada día","Kontrak baharu setiap hari")+'</div><div class="whDailyGrid">';
   v.daily.contracts.forEach(function(c){
    h+='<div class="whDailyCard" data-daily-card="'+c.id+'"><div class="row"><div><b>'+contractLabel(c)+'</b><small></small></div>'+
     '<button type="button" class="claim" data-daily-claim="'+c.id+'"></button></div>'+
@@ -900,9 +914,9 @@ function renderStage(){
  v.daily.contracts.forEach(function(c){
   var el=dailyCards[c.id];if(!el)return;
   var cur=Math.min(v.daily.prog[c.type]||0,c.goal),done=cur>=c.goal,claimed=v.daily.claimed.indexOf(c.id)>=0;
-  var txt=fmt(cur)+" / "+c.goal+" · Reward 奖励 🪙 "+fmt(Math.round(c.coin*prestigeMul()))+" · XP +"+c.xp;
+  var txt=fmt(cur)+" / "+c.goal+L(" · Reward 🪙 "," · 奖励 🪙 "," · Hadiah 🪙 "," · Recompensa 🪙 "," · Ganjaran 🪙 ")+fmt(Math.round(c.coin*prestigeMul()))+" · XP +"+c.xp;
   if(el.small.__raw!==txt){el.small.__raw=txt;el.small.textContent=txt;}
-  var bt=claimed?"CLAIMED 已领取":"CLAIM 领取";
+  var bt=claimed?L("CLAIMED","已领取","SUDAH DIKLAIM","RECLAMADO","SUDAH DITUNTUT"):L("CLAIM","领取","KLAIM","RECLAMAR","TUNTUT");
   if(el.btn.__raw!==bt){el.btn.__raw=bt;el.btn.textContent=bt;}
   var dis=!done||claimed;if(el.btn.disabled!==dis)el.btn.disabled=dis;
   var w=Math.min(100,cur/c.goal*100)+"%";if(el.bar.__w!==w){el.bar.__w=w;el.bar.style.width=w;}
@@ -913,10 +927,10 @@ function renderStage(){
   lastSpecialSig=ssig;
   if(a&&CARGO[a.type]){
    specialEl.className="on";
-   specialEl.innerHTML='<div class="row">'+CARGO[a.type].svg+'<div><b>Special Cargo: '+CARGO[a.type].en+' · 特殊货物 '+CARGO[a.type].zh+'</b><small>Ship this order for reward x3 · 发货奖励3倍 · <span id="whSpecialTimer"></span></small></div></div>';
+   specialEl.innerHTML='<div class="row">'+CARGO[a.type].svg+'<div><b>'+L("Special Cargo: "+CARGO[a.type].en,"特殊货物 "+CARGO[a.type].zh,"Kargo Spesial: "+CARGO[a.type].en,"Carga especial: "+CARGO[a.type].en,"Kargo Khas: "+CARGO[a.type].en)+'</b><small>'+L("Ship this order for reward x3","发货奖励3倍","Kirim order ini hadiah x3","Envía este pedido recompensa x3","Hantar pesanan ini ganjaran x3")+' · <span id="whSpecialTimer"></span></small></div></div>';
   }else{specialEl.className="";specialEl.innerHTML="";}
  }
- if(a){var t=document.getElementById("whSpecialTimer");if(t){var s=Math.max(0,Math.ceil((a.expires-now)/1000));var txt=" · expires in "+Math.floor(s/60)+"m "+(s%60)+"s · 剩余"+Math.floor(s/60)+"分"+(s%60)+"秒";if(t.textContent!==txt)t.textContent=txt;}}
+ if(a){var t=document.getElementById("whSpecialTimer");if(t){var s=Math.max(0,Math.ceil((a.expires-now)/1000));var txt=L(" · expires in "," · 剩余"," · berakhir dalam "," · vence en "," · tamat dalam ")+Math.floor(s/60)+"m "+(s%60)+"s";if(t.textContent!==txt)t.textContent=txt;}}
 }
 function progress(type,n){
  var v=V3();v.daily.prog[type]=(v.daily.prog[type]||0)+n;save();renderStage();
