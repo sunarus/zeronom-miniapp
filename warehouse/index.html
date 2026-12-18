@@ -208,16 +208,22 @@ function render(){
  $("shipBtn").disabled=S.packed<need||shipping;
  $("packSub").textContent="打包 +"+packPower()+(autoRate()>0?" · auto 自动 +"+autoRate()+"/s":"");
  var bx="",n=Math.min(Math.floor(S.packed),12);
+ if($("boxes").dataset.sig!==String(n)){$("boxes").dataset.sig=String(n);
  for(var i=0;i<n;i++)bx+='<div class="bx"></div>';
- $("boxes").innerHTML=bx;
+ $("boxes").innerHTML=bx;}
  /* crew grows every level: +1 worker per LV, forklift from LV2, upgrades add more */
  var nWork=Math.min(1+(lv-1)+S.up.worker,8);
  var nFork=Math.min((lv>=2?1:0)+S.up.forklift,4);
+ var crewSig=nWork+"|"+nFork+"|"+lv;
+ if($("crew").dataset.sig!==crewSig){$("crew").dataset.sig=crewSig;
  var ch="";
  for(var w=0;w<nWork;w++)ch+='<span class="worker" style="left:'+(1+(w%4)*12)+'%;bottom:'+(w>=4?38:0)+'px;animation-delay:'+(w*0.17)+'s">👷<i>📦</i></span>';
  for(var f=0;f<nFork;f++)ch+='<span class="forklift" style="left:'+[44,58,72,82][f]+'%;animation-delay:'+(f*1.3)+'s"><span class="cab"></span><span class="body"></span><span class="mast"></span><span class="fork"></span><span class="load"></span><span class="wheel" style="left:4px"></span><span class="wheel" style="left:26px"></span></span>';
  $("crew").innerHTML=ch;
- $("crewtag").textContent="👷 x"+nWork+" · 🏗️ x"+nFork+" · LV "+lv+"/"+MAX_LEVEL;
+ var crewTag="👷 x"+nWork+" · 🏗️ x"+nFork+" · LV "+lv+"/"+MAX_LEVEL;
+ if($("crewtag").textContent!==crewTag)$("crewtag").textContent=crewTag;}
+ var upgSig=UPGS.map(function(u){return S.up[u.id]+":"+(S.coins>=cost(u)?1:0);}).join("|");
+ if($("upg").dataset.sig!==upgSig){$("upg").dataset.sig=upgSig;
  var uh="";
  UPGS.forEach(function(u){
   var c=cost(u);
@@ -226,13 +232,15 @@ function render(){
  $("upg").innerHTML=uh;
  Array.prototype.forEach.call(document.querySelectorAll("[data-up]"),function(b){
   b.addEventListener("click",function(){buy(b.getAttribute("data-up"));});
- });
+ });}
+ var misSig=MIS.map(function(m){return Math.min(m.cur(S),m.goal);}).join("|");
+ if($("missions").dataset.sig!==misSig){$("missions").dataset.sig=misSig;
  var mh="";
  MIS.forEach(function(m){
   var c=Math.min(m.cur(S),m.goal),ok=c>=m.goal;
   mh+='<div class="mis'+(ok?" ok":"")+'"><div class="ic">'+m.ic+'</div><small>'+m.en+"<br>"+m.zh+"<br>"+fmt(c)+"/"+m.goal+(ok?" ✓":"")+"</small></div>";
  });
- $("missions").innerHTML=mh;
+ $("missions").innerHTML=mh;}
 }
 function pop(txt){
  var p=document.createElement("div");p.className="pop";p.textContent=txt;
@@ -604,4 +612,218 @@ setInterval(function(){
 },1000);
 })();
 </script>
-<script src="../lang.js?v=7"></script><!-- ZRO-LANG --></body></html>
+<!-- WAREHOUSE-STAGE2 Daily Contracts + Special Cargo + Golden Box -->
+<style>
+.crewtag{transform:translateZ(0);backface-visibility:hidden;contain:paint}
+#whDaily{margin-top:14px}
+.whDailyGrid{display:grid;grid-template-columns:1fr;gap:8px}
+.whDailyCard{background:#122a47;border:1.5px solid #24507e;border-radius:14px;padding:10px 12px}
+.whDailyCard .row{display:flex;align-items:center;gap:10px}
+.whDailyCard b{font-size:14px}.whDailyCard small{color:#9fb8d4;display:block;font-size:12px;line-height:1.4}
+.whDailyCard .claim{margin-left:auto;flex:none;padding:10px 14px;border-radius:12px;background:linear-gradient(180deg,#ffe98a,#ffb52e);color:#4a2400;font-size:13px}
+.whDailyCard .claim:disabled{background:#334155;color:#cbd5e1}
+.whDailyBar{height:8px;background:#0b1e35;border-radius:99px;overflow:hidden;margin-top:8px}
+.whDailyBar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#f5b301)}
+#whSpecial{display:none;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(90deg,#7c2d12,#b45309);color:#fff;border:1.5px solid #fbbf24}
+#whSpecial.on{display:block}
+#whSpecial .row{display:flex;align-items:center;gap:10px}
+#whSpecial svg{flex:none}
+#whSpecial b{font-size:15px}#whSpecial small{display:block;color:#fde68a;font-size:12px;line-height:1.4}
+#whGolden{position:absolute;z-index:6;width:58px;height:58px;padding:0;border-radius:14px;background:linear-gradient(180deg,#fff3a6,#f5b301 60%,#d97706);border:3px solid #fff7cc;box-shadow:0 0 18px rgba(245,179,1,.95),0 6px 10px rgba(0,0,0,.45);color:#713f00;font-size:11px;line-height:1.1;animation:whGoldenPulse .55s ease-in-out infinite alternate;transform:translateZ(0)}
+#whGolden svg{display:block;margin:2px auto 0}
+@keyframes whGoldenPulse{from{transform:scale(1)}to{transform:scale(1.1)}}
+@media(min-width:640px){.whDailyGrid{grid-template-columns:repeat(3,1fr)}.whDailyCard .row{flex-wrap:wrap}.whDailyCard .claim{margin-left:0;width:100%}}
+</style>
+<script>
+(function(){
+"use strict";
+/* Stage 2 is additive only: S.v3 is a new field, old fields are never lowered or reset. */
+function num(x,d){x=Number(x);return isFinite(x)?x:d;}
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function dayNum(){var d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/86400000);}
+try{
+ var rawBefore=localStorage.getItem(KEY);
+ if(rawBefore&&!localStorage.getItem(KEY+"-pre-stage2-v1"))localStorage.setItem(KEY+"-pre-stage2-v1",rawBefore);
+}catch(e){}
+function makeContracts(){
+ var lv=level(S),dn=dayNum(),tier=Math.min(10,Math.floor(lv/10));
+ var pool=[
+  {id:"pack",type:"pack",goal:80+tier*40+(dn%3)*20,coin:180+lv*8,xp:25+tier*5},
+  {id:"ship",type:"ship",goal:3+(dn%2),coin:260+lv*10,xp:35+tier*5},
+  {id:"route",type:"route",goal:1+(dn%3===0?1:0),coin:300+lv*10,xp:40+tier*5},
+  {id:"claim",type:"claim",goal:2,coin:220+lv*8,xp:30+tier*5}
+ ];
+ var combos=[[0,1,2],[0,3,1],[2,0,3],[1,0,3],[0,2,1],[3,0,2]];
+ return combos[((dn%combos.length)+combos.length)%combos.length].map(function(i){return pool[i];});
+}
+function v3def(){return{daily:{date:todayKey(),contracts:makeContracts(),prog:{pack:0,ship:0,route:0,claim:0},claimed:[]},
+ special:{nextAt:Date.now()+60000,active:null,done:0},
+ golden:{nextAt:0,packsSince:0,date:todayKey(),count:0,total:0,activeUntil:0,x:40,y:70}};}
+function V3(){
+ if(!S.v3||typeof S.v3!=="object"||Array.isArray(S.v3))S.v3=v3def();
+ var v=S.v3,d=v3def();
+ if(!v.daily||typeof v.daily!=="object")v.daily=d.daily;
+ if(v.daily.date!==todayKey()||!Array.isArray(v.daily.contracts)||v.daily.contracts.length!==3){
+   v.daily={date:todayKey(),contracts:makeContracts(),prog:{pack:0,ship:0,route:0,claim:0},claimed:[]};
+ }
+ if(!v.daily.prog||typeof v.daily.prog!=="object")v.daily.prog={pack:0,ship:0,route:0,claim:0};
+ ["pack","ship","route","claim"].forEach(function(k){v.daily.prog[k]=Math.max(0,Math.floor(num(v.daily.prog[k],0)));});
+ if(!Array.isArray(v.daily.claimed))v.daily.claimed=[];
+ v.daily.claimed=v.daily.claimed.filter(function(x){return typeof x==="string";}).slice(0,3);
+ v.daily.contracts=v.daily.contracts.filter(function(c){return c&&c.id&&c.type&&num(c.goal,0)>0;}).slice(0,3);
+ if(v.daily.contracts.length!==3){v.daily.contracts=makeContracts();v.daily.claimed=[];}
+ if(!v.special||typeof v.special!=="object")v.special=d.special;
+ v.special.nextAt=num(v.special.nextAt,Date.now()+60000);
+ v.special.done=Math.max(0,Math.floor(num(v.special.done,0)));
+ if(v.special.active&&(!v.special.active.type||num(v.special.active.expires,0)<=Date.now())){
+   v.special.active=null;v.special.nextAt=Math.min(v.special.nextAt,Date.now()+90000);
+ }
+ if(!v.golden||typeof v.golden!=="object")v.golden=d.golden;
+ v.golden.nextAt=num(v.golden.nextAt,0);
+ v.golden.packsSince=Math.max(0,Math.floor(num(v.golden.packsSince,0)));
+ v.golden.total=Math.max(0,Math.floor(num(v.golden.total,0)));
+ v.golden.activeUntil=num(v.golden.activeUntil,0);
+ v.golden.x=Math.min(78,Math.max(4,num(v.golden.x,40)));
+ v.golden.y=Math.min(130,Math.max(48,num(v.golden.y,70)));
+ if(v.golden.date!==todayKey()){v.golden.date=todayKey();v.golden.count=0;}
+ v.golden.count=Math.max(0,Math.floor(num(v.golden.count,0)));
+ return v;
+}
+V3();
+var CARGO={
+ frozen:{en:"Frozen",zh:"冷冻货",svg:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3"/></svg>'},
+ fragile:{en:"Fragile",zh:"易碎品",svg:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fecaca" stroke-width="2" stroke-linecap="round"><path d="M6 3h12l-1 7a5 5 0 0 1-10 0L6 3zM12 15v6M8 21h8"/></svg>'},
+ medicine:{en:"Medicine",zh:"药品",svg:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#bbf7d0" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>'},
+ electronics:{en:"Electronics",zh:"电子产品",svg:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ddd6fe" stroke-width="2" stroke-linecap="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V3M14 7V3M10 21v-4M14 21v-4M7 10H3M7 14H3M21 10h-4M21 14h-4"/></svg>'}
+};
+var cargoKeys=Object.keys(CARGO);
+/* Special cargo pays 3x on the current order while active. */
+var baseOrderReward=orderReward;
+orderReward=function(){var v=V3();var r=baseOrderReward();return v.special.active?r*3:r;};
+/* DOM */
+var orderEl=document.querySelector(".order");
+var specialEl=document.createElement("div");specialEl.id="whSpecial";
+if(orderEl)orderEl.insertBefore(specialEl,orderEl.firstChild);
+var dailyEl=document.createElement("div");dailyEl.id="whDaily";
+var upgSec=null;
+Array.prototype.forEach.call(document.querySelectorAll(".sec"),function(el){if(!upgSec&&/Upgrades/.test(el.textContent))upgSec=el;});
+if(upgSec&&upgSec.parentNode)upgSec.parentNode.insertBefore(dailyEl,upgSec);
+else if(orderEl&&orderEl.parentNode)orderEl.parentNode.appendChild(dailyEl);
+function contractLabel(c){
+ if(c.type==="pack")return "Pack "+c.goal+" boxes · 打包"+c.goal+"箱";
+ if(c.type==="ship")return "Ship "+c.goal+" orders · 发货"+c.goal+"单";
+ if(c.type==="route")return "Claim "+c.goal+" route rewards · 领取"+c.goal+"次路线奖励";
+ return "Claim "+c.goal+" rewards · 领取"+c.goal+"次奖励";
+}
+var lastDailySig="",lastSpecialSig="";
+function renderStage(){
+ var v=V3(),now=Date.now();
+ var sig=JSON.stringify([v.daily.date,v.daily.contracts,v.daily.prog,v.daily.claimed]);
+ if(sig!==lastDailySig){
+  lastDailySig=sig;
+  var h='<div class="sec">Daily Contracts · 每日合同</div><div class="whNote">New contracts every day · 每日更新</div><div class="whDailyGrid">';
+  v.daily.contracts.forEach(function(c){
+   var cur=Math.min(v.daily.prog[c.type]||0,c.goal),done=cur>=c.goal,claimed=v.daily.claimed.indexOf(c.id)>=0;
+   h+='<div class="whDailyCard"><div class="row"><div><b>'+contractLabel(c)+'</b><small>'+fmt(cur)+" / "+c.goal+" · Reward 奖励 🪙 "+fmt(c.coin)+" · XP +"+c.xp+'</small></div>'+
+    '<button type="button" class="claim" data-daily-claim="'+c.id+'"'+((!done||claimed)?" disabled":"")+">"+(claimed?"CLAIMED 已领取":"CLAIM 领取")+"</button></div>"+
+    '<div class="whDailyBar"><i style="width:'+Math.min(100,cur/c.goal*100)+'%"></i></div></div>';
+  });
+  dailyEl.innerHTML=h+"</div>";
+ }
+ var a=v.special.active;
+ var ssig=a?a.type+":"+a.expires:"none";
+ if(ssig!==lastSpecialSig){
+  lastSpecialSig=ssig;
+  if(a&&CARGO[a.type]){
+   specialEl.className="on";
+   specialEl.innerHTML='<div class="row">'+CARGO[a.type].svg+'<div><b>Special Cargo: '+CARGO[a.type].en+' · 特殊货物 '+CARGO[a.type].zh+'</b><small>Ship this order for reward x3 · 发货奖励3倍 · <span id="whSpecialTimer"></span></small></div></div>';
+  }else{specialEl.className="";specialEl.innerHTML="";}
+ }
+ if(a){var t=document.getElementById("whSpecialTimer");if(t){var s=Math.max(0,Math.ceil((a.expires-now)/1000));var txt=" · expires in "+Math.floor(s/60)+"m "+(s%60)+"s · 剩余"+Math.floor(s/60)+"分"+(s%60)+"秒";if(t.textContent!==txt)t.textContent=txt;}}
+}
+function progress(type,n){
+ var v=V3();v.daily.prog[type]=(v.daily.prog[type]||0)+n;save();renderStage();
+}
+dailyEl.addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest("[data-daily-claim]"):null;if(!b||b.disabled)return;
+ var v=V3(),id=b.getAttribute("data-daily-claim");
+ var c=null;v.daily.contracts.forEach(function(x){if(x.id===id)c=x;});
+ if(!c||v.daily.claimed.indexOf(id)>=0)return;
+ if((v.daily.prog[c.type]||0)<c.goal)return;
+ v.daily.claimed.push(id);b.disabled=true;
+ var lvB=level(S);S.coins+=c.coin;S.xp=Math.min(MAX_XP,(S.xp||0)+c.xp);
+ haptic();save();render();renderStage();
+ toast(level(S)>lvB?"⭐ LEVEL UP! LV "+level(S)+"/999 · 升级!":"Daily contract complete! +🪙 "+fmt(c.coin)+" · XP +"+c.xp+" · 每日合同完成!");
+});
+function showGolden(){
+ var v=V3(),wh=document.getElementById("wh");if(!wh||document.getElementById("whGolden"))return;
+ var b=document.createElement("button");b.type="button";b.id="whGolden";
+ b.setAttribute("aria-label","Golden Box");
+ b.style.left=v.golden.x+"%";b.style.top=v.golden.y+"px";
+ b.innerHTML='<svg width="30" height="26" viewBox="0 0 30 26"><rect x="3" y="8" width="24" height="15" rx="2" fill="#b45309"/><rect x="1" y="4" width="28" height="7" rx="2" fill="#92400e"/><rect x="13" y="4" width="4" height="19" fill="#fde68a"/></svg>Golden Box';
+ b.addEventListener("click",function(){
+  var vv=V3();if(vv.golden.activeUntil<=Date.now()){b.remove();return;}
+  vv.golden.activeUntil=0;vv.golden.nextAt=Date.now()+90000;vv.golden.packsSince=0;
+  vv.golden.count+=1;vv.golden.total+=1;
+  var coin=Math.round(30+level(S)*6+Math.random()*40),xp=5+Math.floor(level(S)/2);
+  var lvB=level(S);S.coins+=coin;S.xp=Math.min(MAX_XP,(S.xp||0)+xp);
+  b.remove();haptic();pop("Golden +"+fmt(coin));save();render();renderStage();
+  toast(level(S)>lvB?"⭐ LEVEL UP! LV "+level(S)+"/999 · 升级!":"Golden Box! +🪙 "+fmt(coin)+" · XP +"+xp+" · 黄金箱!");
+ });
+ wh.appendChild(b);
+}
+function maybeGolden(){
+ var v=V3(),now=Date.now();
+ if(document.getElementById("whGolden")||now<v.golden.nextAt||v.golden.count>=20)return;
+ if(Math.random()<0.05||v.golden.packsSince>=70){
+  v.golden.x=8+Math.random()*66;v.golden.y=52+Math.random()*72;
+  v.golden.activeUntil=now+7000;save();showGolden();
+  toast("Golden Box appeared! Tap it fast · 黄金箱出现，快点击!");
+ }
+}
+var packBtn=document.getElementById("packBtn");
+if(packBtn)packBtn.addEventListener("click",function(){
+ var v=V3();v.golden.packsSince+=1;progress("pack",packPower());maybeGolden();
+});
+var shipBtn=document.getElementById("shipBtn");
+if(shipBtn)shipBtn.addEventListener("click",function(){
+ if(S.packed<orderNeed())return;
+ progress("ship",1);
+ var v=V3();
+ if(v.special.active){
+  var type=v.special.active.type;
+  setTimeout(function(){
+   var vv=V3();
+   if(vv.special.active&&vv.special.active.type===type){
+    vv.special.active=null;vv.special.done+=1;vv.special.nextAt=Date.now()+(240000+Math.random()*240000);
+    save();renderStage();toast("Special cargo delivered! Reward x3 · 特殊货物已送达，奖励3倍!");
+   }
+  },1300);
+ }
+});
+document.addEventListener("click",function(e){
+ if(!e.target.closest)return;
+ var rc=e.target.closest("[data-claim]"),bc=e.target.closest("[data-branch-claim]");
+ if(rc&&!rc.disabled){progress("route",1);progress("claim",1);}
+ else if(bc&&!bc.disabled){progress("claim",1);}
+},true);
+function tick(){
+ var before=!!V3().special.active;
+ var v=V3(),now=Date.now();
+ if(!v.special.active&&now>=v.special.nextAt){
+  v.special.active={type:cargoKeys[Math.floor(Math.random()*cargoKeys.length)],expires:now+600000};
+  save();render();toast("Special Cargo arrived! Reward x3 · 特殊货物到达，奖励3倍!");
+ }else if(before&&!v.special.active){save();render();}
+ if(v.golden.activeUntil&&v.golden.activeUntil<=now){
+  v.golden.activeUntil=0;v.golden.nextAt=now+60000;v.golden.packsSince=0;
+  var g=document.getElementById("whGolden");if(g)g.remove();save();
+ }
+ renderStage();
+}
+renderStage();save();
+if(V3().golden.activeUntil>Date.now())showGolden();
+setInterval(tick,1000);
+window.__whStage2={state:function(){return V3();},render:renderStage};
+})();
+</script>
+<script src="../lang.js?v=8"></script><!-- ZRO-LANG --></body></html>
