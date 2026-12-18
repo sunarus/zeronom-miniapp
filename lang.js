@@ -1,11 +1,11 @@
-/* ZRO-LANG: satu tombol pilihan bahasa English / 中文 untuk semua game.
+/* ZRO-LANG: satu tombol pilihan bahasa English/中文/Indonesia/Español/Melayu untuk semua game.
    Pilihan disimpan di localStorage key "zro-lang" (terpisah dari save progres).
    Default English. Teks dwibahasa ditampilkan satu bahasa saja. */
-(function(){
+(function(){var IS_DASH=!!(document.currentScript&&document.currentScript.getAttribute("src")==="lang.js");
 "use strict";
 var KEY="zro-lang";
 var lang="en";
-try{lang=localStorage.getItem(KEY)==="zh"?"zh":"en";}catch(e){}
+try{var _l=localStorage.getItem(KEY);if(["en","zh","id","es","ms"].indexOf(_l)>=0)lang=_l;}catch(e){}
 var CJK=/[\u3400-\u9fff\uf900-\ufaff]/;
 var KEEP={catsniper:1,zeronom:1,farcaster:1,telegram:1,facebook:1,base:1,nft:1,lv:1,xp:1,defisniper:1,zro:1,dsnipe:1,eth:1,usdt:1,ok:1,s:1,x:1,qr:1,url:1,app:1,web:1};
 var DICT={
@@ -31,6 +31,19 @@ var DICT={
 };
 var ZH2EN={"老虎机":"Scatter","单词":"Word","射击":"Shooter","更多":"More","发货":"Ship","仓库":"Warehouse","路线":"Routes","车队":"Fleet","分公司":"Branches","工人":"Workers","叉车":"Forklift","卡车":"Trucks","皮卡":"Pickup","厢式货车":"Box Truck","集装箱车":"Container Truck","电动卡车":"EV Truck","上海总部":"Shanghai HQ","深圳分公司":"Shenzhen Branch","成都分公司":"Chengdu Branch","新加坡路线":"Singapore Route","首次配送":"First Delivery","首次路线":"First Route","打包":"Pack","配送":"Deliveries","升级":"Upgrade","免费旋转":"Free Spins","每日奖励":"Daily Bonus","捐赠支持":"Donate","玩法":"How to Play","点击继续":"Tap to continue","首次旋转":"First Spin","首次最高大奖":"First MAX WIN","分享成就":"Share an Achievement","稀有奖励尚未开放。":"Rare bonus not open yet.","开始":"Start","菜单":"Menu","分数":"Score","时间":"Time","最高":"Best","金币":"Coins","任务":"Missions","奖励":"Bonus","连接钱包":"Connect Wallet","免费畅玩":"Free to play","无真钱":"No real money","仅游戏积分":"Play credits only","返回":"Back","分享":"Share","领取":"Claim","已打包":"Packed","新订单":"New Order","新加坡":"Singapore"};
 var CITY={"上海":1,"深圳":1,"广州":1,"北京":1,"成都":1,"武汉":1,"西安":1,"杭州":1,"南京":1,"天津":1,"重庆":1,"苏州":1,"东莞":1,"佛山":1,"郑州":1,"长沙":1,"沈阳":1,"青岛":1,"昆明":1,"大连":1,"厦门":1,"哈尔滨":1,"济南":1,"宁波":1};
+var TR=[["BACK","KEMBALI","VOLVER","KEMBALI"],["Back","Kembali","Volver","Kembali"],["START","MULAI","EMPEZAR","MULA"],["Start","Mulai","Empezar","Mula"],["SPIN WHEEL","PUTAR RODA","GIRAR RUEDA","PUTAR RODA"],["SPIN","PUTAR","GIRAR","PUTAR"],["STOP","BERHENTI","PARAR","BERHENTI"],["AUTO","OTOMATIS","AUTO","AUTO"],["TURBO","TURBO","TURBO","TURBO"],["PAUSE","JEDA","PAUSA","JEDA"],["PAUSED","DIJEDA","PAUSADO","DIJEDA"],["RESUME","LANJUT","SEGUIR","SAMBUNG"],["MENU","MENU","MENÚ","MENU"],["CLOSE","TUTUP","CERRAR","TUTUP"],["DONATE","DONASI","DONAR","DERMA"],["CLAIM","KLAIM","RECLAMAR","TUNTUT"],["Claim","Klaim","Reclamar","Tuntut"],["CONNECT WALLET","HUBUNGKAN DOMPET","CONECTAR CARTERA","SAMBUNG DOMPET"],["Connect Wallet","Hubungkan Dompet","Conectar Cartera","Sambung Dompet"],["DISCONNECT","PUTUSKAN","DESCONECTAR","PUTUSKAN"],["Wallet not connected","Dompet belum terhubung","Cartera no conectada","Dompet belum disambung"],["No wallet connected yet.","Dompet belum terhubung.","Aún no hay cartera conectada.","Dompet belum disambung."],["COPY ADDRESS","SALIN ALAMAT","COPIAR DIRECCIÓN","SALIN ALAMAT"],["COPY LINK","SALIN TAUTAN","COPIAR ENLACE","SALIN PAUTAN"],["COPY TEXT","SALIN TEKS","COPIAR TEXTO","SALIN TEKS"],["CREATE CAT NFT","BUAT CAT NFT","CREAR CAT NFT","CIPTA CAT NFT"],["CAT CARD MINT SOON","CAT CARD SEGERA MINT","CAT CARD PRONTO","CAT CARD TIDAK LAMA LAGI"],["MINT SOON","SEGERA MINT","PRONTO","TIDAK LAMA LAGI"],["ENABLE NOTIFICATIONS","AKTIFKAN NOTIFIKASI","ACTIVAR NOTIFICACIONES","HIDUPKAN NOTIFIKASI"],["DISABLE NOTIFICATIONS","MATIKAN NOTIFIKASI","DESACTIVAR NOTIFICACIONES","MATIKAN NOTIFIKASI"],["RANDOMIZE","ACAK","ALEATORIO","RAWAK"],["MINT NFT","MINT NFT","ACUÑAR NFT","MINT NFT"],["DOWNLOAD PNG","UNDUH PNG","DESCARGAR PNG","MUAT TURUN PNG"],["SAVE CAT","SIMPAN KUCING","GUARDAR GATO","SIMPAN KUCING"],["SHARE YOUR MINT","BAGIKAN MINT-MU","COMPARTE TU NFT","KONGSI MINT ANDA"],["SHARE LEVEL","BAGIKAN LEVEL","COMPARTIR NIVEL","KONGSI TAHAP"],["SHARE","BAGIKAN","COMPARTIR","KONGSI"],["Share","Bagikan","Compartir","Kongsi"],["MY CATS","KUCINGKU","MIS GATOS","KUCING SAYA"],["SELECT","PILIH","ELEGIR","PILIH"],["DELETE","HAPUS","BORRAR","PADAM"],["PRINCESS CAT DRESS UP","DANDAN PUTRI KUCING","VESTIR GATA PRINCESA","DANDAN PUTERI KUCING"],["MALE CAT SETUP","SET KUCING JANTAN","ESTILO GATO MACHO","SET KUCING JANTAN"],["CONNECT WALLET & LOAD MY NFT","HUBUNGKAN & MUAT NFT-KU","CONECTAR Y CARGAR MI NFT","SAMBUNG & MUAT NFT SAYA"],["GLAMOUR","PESONA","GLAMOUR","PESONA"],["POWER","KEKUATAN","PODER","KUASA"],["COMMON","UMUM","COMÚN","BIASA"],["RARE","LANGKA","RARO","JARANG"],["EPIC","EPIK","ÉPICO","EPIK"],["LEGENDARY","LEGENDA","LEGENDARIO","LEGENDA"],["Fur","Bulu","Pelaje","Bulu"],["Eyes","Mata","Ojos","Mata"],["Accessory","Aksesori","Accesorio","Aksesori"],["Glasses","Kacamata","Gafas","Cermin Mata"],["Background","Latar","Fondo","Latar"],["Outfit","Pakaian","Atuendo","Pakaian"],["Gender","Kelamin","Género","Jantina"],["Male","Jantan","Macho","Jantan"],["Female","Betina","Hembra","Betina"],["Free to play","Gratis dimainkan","Juega gratis","Main percuma"],["Play credits only","Hanya kredit game","Solo créditos de juego","Kredit permainan sahaja"],["No real money","Tanpa uang asli","Sin dinero real","Tiada wang sebenar"],["Free play only, no real money.","Gratis saja, tanpa uang asli.","Juego gratis, sin dinero real.","Main percuma, tiada wang sebenar."],["Fun game only — no real money involved.","Game hiburan saja — tanpa uang asli.","Solo diversión, sin dinero real.","Permainan hiburan sahaja — tiada wang sebenar."],["SCORE","SKOR","PUNTOS","SKOR"],["Score","Skor","Puntos","Skor"],["TIME","WAKTU","TIEMPO","MASA"],["BEST","TERBAIK","MEJOR","TERBAIK"],["Best","Terbaik","Mejor","Terbaik"],["LEVEL","LEVEL","NIVEL","TAHAP"],["Level","Level","Nivel","Tahap"],["MOVES","LANGKAH","MOVIMIENTOS","LANGKAH"],["Coins","Koin","Monedas","Syiling"],["Packed","Terpaket","Empacado","Dibungkus"],["Deliveries","Pengiriman","Entregas","Penghantaran"],["PACK BOX","PAKET BOX","EMPACAR","BUNGKUS KOTAK"],["SHIP IT","KIRIM","ENVIAR","HANTAR"],["Upgrades","Upgrade","Mejoras","Naik Taraf"],["Upgrade","Upgrade","Mejora","Naik Taraf"],["Missions","Misi","Misiones","Misi"],["Reset progress","Reset progres","Reiniciar progreso","Set semula kemajuan"],["BALANCE","SALDO","SALDO","BAKI"],["BET","TARUHAN","APUESTA","PERTARUHAN"],["WIN","MENANG","GANANCIA","MENANG"],["BIG WIN","MENANG BESAR","GRAN PREMIO","MENANG BESAR"],["DAILY BONUS","BONUS HARIAN","BONO DIARIO","BONUS HARIAN"],["Daily Bonus","Bonus Harian","Bono Diario","Bonus Harian"],["BONUS","BONUS","BONO","BONUS"],["Bonus","Bonus","Bono","Bonus"],["BUY FREE SPIN","BELI FREE SPIN","COMPRAR GIROS GRATIS","BELI PUTARAN PERCUMA"],["FREE SPINS","FREE SPIN","GIROS GRATIS","PUTARAN PERCUMA"],["Free Spins","Free Spin","Giros Gratis","Putaran Percuma"],["FREE DEPOSIT","DEPOSIT GRATIS","DEPÓSITO GRATIS","DEPOSIT PERCUMA"],["DEPOSIT NOW","DEPOSIT SEKARANG","DEPOSITAR AHORA","DEPOSIT SEKARANG"],["DEPOSIT","DEPOSIT","DEPÓSITO","DEPOSIT"],["AMOUNT","JUMLAH","CANTIDAD","JUMLAH"],["NETWORK","JARINGAN","RED","RANGKAIAN"],["BEST / HISTORY","TERBAIK / RIWAYAT","MEJOR / HISTORIAL","TERBAIK / SEJARAH"],["BEST WIN","MENANG TERBAIK","MEJOR PREMIO","MENANG TERBAIK"],["Recent wins","Kemenangan terakhir","Premios recientes","Kemenangan terkini"],["FULLSCREEN","LAYAR PENUH","PANTALLA COMPLETA","SKRIN PENUH"],["Paytable","Tabel Bayaran","Tabla de pagos","Jadual Bayaran"],["HOW TO PLAY","CARA MAIN","CÓMO JUGAR","CARA MAIN"],["How to Play","Cara Main","Cómo Jugar","Cara Main"],["tap to continue","ketuk untuk lanjut","toca para seguir","ketik untuk sambung"],["Tap to continue","Ketuk untuk lanjut","Toca para seguir","Ketik untuk sambung"],["PLAY AGAIN","MAIN LAGI","JUGAR OTRA VEZ","MAIN LAGI"],["Good luck!","Semoga beruntung!","¡Buena suerte!","Semoga berjaya!"],["Spin the wheel for free","Putar roda gratis","Gira la rueda gratis","Putar roda percuma"],["Free play credits, once a day. Cannot be cashed out.","Kredit game gratis, sekali sehari. Tidak bisa dicairkan.","Créditos gratis, una vez al día. No se pueden retirar.","Kredit percuma, sekali sehari. Tidak boleh dikeluarkan."],["Other games:","Game lain:","Otros juegos:","Permainan lain:"],["18 free games","18 game gratis","18 juegos gratis","18 permainan percuma"],["Scatter","Scatter","Scatter","Scatter"],["Word","Kata","Palabras","Perkataan"],["Shooter","Tembak","Disparos","Tembak"],["More","Lainnya","Más","Lagi"],["Scatter games","Game scatter","Juegos scatter","Permainan scatter"],["Shooter games","Game tembak","Juegos de disparos","Permainan tembak"],["Warehouse","Gudang","Almacén","Gudang"],["Routes","Rute","Rutas","Laluan"],["Fleet","Armada","Flota","Armada"],["Branches","Cabang","Sucursales","Cawangan"],["Workers","Pekerja","Trabajadores","Pekerja"],["Forklift","Forklift","Montacargas","Forklift"],["Trucks","Truk","Camiones","Lori"],["Pickup","Pickup","Pickup","Pickup"],["Box Truck","Truk Box","Camión caja","Lori Kotak"],["Container Truck","Truk Kontainer","Camión contenedor","Lori Kontena"],["EV Truck","Truk EV","Camión EV","Lori EV"],["New Order","Order Baru","Nuevo pedido","Pesanan Baharu"],["First Delivery","Pengiriman Pertama","Primera entrega","Penghantaran Pertama"],["First Route","Rute Pertama","Primera ruta","Laluan Pertama"],["First Spin","Spin Pertama","Primer giro","Putaran Pertama"],["First MAX WIN","MAX WIN Pertama","Primer MAX WIN","MAX WIN Pertama"],["Share an Achievement","Bagikan Pencapaian","Comparte un logro","Kongsi Pencapaian"],["Warehouse tycoon","Taipan gudang","Magnate del almacén","Taikun gudang"],["Hafalkan 12 kata","Hafalkan 12 kata","Memoriza 12 palabras","Hafal 12 perkataan"],["Hafalkan 24 kata","Hafalkan 24 kata","Memoriza 24 palabras","Hafal 24 perkataan"],["200 pertanyaan","200 pertanyaan","200 preguntas","200 soalan"],["Cocokkan kartu","Cocokkan kartu","Empareja cartas","Padankan kad"],["Tangkap koin 9.000","Tangkap koin 9.000","Atrapa 9.000 monedas","Tangkap 9,000 syiling"],["Bidik target tercepat","Bidik target tercepat","Apunta más rápido","Sasar terpantas"],["Tembak koin jatuh","Tembak koin jatuh","Dispara monedas","Tembak syiling jatuh"],["Latihan bidik target","Latihan bidik target","Práctica de puntería","Latihan menyasar"],["Tahan serangan zombie","Tahan serangan zombie","Resiste a los zombis","Tahan serangan zombi"],["Kumpulkan ikan emas","Kumpulkan ikan emas","Recoge peces dorados","Kumpul ikan emas"],["Buat kucingmu","Buat kucingmu","Crea tu gato","Cipta kucing anda"],["free mint on Base","mint gratis di Base","acuñación gratis en Base","mint percuma di Base"],["Connect Base wallet, claim bonus tokens (coming soon)","Hubungkan dompet Base, klaim token bonus (segera)","Conecta tu cartera Base y reclama tokens (pronto)","Sambung dompet Base, tuntut token bonus (tidak lama lagi)"],["BONUS LOCKED","BONUS TERKUNCI","BONO BLOQUEADO","BONUS DIKUNCI"],["BONUS AVAILABLE","BONUS TERSEDIA","BONO DISPONIBLE","BONUS TERSEDIA"],["BONUS CLAIMED TODAY","BONUS SUDAH DIKLAIM HARI INI","BONO RECLAMADO HOY","BONUS SUDAH DITUNTUT HARI INI"],["CLAIM EASY BONUS","KLAIM BONUS MUDAH","RECLAMAR BONO FÁCIL","TUNTUT BONUS MUDAH"],["Rare bonus not open yet.","Bonus langka belum dibuka.","Bono raro aún no abierto.","Bonus jarang belum dibuka."],["not open yet","belum dibuka","aún no abierto","belum dibuka"],["HARD","SULIT","DIFÍCIL","SUKAR"],["EASY","MUDAH","FÁCIL","MUDAH"],["NORMAL","NORMAL","NORMAL","NORMAL"],["YOU WIN","KAMU MENANG","¡GANASTE!","ANDA MENANG"],["GAME OVER","GAME OVER","FIN DEL JUEGO","TAMAT"],["NEW","BARU","NUEVO","BAHARU"],["HOT","HOT","HOT","HOT"],["WILD","WILD","WILD","WILD"],["ways","cara","formas","cara"],["Singapore","Singapura","Singapur","Singapura"],["Gudang","Gudang","Almacén","Gudang"],["Rute","Rute","Rutas","Laluan"],["Armada","Armada","Flota","Armada"],["Cabang","Cabang","Sucursales","Cawangan"],["Warehouse Manager","Manajer Gudang","Gerente de almacén","Pengurus Gudang"],["Back to Catsniper Game","Kembali ke Catsniper Game","Volver a Catsniper Game","Kembali ke Catsniper Game"],["Back to Zeronom Games","Kembali ke Zeronom Games","Volver a Zeronom Games","Kembali ke Zeronom Games"],["Design your own cat, give it a name, then mint it as an NFT to your wallet on","Desain kucingmu, beri nama, lalu mint sebagai NFT ke dompetmu di","Diseña tu gato, ponle nombre y acuñalo como NFT en tu cartera en","Reka kucing anda, beri nama, kemudian mint sebagai NFT ke dompet anda di"],["Your cat name shows on the NFT image and in its metadata.","Nama kucing tampil di gambar NFT dan metadata-nya.","El nombre de tu gato aparece en la imagen NFT y sus metadatos.","Nama kucing anda terpapar pada imej NFT dan metadatanya."],["Pick a style, randomize, then mint your cat.","Pilih gaya, acak, lalu mint kucingmu.","Elige un estilo, aleatoriza y acuña tu gato.","Pilih gaya, rawak, kemudian mint kucing anda."]];
+var LANGS=[["en","English"],["zh","中文"],["id","Indonesia"],["es","Español"],["ms","Melayu"]];
+var TRIDX={id:1,es:2,ms:3};
+function escRe(x){return x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+function toLang(s){
+  var base=toEN(s); if(!base||!base.trim())return base;
+  var idx=TRIDX[lang], out=base;
+  TR.slice().sort(function(a,b){return b[0].length-a[0].length;}).forEach(function(r){
+    if(out.indexOf(r[0])<0)return;
+    out=out.replace(new RegExp("(?<![A-Za-z])"+escRe(r[0])+"(?![A-Za-z])","g"),r[idx]);
+  });
+  return out;
+}
 function clean(s){
   return s.replace(/\s+/g," ").replace(/(\s*·\s*){2,}/g," · ")
     .replace(/^[\s·|,\-—:;]+/,"").replace(/[\s·|,\-—:;]+$/,"").trim();
@@ -43,7 +56,7 @@ function toEN(s){
   var pre=s;Object.keys(ZH2EN).forEach(function(k){pre=pre.split(k).join(ZH2EN[k]+" ");});
   var out=pre.replace(/[\u3400-\u9fff\uf900-\ufaff]+/g,"")
     .replace(/[，。！？、：；「」『』（）【】《》]/g," ");
-  out=clean(out);
+  out=clean(out).replace(/\s*·\s*\d+$/,"");
   if(out)return out;
   /* Pure-Chinese sentence: English version is shown elsewhere, hide duplicate. */
   return t.length>4?"":s;
@@ -64,13 +77,21 @@ function toZH(s){
   out=clean(out);
   return out||s;
 }
+function dedupe(s){
+  if(!s)return s;
+  var seen={},parts=s.split("·").filter(function(x){var k=x.trim().toLowerCase();if(!k||seen[k])return false;seen[k]=1;return true;});
+  var out=parts.join(" · ");
+  for(var i=0;i<3;i++)out=out.replace(/(?<![\p{L}])(\p{L}+(?: \p{L}+)?) \1(?![\p{L}])/giu,"$1");
+  return out;
+}
 var orig=new WeakMap(),applied=new WeakMap();
 function trNode(n){
   var cur=n.nodeValue;
   if(!cur||!cur.trim())return;
   if(applied.get(n)!==cur)orig.set(n,cur);
   var src=orig.get(n);
-  var out=lang==="zh"?toZH(src):toEN(src);
+  if(lang!=="zh"&&n.parentNode&&n.parentNode.nodeName==="SMALL"&&/^[\u3400-\u9fff]+$/.test(src.trim())){if(cur!=="")n.nodeValue="";applied.set(n,"");return;}
+  var out=dedupe(lang==="zh"?toZH(src):(lang==="en"?toEN(src):toLang(src)));
   if(out!==cur){n.nodeValue=out;}
   applied.set(n,n.nodeValue);
 }
@@ -78,7 +99,7 @@ function trAttr(el,attr){
   var cur=el.getAttribute(attr);if(!cur)return;
   var k="__zro_"+attr;
   if(el[k+"_applied"]!==cur)el[k]=cur;
-  var out=lang==="zh"?toZH(el[k]):toEN(el[k]);
+  var out=lang==="zh"?toZH(el[k]):(lang==="en"?toEN(el[k]):toLang(el[k]));
   if(out!==cur)el.setAttribute(attr,out);
   el[k+"_applied"]=el.getAttribute(attr);
 }
@@ -91,34 +112,59 @@ function applyAll(){
         var p=n.parentNode;
         if(!p)return NodeFilter.FILTER_REJECT;
         var tag=p.nodeName;
-        if(tag==="SCRIPT"||tag==="STYLE"||tag==="TEXTAREA"||p.id==="zro-lang-btn")return NodeFilter.FILTER_REJECT;
+        if(tag==="SCRIPT"||tag==="STYLE"||tag==="TEXTAREA"||(p.closest&&p.closest("#zro-lang-wrap")))return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }});
     var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
     nodes.forEach(trNode);
     document.querySelectorAll("[placeholder],[title]").forEach(function(el){
-      if(el.id==="zro-lang-btn")return;
+      if(el.closest&&el.closest("#zro-lang-wrap"))return;
       if(el.hasAttribute("placeholder"))trAttr(el,"placeholder");
       if(el.hasAttribute("title"))trAttr(el,"title");
     });
-    document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+    document.documentElement.lang=lang==="zh"?"zh-CN":lang;
     var b=document.getElementById("zro-lang-btn");
-    if(b)b.textContent=lang==="zh"?"🌐 English":"🌐 中文";
+    if(b){var nm="English";LANGS.forEach(function(L){if(L[0]===lang)nm=L[1];});b.textContent="🌐 "+nm+" ▾";}
+    var m=document.getElementById("zro-lang-menu");
+    if(m)m.querySelectorAll("button").forEach(function(x){x.style.background=x.getAttribute("data-lang")===lang?"rgba(255,255,255,.28)":"transparent";});
   }finally{applying=false;}
 }
 function addBtn(){
-  if(document.getElementById("zro-lang-btn"))return;
+  if(!IS_DASH)return; /* tombol bahasa hanya di dashboard */
+  if(document.getElementById("zro-lang-wrap"))return;
+  var wrap=document.createElement("div");
+  wrap.id="zro-lang-wrap";
+  wrap.style.cssText="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:99992;font:800 12.5px system-ui,sans-serif";
   var b=document.createElement("button");
   b.id="zro-lang-btn";b.type="button";
-  b.setAttribute("aria-label","Language / 语言");
-  b.style.cssText="position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:99992;padding:9px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff;font:900 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer;-webkit-tap-highlight-color:transparent";
-  b.textContent=lang==="zh"?"🌐 English":"🌐 中文";
-  b.addEventListener("click",function(){
-    lang=lang==="zh"?"en":"zh";
-    try{localStorage.setItem(KEY,lang);}catch(e){}
-    applyAll();
+  b.setAttribute("aria-label","Language");
+  b.style.cssText="height:36px;padding:0 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff;font:800 12.5px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer;-webkit-tap-highlight-color:transparent";
+  var nm="English";LANGS.forEach(function(L){if(L[0]===lang)nm=L[1];});
+  b.textContent="🌐 "+nm+" ▾";
+  var menu=document.createElement("div");
+  menu.id="zro-lang-menu";
+  menu.style.cssText="display:none;position:absolute;top:42px;right:0;min-width:132px;padding:5px;border-radius:14px;background:rgba(38,16,72,.97);border:1.5px solid rgba(255,255,255,.4);box-shadow:0 8px 24px rgba(0,0,0,.55)";
+  LANGS.forEach(function(L){
+    var o=document.createElement("button");
+    o.type="button";o.setAttribute("data-lang",L[0]);o.textContent=L[1];
+    o.style.cssText="display:block;width:100%;height:40px;padding:0 12px;border:0;border-radius:9px;background:"+(L[0]===lang?"rgba(255,255,255,.28)":"transparent")+";color:#fff;font:800 14px system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent";
+    o.addEventListener("click",function(){
+      lang=L[0];
+      try{localStorage.setItem(KEY,lang);}catch(e){}
+      menu.style.display="none";
+      applyAll();
+    });
+    menu.appendChild(o);
   });
-  document.body.appendChild(b);
+  b.addEventListener("click",function(ev){
+    ev.stopPropagation();
+    menu.style.display=menu.style.display==="none"?"block":"none";
+  });
+  document.addEventListener("click",function(ev){
+    if(!wrap.contains(ev.target))menu.style.display="none";
+  });
+  wrap.appendChild(b);wrap.appendChild(menu);
+  document.body.appendChild(wrap);
 }
 function init(){
   addBtn();applyAll();
