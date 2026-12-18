@@ -20,8 +20,10 @@ h1{text-align:center;font-size:clamp(26px,6.5vw,40px);letter-spacing:1px;line-he
 .cell .sym{font-size:clamp(24px,7.5vw,40px);line-height:1;font-weight:800;text-shadow:0 2px 3px rgba(0,0,0,.45)}
 .cell .lbl{font-size:clamp(8px,2.2vw,10px);font-weight:700;letter-spacing:.5px;opacity:.92;margin-top:3px;text-align:center;padding:0 2px}
 .cell .badge{position:absolute;top:3px;right:3px;background:linear-gradient(180deg,#ffe98a,#ffb52e);color:#4a2400;font-size:11px;font-weight:900;padding:2px 6px;border-radius:999px;box-shadow:0 2px 5px rgba(0,0,0,.4)}
-.cell.spinning .sym,.cell.spinning .lbl{filter:blur(1.6px);animation:shake .11s linear infinite alternate}
-@keyframes shake{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+.cell.spinning .sym,.cell.spinning .lbl{filter:blur(1px);animation:reelroll .18s linear infinite}
+@keyframes reelroll{0%{transform:translateY(-16px);opacity:.55}50%{transform:translateY(0);opacity:1}100%{transform:translateY(16px);opacity:.55}}
+.cell.land{animation:landdrop .34s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes landdrop{from{transform:translateY(-34px);opacity:0}to{transform:translateY(0);opacity:1}}
 .cell.win{outline:3px solid #ffe14d;outline-offset:-3px;animation:pulse .42s ease-in-out infinite alternate;z-index:2}
 @keyframes pulse{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.09);filter:brightness(1.35)}}
 .cell.scatter{outline:3px solid #ffd700;outline-offset:-3px;box-shadow:0 0 16px 4px rgba(255,215,0,.75)}
@@ -278,10 +280,10 @@ function makeCell(){const i=pickSym(),s=SYMS[i],cell={s:i,badge:"",mult:0,val:0}
   return cell}
 function newGrid(){grid=[];for(let i=0;i<COLS*ROWS;i++)grid.push(makeCell());
   for(const k in sticky)grid[k]={s:sticky[k].s,badge:"x"+sticky[k].mult,mult:sticky[k].mult,val:0,sticky:true};}
-function render(winSet,spinCls,expandSet){
+function render(winSet,spinCls,expandSet,landCls){
   const g=$("grid");g.innerHTML="";
   grid.forEach((cell,i)=>{const s=SYMS[cell.s],d=document.createElement("div");
-    d.className="cell"+(spinCls?" spinning":"")+(winSet&&winSet.has(i)?" win":"")+
+    d.className="cell"+(spinCls?" spinning":"")+(landCls?" land":"")+(winSet&&winSet.has(i)?" win":"")+
       ((s.t==="scatter"||s.t==="wildscatter"||s.t==="collector")?" scatter":"")+
       (cell.sticky?" sticky":"")+(expandSet&&expandSet.has(i)?" expand":"");
     d.style.background=s.c;
@@ -338,9 +340,9 @@ async function spinOnce(isFS){
   if(!isFS){balance-=bet}
   lastWin=0;updatePanel();beep(440,.08,"square");
   // spin animation
-  const frames=turbo?3:7;
-  for(let f=0;f<frames;f++){newGrid();render(null,true);await sleep(turbo?45:75)}
-  newGrid();render(null,false);if(window.scatterFx)scatterFx(scatterCount());await sleep(turbo?60:160);
+  const frames=turbo?5:14;
+  for(let f=0;f<frames;f++){newGrid();render(null,true);await sleep(turbo?55:110)}
+  newGrid();render(null,false,null,true);if(window.scatterFx)scatterFx(scatterCount());await sleep(turbo?60:160);
   const sc=scatterCount();
   let total=0;const det=[];
   if(CFG.mode==="cluster"){
