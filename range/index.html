@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Catsniper Target Range</title>
+<title>Catsniper Target Range</title><link rel="icon" type="image/jpeg" href="../cover.jpg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:"Segoe UI",system-ui,sans-serif;color:#fff;min-height:100vh;background:radial-gradient(1200px 700px at 50% -10%,#0a3a2a 0%,#052018 55%,#0d0312 100%);display:flex;justify-content:center;padding:20px 12px 28px}
@@ -38,7 +38,7 @@ input,select,textarea{border-radius:12px!important}
 <div class="sub">Targets pop up fast. Shoot before they vanish!<br>靶子快速出现，在消失前射击！</div>
 <div class="hud">
 <div class="box"><div class="lbl">SCORE 分数</div><div class="val" id="score">0</div></div>
-<div class="box"><div class="lbl" id="midLbl">TIME 时间</div><div class="val" id="time">60</div></div>
+<div class="box"><div class="lbl" id="midLbl">TIME 时间</div><div class="val" id="time">45</div></div>
 <div class="box"><div class="lbl">BEST 最高</div><div class="val" id="best">0</div></div>
 </div>
 <canvas id="cv" width="640" height="800"></canvas>
@@ -48,7 +48,7 @@ input,select,textarea{border-radius:12px!important}
 </div>
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-let playing=false,score=0,timeLeft=60,items=[],shots=[],scope={x:320,y:400},last=0,spawnT=0,timer=null,combo=0,extra=3;
+let playing=false,score=0,timeLeft=45,items=[],shots=[],scope={x:320,y:400},last=0,spawnT=0,timer=null,combo=0,extra=3;
 let best=+localStorage.getItem('rangeBest')||0;document.getElementById('best').textContent=best;
 
 function spawn(){const r=30+Math.random()*30;items.push({x:r+Math.random()*(640-2*r),y:r+Math.random()*(800-2*r),r,life:1.4+Math.random()*.9,max:2.3,gold:Math.random()<.15});}

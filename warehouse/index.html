@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Catsniper Logistic</title>
+<title>Catsniper Logistic</title><link rel="icon" type="image/jpeg" href="../cover.jpg">
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script type="module">
@@ -598,10 +598,10 @@ setInterval(function(){
    Array.prototype.forEach.call(document.querySelectorAll('[data-timer="'+r.id+'"]'),function(el){el.textContent="⏳ "+fmtT(r.end-now);});
    Array.prototype.forEach.call(document.querySelectorAll('[data-timerbtn="'+r.id+'"]'),function(el){el.textContent="⏳ "+fmtT(r.end-now)+" left 剩余";});
  });
- if(done)renderPanels();
+ if(done&&!document.querySelector('[data-claim]'))renderPanels();
  if(on.id==="panel-cabang"){accrue();var amt=document.getElementById("branchBankAmt"),btn=document.getElementById("branchClaimBtn");
    if(amt)amt.textContent="🪙 "+fmt(v.branchBank);
-   if(btn){btn.disabled=v.branchBank<1;btn.textContent="🎁 CLAIM 🪙 "+fmt(v.branchBank)+" 领取";}}
+   if(btn){var bt="🎁 CLAIM 🪙 "+fmt(v.branchBank)+" 领取";btn.disabled=v.branchBank<1;if(btn.textContent!==bt)btn.textContent=bt;}}
 },1000);
 })();
 </script>

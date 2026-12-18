@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Catsniper Coin Catcher</title>
+<title>Catsniper Coin Catcher</title><link rel="icon" type="image/jpeg" href="../cover.jpg">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -150,7 +150,7 @@ input,select,textarea{border-radius:12px!important}
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="wrap">
   <h1>🪙 COIN CATCHER</h1>
-  <div class="sub">Catch the falling crypto with your wallet. Dodge the bombs!<br>Reach <b>9,000 points</b> in 60 seconds with 3 lives!</div>
+  <div class="sub">Catch the falling crypto with your wallet. Dodge the bombs!<br>Reach <b>9,000 points</b> in 60 seconds with 5 lives!</div>
 
   <div class="hud">
     <div class="box"><div class="lbl">SCORE</div><div class="val" id="hudScore">0</div></div>
@@ -168,7 +168,7 @@ input,select,textarea{border-radius:12px!important}
 
     <div class="screen" id="startScreen">
       <h2>HOW TO PLAY</h2>
-      <p>Move the wallet 👛 with your mouse, finger, or arrow keys. Catch coins and gems, dodge the bombs. Missing a coin or gem costs a life!<br><b>Reach 9,000 points before time runs out!</b></p>
+      <p>Move the wallet 👛 with your mouse, finger, or arrow keys. Catch coins and gems, dodge the bombs. Missing a gem costs a life; missing a coin costs 100 points!<br><b>Reach 9,000 points before time runs out!</b></p>
       <div class="legend">
         🪙 Coin = +100 &nbsp;·&nbsp; 💎 Gem = +500<br>
         ⭐ Golden star = +1,000 &nbsp;·&nbsp; 💣 Bomb = lose a life
@@ -349,7 +349,7 @@ input,select,textarea{border-radius:12px!important}
   var endless = false, targetHit = false;
   function fmt(n) { return n.toLocaleString("en-US"); }
   var playing = false, paused = false;
-  var score = 0, lives = 3, timeLeft = ROUND_TIME, elapsed = 0;
+  var score = 0, lives = 5, timeLeft = ROUND_TIME, elapsed = 0;
   var items = [], popups = [], particles = [];
   var spawnTimer = 0, lastTs = 0, rafId = null;
   var shake = 0, flashRed = 0;
@@ -465,6 +465,12 @@ input,select,textarea{border-radius:12px!important}
     if (it.type === "star") { addPopup(it.x, H - 40, "missed ⭐", "#b9cdf2"); return; }
     sfxMiss();
     burst(it.x, H - 14, "#ff8a8a", 10);
+    if (it.type === "coin") {
+      score = Math.max(0, score - 100);
+      addPopup(it.x, H - 52, "MISS -100", "#ff8a8a");
+      updateHud();
+      return;
+    }
     loseLife(it.x, H - 52, "MISS -1 ❤️");
   }
 
@@ -596,7 +602,7 @@ input,select,textarea{border-radius:12px!important}
   }
 
   function startGame() {
-    score = 0; lives = 3; timeLeft = ROUND_TIME; elapsed = 0;
+    score = 0; lives = 5; timeLeft = ROUND_TIME; elapsed = 0;
     endless = false; targetHit = false;
     items = []; popups = []; particles = [];
     spawnTimer = 0.25; shake = 0; flashRed = 0; lastTs = 0;
