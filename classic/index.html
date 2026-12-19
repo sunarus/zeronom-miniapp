@@ -242,6 +242,7 @@ body::after{content:"";position:fixed;inset:auto 0 0 0;height:18vh;pointer-event
 .board{border-color:#ffd23f!important;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 26px #ffd23f66,0 12px 34px rgba(0,0,0,.55),inset 0 0 34px #ffd23f33!important;background:rgba(24,11,0,.58)!important}
 .spin{box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 22px #ffd23f88!important}
 @media(max-width:480px){body::after{height:12vh}}
+/*MAHJONG-TILES*/.cell{border:1px solid #d8c49a;border-bottom:4px solid #c9a86a}.cell .sym{font-family:'Noto Serif SC','Songti SC',serif;text-shadow:none}.cell .lbl{color:#6b4a1f;text-shadow:none}.cell.spinning .sym,.cell.spinning .lbl{opacity:1}
 </style></head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="wrap">
@@ -318,8 +319,8 @@ body::after{content:"";position:fixed;inset:auto 0 0 0;height:18vh;pointer-event
     <h2>Paytable</h2>
     <table id="payTable"></table>
     <p>Numbers in the table are multiples of the <b>line bet</b> (total bet divided by 20) for 3 / 4 / 5 matching symbols in a row from the leftmost reel on one of the <b>20 fixed paylines</b>.</p>
-    <p><b>WILD &#127183;</b> substitutes for all regular symbols (not scatter) and also pays on its own at the highest value.</p>
-    <p><b>SCATTER &#127775;</b> pays anywhere: 3 = 2&times;, 4 = 10&times;, 5+ = 50&times; total bet, plus <b>10 free spins</b> with all line wins multiplied by 3. During free spins, 3+ scatters add 10 more free spins.</p>
+    <p><b>WILD 發</b> substitutes for all regular symbols (not scatter) and also pays on its own at the highest value.</p>
+    <p><b>SCATTER 中</b> pays anywhere: 3 = 2&times;, 4 = 10&times;, 5+ = 50&times; total bet, plus <b>10 free spins</b> with all line wins multiplied by 3. During free spins, 3+ scatters add 10 more free spins.</p>
     <button class="close" id="closeBtn">CLOSE</button>
   </div>
 </div>
@@ -370,17 +371,17 @@ const PAYLINES = [
   [0,1,0,1,0], [2,1,2,1,2], [0,0,1,2,2], [2,2,1,0,0], [1,2,0,2,1]
 ];
 const SYMBOLS = [
-  { id:"WILD",    sym:"\uD83C\uDCCF", label:"WILD",    w:4.5, pay:[10, 50, 250],    bg:"linear-gradient(160deg,#ff8ad8,#8b2ff7 55%,#4b21b8)" },
-  { id:"BTC",     sym:"\u20BF", label:"BTC",     w:2.5, pay:[5, 25, 100],     bg:"linear-gradient(160deg,#ffb52e,#f7931a 60%,#c96a00)" },
-  { id:"ETH",     sym:'<svg class="coinlogo eth" viewBox="0 0 100 100" aria-label="Ethereum" role="img"><path fill="#D9DEEF" d="M50 2 16 52l34-13z"/><path fill="#8A92B2" d="M50 2v37l34 13z"/><path fill="#8A92B2" d="M16 60l34 38V72z"/><path fill="#565F82" d="M84 60 50 98V72z"/></svg>', label:"ETH",     w:4,   pay:[3, 15, 60],      bg:"linear-gradient(160deg,#9db4ff,#627eea 60%,#3d55b8)" },
-  { id:"SOL",     sym:'<svg class="coinlogo sol" viewBox="0 0 100 88" aria-label="Solana" role="img"><defs><linearGradient id="solGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset=".55" stop-color="#19B5FE"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><path fill="url(#solGrad)" d="M22 4h62L68 24H6z"/><path fill="url(#solGrad)" d="M6 34h62l16 20H22z"/><path fill="url(#solGrad)" d="M22 64h62L68 84H6z"/></svg>', label:"SOL",     w:5.5, pay:[2.5, 10, 40],    bg:"linear-gradient(160deg,#3b1d6e,#1c1038 60%,#0d0a1f)" },
-  { id:"DOGE",    sym:"\u00D0", label:"DOGE",    w:7,   pay:[2, 8, 30],       bg:"linear-gradient(160deg,#f2d38a,#c2a633 60%,#8f7414)" },
-  { id:"XRP",     sym:"\u2715", label:"XRP",     w:8.5, pay:[1.5, 6, 25],     bg:"linear-gradient(160deg,#c9d4e3,#7d8ca3 60%,#4d5a70)" },
-  { id:"ADA",     sym:"\u20B3", label:"ADA",     w:10,  pay:[1.2, 5, 20],     bg:"linear-gradient(160deg,#6ea8ff,#2f6fe4 60%,#17479e)" },
-  { id:"GEM",     sym:"\uD83D\uDC8E", label:"GEM", w:12,  pay:[1, 4, 15],     bg:"linear-gradient(160deg,#7ef0ff,#22b8e6 60%,#0d7ea8)" },
-  { id:"STAR",    sym:"\u2B50", label:"STAR",    w:16,  pay:[0.8, 3, 12],     bg:"linear-gradient(160deg,#ffe066,#f5b301 60%,#b97e00)" },
-  { id:"BELL",    sym:"\uD83D\uDD14", label:"BELL", w:27, pay:[0.6, 2.5, 10],  bg:"linear-gradient(160deg,#ffb3c7,#f06292 60%,#b81f5c)" },
-  { id:"SCATTER", sym:"\uD83C\uDF1F", label:"SCATTER", w:3, pay:null,          bg:"linear-gradient(160deg,#fff3b0,#ffd700 55%,#e09a00)" }
+  { id:"WILD", sym:'<span style="color:#0a8a3c">發</span>', label:"WILD", w:4.5, pay:[10, 50, 250], bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#d9f5e3 100%)" },
+  { id:"BTC", sym:'<span style="color:#c0392b">萬</span>', label:"WAN", w:2.5, pay:[5, 25, 100], bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#fde8e0 100%)" },
+  { id:"ETH", sym:'<span style="color:#2456c8">白</span>', label:"BAI", w:4,   pay:[3, 15, 60], bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#e2ebfd 100%)" },
+  { id:"SOL", sym:'<span style="color:#6d28c9">東</span>', label:"WIND", w:5.5, pay:[2.5, 10, 40], bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#efe4fd 100%)" },
+  { id:"DOGE", sym:'<span style="color:#b8860b">南</span>', label:"SOUTH", w:7,   pay:[2, 8, 30], bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#fdf3d8 100%)" },
+  { id:"XRP", sym:'<span style="color:#0e7c86">西</span>', label:"WEST", w:8.5, pay:[1.5, 6, 25], bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#dcf5f7 100%)" },
+  { id:"ADA", sym:'<span style="color:#1d4ed8">北</span>', label:"NORTH", w:10,  pay:[1.2, 5, 20], bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#e0eafd 100%)" },
+  { id:"GEM", sym:'<span style="color:#d6336c">花</span>', label:"FLOWER", w:12,  pay:[1, 4, 15], bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#fde4ef 100%)" },
+  { id:"STAR", sym:'<span style="color:#e8590c">筒</span>', label:"DOTS", w:16,  pay:[0.8, 3, 12], bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#ffecdc 100%)" },
+  { id:"BELL", sym:'<span style="color:#2b8a3e">條</span>', label:"BAMBOO", w:27, pay:[0.6, 2.5, 10], bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#e3f6e8 100%)" },
+  { id:"SCATTER", sym:'<span style="color:#d90429">中</span>', label:"SCATTER", w:3, pay:null, bg:"linear-gradient(165deg,#fffdf4 0%,#fff6e0 55%,#ffe3e8 100%)" }
 ];
 const BY_ID = Object.fromEntries(SYMBOLS.map(s => [s.id, s]));
 const TOTAL_W = SYMBOLS.reduce((a, s) => a + s.w, 0);
@@ -879,7 +880,7 @@ function evalLine(ids) {
 
 async function animateReels(finalGrid) {
   sSpin();
-  const stopAt = [520, 700, 880, 1060, 1240]; // reels stop one by one, ~180ms apart
+  const stopAt = turboOn ? [260, 340, 420, 500, 580] : [520, 700, 880, 1060, 1240]; // turbo: faster stop, frames stay readable
   const stopped = [false, false, false, false, false];
   let scattersLanded = 0, anticipationPlayed = false;
   let elapsed = 0, lastTick = performance.now();
@@ -910,7 +911,7 @@ async function animateReels(finalGrid) {
       }
     }
     render(display, null, spinCols);
-    if (!stopped.every(Boolean)) await sleep(90);
+    if (!stopped.every(Boolean)) await sleep(turboOn ? 200 : 90); // turbo frame ~70ms, symbols readable not shadow
   }
   render(finalGrid, null, null);
   // quick-stop: reels landed at once, still play any unheard scatter thuds
