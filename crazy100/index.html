@@ -1,0 +1,309 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How to Go Crazy in 100 Days — Zeronom</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{background:linear-gradient(170deg,#17122e,#2b1650 55%,#173a4d);color:#241b35;min-height:100vh;padding:14px 10px 28px}
+.wrap{max-width:480px;margin:0 auto}
+a.back{display:inline-flex;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff;text-decoration:none;font-weight:900;font-size:14px;border:1.5px solid #ffffff88;box-shadow:0 4px 14px #0008}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:2px solid #ffffff88;background:#241b35;color:#fff;font-size:19px;cursor:pointer}
+.card{background:#fff8ec;border-radius:28px;padding:16px;border:4px solid #120d24;box-shadow:0 16px 36px #0009;overflow:hidden}
+.tag{display:inline-block;background:#ffcf3f;color:#241b35;font-weight:900;padding:5px 11px;border-radius:99px;font-size:12px;letter-spacing:.4px}
+.cover{background:linear-gradient(180deg,#ffe29a,#ffb3c7 52%,#8fd8e8);text-align:center}
+.cover h1{font-size:36px;line-height:1.04;margin:14px 2px 4px;text-transform:uppercase}
+.cover .days{font-size:58px;font-weight:1000;color:#6d28d9;line-height:1.05}
+.cover .faces{font-size:76px;line-height:1.15}
+.cover p{font-weight:700;margin:8px 14px;color:#3b2a55;line-height:1.4}
+.btn{display:block;width:100%;border:0;background:#6d28d9;color:#fff;border-radius:16px;padding:15px;font-weight:1000;font-size:18px;margin:12px 0 8px;box-shadow:0 5px 0 #3b147d;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #3b147d}
+.btn2{display:block;width:100%;background:#fff;color:#3b147d;border:3px solid #3b147d;border-radius:16px;padding:12px;font-weight:900;font-size:15px;margin:8px 0;cursor:pointer}
+.small{font-size:12px;color:#5b4a78;font-weight:700;text-align:center;line-height:1.5}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.day{font-size:27px;font-weight:1000}.day span{color:#9a8bb5}
+.bar{height:14px;background:#e7ddff;border-radius:99px;overflow:hidden;margin:8px 0 12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);transition:width .4s}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.m{background:#fff;border:2px solid #eadfff;border-radius:14px;padding:8px 9px;font-size:13px;font-weight:800}
+.m b{float:right}.m .track{height:8px;background:#eee;border-radius:99px;margin-top:6px;overflow:hidden}.m .track i{display:block;height:100%;border-radius:99px;transition:width .4s}
+.scene{height:196px;border-radius:22px;position:relative;overflow:hidden;border:3px solid #241b35;background:linear-gradient(180deg,#bfe6ff 0 55%,#7fd0a8 55%)}
+.scene.ch2{background:linear-gradient(180deg,#ffd9a0 0 55%,#8bd3a7 55%)}
+.scene.ch3{background:linear-gradient(180deg,#c9c2ff 0 55%,#6fc7a5 55%)}
+.scene.ch4{background:linear-gradient(180deg,#ffb3c7 0 55%,#5fb894 55%)}
+.scene.ch5{background:linear-gradient(180deg,#ffe29a 0 55%,#4fb3a9 55%)}
+.sun{position:absolute;right:20px;top:16px;width:46px;height:46px;background:#ffd93d;border-radius:50%;box-shadow:0 0 0 9px #ffd93d55}
+.skyline{position:absolute;left:0;right:0;bottom:58px;height:92px;opacity:.92}
+.hdb{position:absolute;left:14px;bottom:44px;width:86px;height:96px;background:repeating-linear-gradient(180deg,#fff3d6 0 14px,#f3d9a8 14px 16px);border:3px solid #241b35;border-radius:4px}
+.hdb:before{content:"";position:absolute;left:-8px;right:-8px;top:-14px;height:12px;background:#d6455b;border:3px solid #241b35;border-radius:4px}
+.hdb:after{content:"HDB";position:absolute;left:0;right:0;top:34px;text-align:center;font-weight:1000;font-size:13px;color:#8a5a2b}
+.mrt{position:absolute;left:-130px;bottom:34px;background:#fff;border:3px solid #241b35;border-radius:10px;padding:3px 10px;font-weight:1000;font-size:13px;color:#c2185b;animation:mrt 9s linear infinite;white-space:nowrap}
+@keyframes mrt{0%{left:-140px}55%{left:105%}100%{left:105%}}
+.bubble{position:absolute;right:12px;top:58px;background:#fff;border:3px solid #241b35;border-radius:16px;padding:9px 10px;font-weight:900;font-size:14px;width:172px;line-height:1.3;z-index:3}
+.bubble:after{content:"";position:absolute;left:22px;bottom:-11px;border:6px solid transparent;border-top-color:#241b35}
+.hero{position:absolute;left:118px;bottom:18px;font-size:64px;line-height:1;z-index:2;animation:bob 2.4s ease-in-out infinite}
+.cat{position:absolute;right:44px;bottom:16px;font-size:44px;line-height:1;z-index:2;animation:bob 3s ease-in-out infinite reverse}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.hero,.cat,.mrt{animation:none}}
+.event{background:#fff;border:3px solid #241b35;border-radius:18px;padding:14px;margin-top:12px}
+.event h2{font-size:20px;margin-bottom:6px}.event p{font-size:15px;line-height:1.45;color:#46365f}
+.missiontag{font-size:12px;font-weight:1000;color:#9333ea;letter-spacing:.5px;margin-bottom:4px}
+.choice{display:block;width:100%;text-align:left;background:#ffcf3f;border:3px solid #241b35;border-radius:14px;padding:12px;font-weight:900;font-size:15px;margin-top:10px;cursor:pointer;color:#241b35;line-height:1.35}
+.choice.alt{background:#fff}.choice:active{transform:scale(.985)}
+.choice .fx{display:block;font-size:12.5px;font-weight:800;color:#6d28d9;margin-top:3px}
+.missions{background:#fff;border:3px dashed #9333ea;border-radius:18px;padding:13px;margin-top:12px}
+.missions h3{font-size:16px;margin-bottom:2px}.missions .sub{font-size:12.5px;color:#6b5a86;font-weight:700;margin-bottom:8px}
+.mrow{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:#faf5ff;border:2px solid #e9d5ff;border-radius:13px;padding:10px;margin-top:8px;cursor:pointer;font-weight:800;font-size:14px;color:#241b35;line-height:1.3}
+.mrow .box{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:2.5px solid #9333ea;display:grid;place-items:center;font-size:16px;background:#fff;color:#fff}
+.mrow.done{opacity:.75;background:#ecfdf5;border-color:#86efac}.mrow.done .box{background:#22c55e;border-color:#22c55e}
+.mrow.done .mt{text-decoration:line-through}
+.mrow .fx{display:block;font-size:12px;color:#6d28d9;font-weight:800}
+.result{background:#241b35;color:#fff;border-radius:18px;padding:15px;margin-top:12px;line-height:1.5;font-size:15px}
+.result b{color:#ffd166}
+.step{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #eadfff;border-radius:16px;padding:12px;margin-bottom:10px}
+.num{width:46px;height:46px;border-radius:50%;background:#ede9fe;color:#6d28d9;display:grid;place-items:center;font-weight:1000;flex:0 0 auto}
+.step.done .num{background:#22c55e;color:#fff}.step.now{border-color:#ec4899;background:#fff0f7}.step.now .num{background:#ec4899;color:#fff}
+.step b{font-size:16px}.step span{display:block;color:#6b5a86;font-size:13px;margin-top:2px;line-height:1.35}
+.endbox{background:linear-gradient(180deg,#241b35,#4c1d95);color:#fff;border-radius:18px;padding:15px;margin-top:12px;line-height:1.55}
+.endbox b{color:#ffd166}
+.ending{text-align:center}.ending .big{font-size:72px;line-height:1.2}.ending h2{font-size:29px;margin:6px 0}.ending p{line-height:1.55;color:#46365f;font-weight:600}
+.reset{background:none;border:0;color:#b91c1c;font-weight:900;font-size:13px;margin:14px auto 0;display:block;cursor:pointer;padding:8px}
+.hidden{display:none!important}
+.foot{text-align:center;color:#c4b5fd;font-size:12px;font-weight:700;margin-top:14px;line-height:1.6}
+/* dark singapore night theme */
+body{background:linear-gradient(170deg,#0b0a1a,#1b1035 55%,#0d2136);color:#f3efff}
+.card{background:linear-gradient(180deg,#1d1738,#17122e);border-color:#3d2f66;box-shadow:0 16px 36px #000c}
+.iconbtn{background:#241b45;border-color:#4c3a7a}
+.cover{background:linear-gradient(180deg,#191238,#4a2160 48%,#8a3b54 78%,#173a4d);color:#f3efff}
+.cover .days{color:#ffd166;text-shadow:0 3px 0 #0007}
+.cover p{color:#e9defc}
+.btn2{background:#241b45;color:#e9defc;border-color:#7c5cd6}
+.small{color:#b7a8d9}
+.day span{color:#8f7fb8}
+.bar{background:#2e2450}
+.m{background:#241b45;border-color:#3d2f66;color:#f3efff}
+.m .track{background:#17122e}
+.scene{border-color:#0d0a1f;background:radial-gradient(2px 2px at 18% 24%,#ffffffaa,transparent),radial-gradient(1.6px 1.6px at 42% 14%,#ffffff88,transparent),radial-gradient(2px 2px at 66% 30%,#ffffff99,transparent),radial-gradient(1.6px 1.6px at 84% 16%,#ffffff77,transparent),linear-gradient(180deg,#141b3d 0 55%,#123528 55%)}
+.scene.ch2{background:radial-gradient(2px 2px at 22% 20%,#ffffffaa,transparent),radial-gradient(1.6px 1.6px at 58% 12%,#ffffff88,transparent),radial-gradient(2px 2px at 80% 28%,#ffffff99,transparent),linear-gradient(180deg,#2a1a4e 0 55%,#14402f 55%)}
+.scene.ch3{background:radial-gradient(2px 2px at 16% 28%,#ffffffaa,transparent),radial-gradient(1.6px 1.6px at 48% 16%,#ffffff88,transparent),radial-gradient(2px 2px at 76% 22%,#ffffff99,transparent),linear-gradient(180deg,#1d1445 0 55%,#0f3a33 55%)}
+.scene.ch4{background:radial-gradient(2px 2px at 26% 18%,#ffffffaa,transparent),radial-gradient(1.6px 1.6px at 62% 26%,#ffffff88,transparent),radial-gradient(2px 2px at 88% 14%,#ffffff99,transparent),linear-gradient(180deg,#33164a 0 55%,#123a2c 55%)}
+.scene.ch5{background:radial-gradient(2px 2px at 20% 22%,#ffffffaa,transparent),radial-gradient(1.6px 1.6px at 52% 12%,#ffffff88,transparent),radial-gradient(2px 2px at 82% 26%,#ffffff99,transparent),linear-gradient(180deg,#3a1c4e 0 55%,#0f3a3a 55%)}
+.sun{background:#f7ead0;box-shadow:inset -14px 4px 0 0 #d9c9a3,0 0 18px #f7ead066}
+.hdb{background:radial-gradient(5px 4px at 18% 22%,#ffd166,transparent),radial-gradient(5px 4px at 52% 38%,#ffd166cc,transparent),radial-gradient(5px 4px at 80% 20%,#ffd166,transparent),radial-gradient(5px 4px at 34% 62%,#ffd166bb,transparent),radial-gradient(5px 4px at 72% 70%,#ffd166,transparent),repeating-linear-gradient(180deg,#2e2450 0 14px,#241b45 14px 16px);border-color:#0d0a1f}
+.hdb:before{background:#7a2e42;border-color:#0d0a1f}
+.hdb:after{color:#ffd166}
+.mrt{background:#241b45;color:#ffb3c7;border-color:#0d0a1f}
+.bubble{background:#241b45;color:#f3efff;border-color:#4c3a7a}
+.bubble:after{border-top-color:#4c3a7a}
+.hero,.cat{filter:drop-shadow(0 3px 3px #000a)}
+.event{background:#1e1838;border-color:#4c3a7a}
+.event p{color:#d9cdf5}
+.missiontag{color:#ffd166}
+.choice{border-color:#0d0a1f}
+.choice.alt{background:#2a2050;color:#f3efff;border-color:#4c3a7a}
+.choice.alt .fx{color:#c4b5fd}
+.missions{background:#1e1838;border-color:#7c5cd6}
+.missions .sub{color:#b7a8d9}
+.mrow{background:#241b45;border-color:#3d2f66;color:#f3efff}
+.mrow .box{background:#17122e;border-color:#a78bfa}
+.mrow.done{background:#123528;border-color:#2f7a52}
+.mrow .fx{color:#c4b5fd}
+.result{background:#0d0a1f;border:2px solid #4c3a7a}
+.step{background:#241b45;border-color:#3d2f66}
+.num{background:#2e2450;color:#c4b5fd}
+.step span{color:#b7a8d9}
+.step.now{background:#3a1c3f}
+.ending p{color:#d9cdf5}
+.reset{color:#fca5a5}
+#howBox{background:#1e1838!important;color:#f3efff;border-color:#4c3a7a!important}
+</style></head><body><div class="wrap">
+<div class="topbar"><a class="back" href="../index.html">&#8592; BACK</a><button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button></div>
+<div id="app"></div>
+<div class="foot">Funny situations, serious struggle. Recovery counts as winning.<br>build by defisniper</div>
+</div>
+<script>
+"use strict";
+var EVENTS=[["🌅", "First Morning in the HDB", "You wake in your small HDB flat. The MRT rumbles somewhere below and your kopi has gone cold.", "New day, new me?", "Declare the cold kopi your lucky potion", "Check your work messages and plan the day", "Eat breakfast slowly by the window"], ["🚇", "MRT Platform Squeeze", "Peak hour at the MRT station. Everyone moves like one tired river and your brain feels two stops behind.", "Mind the gap...", "Narrate the crowd like a nature documentary", "Take the next train and arrive calm", "Sit down, breathe, and text a friend"], ["🍜", "Hawker Centre Lunch", "The hawker centre smells amazing. Every stall queue looks like a tiny festival.", "Chicken rice or laksa?", "Order from three stalls at once", "Pick the shortest queue and save money", "Choose a proper meal and sit with a colleague"], ["💼", "Boss Email at Midnight", "Your boss sends a 'quick question' at midnight. Your thumb hovers over the reply button.", "Just one quick reply...", "Answer with a 900-word life story", "Schedule the reply for morning", "Mute notifications and protect your sleep"], ["🌧️", "Sudden Singapore Rain", "Rain crashes down between the HDB blocks. Your umbrella is, of course, at home.", "The sky is shouting.", "Dance through the rain to the bus stop", "Wait under the void deck until it eases", "Buy a warm drink and call home"], ["🐱", "Void Deck Cat Appears", "A calm cat sits under your block, watching you like it pays rent here.", "Meow.", "Bow to the cat like royalty", "Take a photo for your wallpaper", "Share your snack and sit quietly a while"], ["📱", "Doomscroll Spiral", "One video becomes forty. It is 2 a.m. and a stranger is explaining the moon landing to a goldfish.", "One more video...", "Comment your own moon theory", "Put the phone in another room", "Message a friend instead of scrolling"], ["🧾", "Rent and Bills Day", "Rent, utilities, phone bill. The numbers line up like they planned this together.", "My wallet is crying.", "Pay everything while singing opera", "Make a simple budget list", "Ask a trusted friend to review it with you"], ["🍞", "Kaya Toast Morning", "Kaya toast and soft eggs at the kopitiam. The uncle remembers your order.", "The usual, boss?", "Invent a secret handshake with the uncle", "Eat quickly and head to work", "Enjoy it slowly, no phone"], ["🏃", "Missed the Bus", "Your bus pulls away as you reach the stop. The next one is twelve minutes away.", "Wait, that's my bus!", "Race the bus to the next stop", "Check the bus app and reroute", "Walk slowly and enjoy the morning air"], ["😴", "Snooze Button War", "Your alarm has rung five times. The bed is winning on points.", "Five more minutes...", "Set twelve alarms with dramatic names", "Get up and splash cold water", "Go to bed earlier tonight, starting now"], ["🧠", "Brain Fog at Work", "You read the same email six times. The words refuse to become meaning.", "What does 'synergy' mean?", "Reply with only emojis", "Take a short walk and restart the task", "Tell your lead you need a breather"], ["☕", "Third Kopi", "This is your third kopi today. Your hands are doing a tiny drum solo.", "I can hear colors.", "Order a fourth for courage", "Switch to water for the rest of day", "Eat something real before more caffeine"], ["🌡️", "Heatwave Afternoon", "Singapore heat wraps around you like a wet blanket with ambition.", "So hot lah.", "Challenge the sun to a staring contest", "Find air-con and finish work there", "Rest in the shade with cold water"], ["📦", "Parcel Locker Mystery", "A parcel locker notification arrives, but you ordered nothing. Or did you?", "What did past-me buy?", "Open it like a treasure chest", "Check your orders first", "Ask your flatmate if it is theirs"], ["🎧", "Neighbor's Karaoke", "Through the HDB wall, a neighbor performs a heartfelt ballad at full volume.", "Encore!", "Sing harmony through the wall", "Use earplugs and sleep early", "Knock politely and compliment first"], ["🍔", "Midnight Snack Run", "A 24-hour place glows downstairs. Your stomach has filed a formal request.", "Just a small snack.", "Buy snacks for an imaginary party", "Make instant noodles at home", "Have fruit and brush your teeth"], ["💳", "Sale Notification Trap", "Flash sale! 90% off things you never knew existed until this second.", "I need this. Probably.", "Buy the glowing gadget", "Close the app and wait a day", "Check your budget with a friend"], ["🚕", "Grab Surge Pricing", "Rain plus peak hour means the ride home costs like a small holiday.", "How much?!", "Take the ride and feel like royalty", "Take MRT plus a short walk", "Share a ride with a colleague"], ["🛏️", "Ceiling Thoughts", "You lie awake replaying an awkward thing you said in 2019.", "Why did I say that?", "Write a sequel to the awkward moment", "List tomorrow's top three tasks", "Do slow breathing until sleep comes"], ["🌴", "East Coast Breeze", "Sea breeze at East Coast Park. Cyclists glide past and your head feels lighter.", "Nice wind today.", "Rent a bike and race the breeze", "Walk the full loop for exercise", "Sit with a friend and watch ships"], ["🦁", "Merlion Day Trip", "Tourists pose at Merlion Park. The Merlion sprays water, unbothered, iconic.", "Say cheese!", "Pose like you own the skyline", "Take photos for your portfolio", "Enjoy the view without your phone"], ["🏙️", "Marina Bay Lights", "Marina Bay glitters at night. Everything looks expensive and slightly unreal.", "So shiny...", "Pretend you are in a movie trailer", "Sketch the skyline in a notebook", "Call family and describe the view"], ["🎡", "Singapore Flyer Shadow", "The Flyer turns slowly over the bay. Your thoughts turn with it.", "Round and round...", "Wave at strangers in the capsules", "Plan your week on a bench", "Ride it with a friend and talk"], ["🌺", "Gardens by the Bay", "Supertrees glow purple and pink. You feel very small, in a good way.", "Giant glowing trees!", "Name each Supertree after snacks", "Take the free garden walk", "Sit on the grass and rest your eyes"], ["🍧", "Ice Kachang Mountain", "Your ice kachang arrives as a rainbow mountain. Brain freeze is loading.", "Worth it.", "Eat it in record time", "Share it and save money", "Savor it slowly with a friend"], ["🚶", "Orchard Road Crowd", "Orchard Road sparkles. Every window display whispers your name.", "Buy... buy...", "Window-shop like a fashion critic", "Buy only what is on your list", "Leave the crowd for a quiet cafe"], ["📚", "Library Silence", "The library is cool and quiet. Your brain finally stops buzzing.", "Shhh... peace.", "Read about conspiracy theories", "Study a new skill for an hour", "Rest and read something comforting"], ["🏥", "Clinic Queue", "You feel off, so you visit the neighbourhood clinic. The queue moves slowly.", "Take a number and wait.", "Diagnose yourself online instead", "See the doctor and follow advice", "Ask a friend to accompany you next time"], ["💊", "Medicine Routine", "The doctor gave you a simple routine. Small steps, same time every day.", "One day at a time.", "Skip it because you feel fine today", "Set a daily reminder", "Tell a friend so they can check in"], ["🌙", "2 A.M. Brain Radio", "Your brain starts a talk show at 2 a.m. Tonight's topic: everything.", "And another thing...", "Host the show out loud", "Write the worries down for tomorrow", "Breathing exercise, lights low"], ["🍗", "Hawker Uncle Advice", "The chicken rice uncle says, 'Eat first, worry later.' Wise words.", "Eat first, worry later.", "Ask him to be your life coach", "Buy the set meal and save time", "Thank him and eat properly"], ["🚲", "Park Connector Ride", "You cycle along the park connector. Monitor lizards mind their own business.", "Excuse me, coming through.", "Race a monitor lizard (politely)", "Cycle for exercise and fresh air", "Invite a friend next weekend"], ["🎤", "Karaoke Night Invite", "Friends invite you to karaoke. Your shower singing career may go public.", "My moment has come.", "Sing five songs back to back", "Go for one hour, then head home", "Go, enjoy, and leave when tired"], ["🧹", "Flat Cleaning Day", "Your flat has reached 'creative mess' level. The floor is a suggestion.", "Where is the floor?", "Clean while dancing to loud music", "Tidy one corner at a time", "Ask a flatmate to clean together"], ["📞", "Call From Mum", "Mum calls to ask if you have eaten. Twice. With feeling.", "Have you eaten?", "Tell her about the void deck cat", "Update her on work and bills", "Be honest that some days are hard"], ["🐱", "The Cat Starts Confiding", "The void deck cat sits before you. Somehow, you feel it understands all your problems.", "Bro, did your cat just talk?", "Talk back to the cat", "Eat first, then think", "Call an old friend"], ["🌦️", "Umbrella Left Behind", "You left your umbrella on the bus. Singapore weather accepts your offering.", "Not again...", "Chase the bus depot on foot", "Report it and buy a cheap spare", "Laugh it off with a colleague"], ["🧋", "Bubble Tea Queue", "The bubble tea queue snakes around the corner. Sugar is calling.", "Worth the wait?", "Order the largest size, extra pearls", "Skip it and save S$6", "Share one with a friend"], ["🏢", "Lift Small Talk", "In the HDB lift, an auntie asks about your job, salary, and marriage plans. In one floor.", "So, when getting married?", "Answer with a dramatic life update", "Smile and change the topic", "Chat warmly, boundaries intact"], ["🌃", "HDB Corridor Night", "The corridor is quiet. Someone's cooking smells like home.", "Smells like dinner.", "Follow the smell like a detective", "Cook your own simple dinner", "Knock and greet your neighbor"], ["📺", "Drama Marathon", "One episode becomes a whole season. The characters feel like family now.", "Just one more episode.", "Binge until sunrise", "Watch two episodes, then sleep", "Watch with a friend and discuss"], ["🧘", "Void Deck Stretching", "Morning tai chi aunties move in perfect slow motion under the block.", "Slow and steady.", "Join with dramatic kung fu poses", "Copy their stretches for ten minutes", "Breathe with them and relax"], ["🍍", "Pineapple Tart Temptation", "A tin of pineapple tarts appears at work. Resistance is futile.", "Just one... or ten.", "Eat half the tin secretly", "Take two and walk away", "Share the tin with the team"], ["🚦", "Crossing the Road", "The green man blinks. Your legs must decide: sprint or dignity.", "Run or walk?", "Sprint like an athlete", "Wait for the next green man", "Walk calmly, arrive alive"], ["💸", "Payday Feeling", "Salary lands. For one shining hour, you feel rich and powerful.", "I am wealthy now.", "Celebrate with a fancy dinner", "Move savings first, then enjoy", "Treat a friend to hawker food"], ["🏦", "Bank App Check", "You open your bank app with one eye closed, bracing for impact.", "Please be enough...", "Avoid looking for another week", "Check and plan the month", "Review spending with a trusted person"], ["🧺", "Laundry Mountain", "Laundry has formed a small mountain with its own weather system.", "I have nothing to wear.", "Wear the same shirt again", "Do one load today", "Fold clothes while calling family"], ["🌊", "Sentosa Day Off", "Sentosa sand, sea, and tourists. Your brain takes a tiny holiday.", "Beach day!", "Build a sand Merlion", "Swim and exercise", "Rest under a tree with a book"], ["🎢", "Universal Studios Queue", "A ride queue says 90 minutes. Your patience is being tested professionally.", "90 minutes?!", "Queue while inventing a theme song", "Pick shorter rides instead", "Take breaks and hydrate"], ["🏫", "School Reunion Chat", "Old classmates flood the group chat with photos and inside jokes.", "Remember that time...", "Send 50 memes in a row", "Reply warmly and log off", "Meet one friend in person"], ["💻", "Work From Home Chaos", "Your flatmate vacuums during your big video call. The cat walks across the keyboard.", "You are on mute.", "Present anyway like a game show host", "Move to a quiet corner", "Ask for a short break to reset"], ["🌩️", "Thunderstorm Warning", "Thunder cracks over the blocks. The cat hides under a bench.", "Boom!", "Count seconds like a scientist", "Stay indoors and finish chores", "Make tea and message family"], ["🛒", "Supermarket Run", "You came for eggs. The supermarket has other plans for your wallet.", "Just eggs. Just eggs.", "Fill the trolley with snacks", "Stick to the list, mostly", "Buy groceries to cook with a friend"], ["🍳", "Cooking Experiment", "Your fried rice experiment has... character. The smoke alarm applauds.", "Is it supposed to smoke?", "Serve it like fine dining", "Follow a simple recipe next time", "Cook together with a flatmate"], ["🧦", "Missing Sock Mystery", "One sock vanishes from every wash. The void deck cat looks suspicious.", "Where is my sock?", "Accuse the cat formally", "Buy matching socks in bulk", "Laugh and wear odd socks proudly"], ["📖", "Old Diary Found", "You find an old diary. Past-you had big dreams and dramatic handwriting.", "Dear diary...", "Read it aloud to the cat", "Write today's honest entry", "Share a memory with an old friend"], ["🏃‍♂️", "Reservist Fitness Test", "Fitness test day. Your lungs file a complaint in advance.", "Run, walk, survive.", "Sprint the first lap heroically", "Pace yourself steadily", "Train gently with a buddy"], ["🌆", "Sunset Over HDB Blocks", "Golden light hits the HDB blocks. Even the laundry poles look poetic.", "Golden hour.", "Take 100 photos of the same sky", "Take one photo, then just watch", "Watch it with a neighbor"], ["🧑‍🤝‍🧑", "Neighbor's Curry", "A neighbor shares curry. It is spicy enough to reset your personality.", "So spicy, so good.", "Ask for the secret recipe", "Return the container with fruit", "Sit and chat over the meal"], ["🎂", "Birthday Alone", "It is your birthday and the flat is quiet. The cat is your only guest.", "Happy birthday to me.", "Throw a party for the cat", "Buy yourself a small cake", "Call family and friends to celebrate"], ["📵", "Phone Battery Dead", "Your phone dies on the MRT. Suddenly you must look at actual humans.", "No phone?!", "Stare dramatically out the window", "Enjoy the forced break", "Chat with the person beside you"], ["🚏", "Wrong Bus Adventure", "You board the wrong bus and tour a neighborhood you never knew existed.", "Where am I?", "Ride to the end for adventure", "Alight and reroute calmly", "Explore the new hawker centre nearby"], ["🧠", "Overthinking Loop", "One small mistake replays all day like a broken MRT announcement.", "Why did I do that?", "Write a dramatic apology essay", "Note the lesson and move on", "Talk it through with a friend"], ["🍺", "Friends' Drinks Invite", "Friends are having drinks. You are tired but fear missing out.", "One drink only...", "Stay out until the last train", "Go for an hour, then leave", "Skip and rest, message them tomorrow"], ["🌿", "Botanic Gardens Walk", "Green paths, swan lake, quiet lawns. Your shoulders drop two inches.", "So peaceful.", "Name every tree you pass", "Walk the full loop for exercise", "Picnic with a friend"], ["🏠", "Town Council Notice", "A notice about corridor clutter appears. Your shoe rack feels personally attacked.", "Is that about me?", "Hide the shoe rack dramatically", "Tidy the corridor properly", "Help an elderly neighbor tidy theirs"], ["🧓", "Auntie at the Market", "The market auntie gives you extra vegetables 'because you look tired.'", "Eat more, ah boy.", "Tell her your whole life story", "Thank her and cook tonight", "Thank her and share with flatmates"], ["🎮", "Gaming Until Dawn", "Your game squad begs for one more match. The sun is considering rising.", "One more match!", "Play until the birds sing", "Set a stop time and keep it", "Log off and sleep properly"], ["🍜", "Supper at 1 A.M.", "Prata at 1 a.m. hits different. The supper crowd is wide awake.", "Prata time.", "Order the full supper spread", "Eat light and head home", "Share supper and real talk with friends"], ["🚇", "Last Train Home", "You sprint for the last MRT. The doors beep like a countdown.", "Wait for me!", "Leap through the doors heroically", "Take a bus instead, no stress", "Call a friend while waiting"], ["🌧️", "Monsoon Season Mood", "Grey skies for days. Your mood matches the weather forecast.", "Grey, grey, grey.", "Wear the brightest shirt you own", "Keep a steady routine indoors", "Meet a friend despite the rain"], ["🧑‍⚕️", "Support Group Invite", "A community support group meets nearby. Walking in feels brave and scary.", "Should I go in?", "Peek in and run away", "Attend once and just listen", "Go with a trusted friend"], ["💬", "Honest Conversation", "You finally tell a friend the truth: some days, your head is very loud.", "I need to tell you something.", "Joke it away quickly", "Share a little, honestly", "Share and ask for regular check-ins"], ["🌱", "Small Plant, Big Hope", "You buy a small plant for the corridor. It needs water, like you.", "Grow, little one.", "Name it and give it a backstory", "Water it on a schedule", "Care for it as a daily ritual"], ["🍎", "Healthier Groceries", "Your trolley has vegetables. Past-you would be shocked.", "Who am I becoming?", "Buy only kale and regret", "Balance treats and greens", "Cook a healthy meal with family"], ["📅", "Routine Building", "Same wake time, same breakfast, same walk. Boring, but your brain likes it.", "Routine is my superpower.", "Make a color-coded life chart", "Keep three simple habits", "Share your routine with a friend"], ["🧹", "Deep Clean Sunday", "You deep-clean the flat. Found: coins, cables, and your motivation.", "I can see the floor!", "Clean like a TV show host", "Clean room by room", "Invite a flatmate, split the work"], ["🌤️", "Good Day, Suspiciously", "Today feels... fine. You wait for the catch. There is no catch.", "Is this allowed?", "Celebrate with a dance in the lift", "Use the energy for chores", "Share the good mood with others"], ["🎁", "Care Package", "A friend sends a care package: snacks, a note, and zero judgment.", "For me?", "Cry happy tears dramatically", "Thank them and save snacks for later", "Thank them and plan to return the favor"], ["🏙️", "CBD Interview", "An interview in the CBD. Glass towers, sharp suits, shaky hands.", "I can do this.", "Pitch yourself like a startup founder", "Prepare answers and arrive early", "Ask a friend to mock-interview you"], ["💼", "Part-Time Shift", "A part-time shift at a cafe. The espresso machine respects no one.", "Order up!", "Invent latte art masterpieces", "Work steadily and earn S$60", "Work and chat with regulars"], ["🧾", "Side Hustle Idea", "You sell handmade keychains online. Three orders! You are basically a tycoon.", "Tycoon era begins.", "Order 500 keychains immediately", "Make a small batch first", "Ask friends for honest feedback"], ["🌃", "Night Market Lights", "Pasar malam lights, snacks, and games. Your wallet trembles.", "So many snacks...", "Try every stall once", "Set a snack budget", "Enjoy it with friends, share food"], ["🎆", "National Day Fireworks", "Fireworks over Marina Bay. The crowd oohs in perfect unison.", "Ooh! Aah!", "Shout your wishes at the sky", "Watch from a quiet spot", "Watch with family and feel proud"], ["🏮", "Lantern Festival Walk", "Lanterns glow along the river. Wishes float on the water.", "Make a wish.", "Wish for a talking cat army", "Wish for steady work and health", "Wish for recovery and thank your people"], ["🧧", "Red Packet Surprise", "An auntie presses a red packet into your hand. 'For luck,' she says.", "For luck.", "Spend it all on bubble tea", "Save half, enjoy half", "Use it for a family meal"], ["🌊", "Kallang River Calm", "You sit by Kallang River. Dragon boats slice the water in rhythm.", "Row, row, row.", "Cheer like a coach", "Walk the river path for exercise", "Sit and plan your next month"], ["🧑‍🍳", "Cooking for Friends", "You cook for friends. The kitchen survives. The food is actually good.", "Chef era.", "Plate it like a restaurant", "Cook simple, reliable dishes", "Cook together and laugh"], ["📈", "One Month of Habits", "Thirty days of small habits. Your chart has more green than red.", "Look at that progress.", "Frame the chart on the wall", "Review what worked, adjust gently", "Celebrate with the people who helped"], ["🌅", "Sunrise at Changi", "You watch sunrise near Changi. Planes rise like metal birds.", "New day, new sky.", "Wave at every plane", "Journal your goals for the year", "Share the sunrise with a friend"], ["🏠", "Family Dinner", "Family dinner: too much food, loud opinions, warm hearts.", "Eat more!", "Perform your cat stories", "Help wash dishes and earn points", "Be present, phone away"], ["💪", "Stronger Than Before", "Stairs that once defeated you now feel easy. Small wins stack up.", "I did that.", "Race up ten floors", "Keep training steadily", "Thank your body, rest well"], ["🧑‍🤝‍🧑", "Friendship Check", "Your friend asks, 'Really, how are you?' and waits for the real answer.", "Really, how are you?", "Deflect with a joke", "Answer honestly, briefly", "Answer honestly and listen to them too"], ["🌻", "Community Garden", "You help at a community garden. Soil under nails, sun on face.", "Grow, grow.", "Give every plant a name", "Water and weed for an hour", "Garden with neighbors, share harvest"], ["📖", "Story Worth Telling", "Someone asks about your year. You realize your story might help others.", "Where do I start?", "Tell the cat chapters first", "Share the practical lessons", "Share honestly, including getting help"], ["🎓", "Course Completed", "You finish a short course. Certificate earned, confidence loading.", "I did it!", "Frame it next to the cat photo", "Update your resume right away", "Celebrate with classmates"], ["🏢", "Office Trial Day", "A trial day at a new office. New desk, new mug, new beginning.", "New desk energy.", "Decorate the desk instantly", "Learn names and do steady work", "Ask questions, be kind to yourself"], ["🌇", "Void Deck Farewell", "The void deck cat waits. One hundred days of weirdness behind you.", "We made it, huh?", "Crown the cat mayor of the block", "Feed the cat and head to work", "Thank the cat, call your people, breathe"], ["🎉", "Day 100 Decision", "Day 100. Singapore hums around you. Whatever you choose now writes the ending.", "This is it.", "Embrace the legend life fully", "Choose steady work and routine", "Choose recovery, support, and one more day"]];
+var CHAPTERS=[[1,10,"Still Normal","Work, food, sleep... allegedly."],[11,30,"Getting Weird","Late nights, overthinking, thin wallet."],[31,60,"Talking to the Void Deck Cat","The neighbors start noticing you."],[61,90,"Neighbors Get Suspicious","HDB aunties and the town council get involved."],[91,100,"Decision Days","One last stretch changes everything."]];
+var MISSIONS=[
+["eat","🍜","Eat a proper hawker meal",{hunger:-22,money:-5,sanity:2}],
+["eat","🍞","Kaya toast + kopi breakfast",{hunger:-14,money:-4,sleep:4}],
+["eat","🍎","Eat fruit instead of snacks",{hunger:-10,sanity:3}],
+["sleep","😴","Nap 20 minutes, no phone",{sleep:16,sanity:3}],
+["sleep","🌙","Lights out before midnight",{sleep:18,sanity:4}],
+["work","💼","Finish one small work task",{money:12,sanity:2,work:1}],
+["work","📧","Clear five emails",{money:6,sanity:3,work:1}],
+["mrt","🚇","Take the MRT instead of a ride",{money:8,sleep:-3}],
+["mrt","🚌","Walk one bus stop",{sanity:4,hunger:4,sleep:2}],
+["hawker","🍗","Thank your hawker uncle/auntie",{sanity:4,kind:1}],
+["friend","📞","Text a friend, honestly",{sanity:7,help:1}],
+["friend","🧑‍🤝‍🧑","Meet a friend for kopi",{sanity:8,money:-5,help:1}],
+["clinic","🏥","Check in with clinic/support",{sanity:9,help:1,money:-6}],
+["clinic","💊","Follow your care routine today",{sanity:7,sleep:4,help:1}],
+["cat","🐱","Feed the void deck cat",{sanity:5,money:-2,cat:1}],
+["cat","🐈","Sit with the cat for 5 minutes",{sanity:6,cat:1}],
+["money","💰","Save S$10, do not touch it",{money:10,sanity:2}],
+["money","🧾","Check your budget honestly",{sanity:4,money:4}],
+["body","🚶","Walk around the HDB block",{sanity:5,hunger:5,sleep:3}],
+["body","🧘","Stretch at the void deck",{sanity:5,sleep:4}],
+["home","🧹","Tidy one corner of the flat",{sanity:5}],
+["home","🧺","Finish one laundry load",{sanity:4,sleep:-3}],
+["mind","📵","One hour with phone away",{sanity:7,sleep:3}],
+["mind","📓","Write three honest lines",{sanity:6,help:1}],
+["kind","🌻","Help a neighbor with something small",{sanity:6,kind:1}],
+["kind","🧓","Chat with an elderly neighbor",{sanity:5,kind:1}]
+];
+var ENDINGS={
+recovery:["🌅","Recovered & Clear Again","You did not 'win' by being perfect. You ate, rested, asked for help, and kept going. Singapore still hums, the cat still judges, but your head is quieter now. One more day, then another."],
+legend:["👑","HDB Legend","The whole block knows your name. Aunties tell your story at the hawker centre. You are weird, loved, and absolutely unforgettable — but even legends need sleep and support."],
+catking:["🐱","King of the Void Deck Cats","The void deck cats follow you in a tiny parade. You rule a kingdom of benches and snack crumbs. The crown is invisible, but the loyalty is real."],
+office:["💼","Back to the CBD Office","New desk, steady routine, salary on time. You still visit the cat after work. Normal was never boring — it was a base camp for recovery."],
+secret:["🦁","Secret: Merlion Sunrise Friend","At sunrise by Merlion Park, you realize the secret: the cat, your friends, the clinic, the hawker uncle — help was around you all along. You were never as alone as your brain claimed."],
+steady:["🌤️","Steady in Singapore","Not a fairy tale, not a disaster. Just a person, a flat, a cat, and a life getting steadier one honest day at a time. That counts."]
+};
+var KEY="zro-crazy100-v1",BKEY="zro-crazy100-backup-v1",EKEY="zro-crazy100-endings-v1",MKEY="zro-crazy100-muted";
+function fresh(){return{day:1,sanity:72,hunger:45,sleep:65,money:60,chaos:0,work:0,help:0,cat:0,kind:0,phase:"cover",result:"",missions:{},done:false,ending:""}}
+function valid(s){return s&&typeof s==="object"&&isFinite(s.day)&&s.day>=1&&s.day<=100&&isFinite(s.sanity)&&isFinite(s.hunger)&&isFinite(s.sleep)&&isFinite(s.money)}
+function parse(t){try{var s=JSON.parse(t);if(!valid(s))return null;var f=fresh();for(var k in f)if(s[k]!==undefined)f[k]=s[k];
+["sanity","hunger","sleep"].forEach(function(k){f[k]=Math.max(0,Math.min(100,+f[k]||0))});f.money=Math.max(0,Math.min(9999,+f.money||0));f.day=Math.max(1,Math.min(100,Math.floor(f.day)));
+["chaos","work","help","cat","kind"].forEach(function(k){f[k]=Math.max(0,Math.min(999,Math.floor(+f[k]||0)))});
+if(!f.missions||typeof f.missions!=="object"||Array.isArray(f.missions))f.missions={};
+if(["cover","event","result","ending"].indexOf(f.phase)<0)f.phase="event";return f}catch(e){return null}}
+var S=null;
+try{S=parse(localStorage.getItem(KEY))}catch(e){}
+if(!S){try{S=parse(localStorage.getItem(BKEY))}catch(e){}}
+if(!S)S=fresh();
+var unlocked=[];try{unlocked=JSON.parse(localStorage.getItem(EKEY)||"[]");if(!Array.isArray(unlocked))unlocked=[]}catch(e){unlocked=[]}
+function save(){try{var old=localStorage.getItem(KEY);if(old&&parse(old))localStorage.setItem(BKEY,old);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function chapter(day){for(var i=0;i<CHAPTERS.length;i++)if(day<=CHAPTERS[i][1])return i;return 4}
+function clamp(){["sanity","hunger","sleep"].forEach(function(k){S[k]=Math.max(0,Math.min(100,Math.round(S[k])))});S.money=Math.max(0,Math.round(S.money))}
+function fxFor(type,day){
+ if(day===37){if(type==="chaos")return{sanity:-5,cat:1,kind:1};if(type==="practical")return{hunger:-30,money:-5};return{sanity:8,help:1}}
+ if(day===100){if(type==="chaos")return{sanity:-4,chaos:2};if(type==="practical")return{money:15,work:2,sanity:3};return{sanity:10,help:2}}
+ var v=day%3;
+ if(type==="chaos")return[{sanity:-6,sleep:-6,hunger:5,chaos:1},{sanity:-5,money:-6,chaos:1,kind:1},{sanity:-7,sleep:-4,chaos:1,cat:1}][v];
+ if(type==="practical")return[{money:14,hunger:6,sleep:-4,work:1},{money:8,sanity:3,hunger:-8},{money:18,sleep:-6,hunger:8,work:1}][v];
+ return[{sanity:8,sleep:5,help:1},{sanity:7,hunger:-12,help:1,kind:1},{sanity:9,sleep:7,help:1}][v];
+}
+function fxText(fx){var names={sanity:"🧠 Sanity",hunger:"🍚 Hunger",sleep:"😴 Sleep",money:"💸 S$",chaos:"🎭 Chaos",work:"💼 Work",help:"🤝 Support",cat:"🐱 Cat bond",kind:"🌻 Kindness"};var out=[];
+for(var k in fx){if(!fx[k])continue;out.push(names[k]+" "+(fx[k]>0?"+":"")+fx[k])}return out.join(" · ")}
+function apply(fx){for(var k in fx){if(k in S)S[k]+=fx[k]}clamp()}
+var RESULTS={
+chaos:["It gets wonderfully weird. The neighbors will retell this at the hawker centre.","Chaos achieved. Fun, yes — but your brain sends you the bill later.","Legendary behavior. Sleep and sanity quietly leave the chat.","The void deck cat approves. Your future self has questions."],
+practical:["Practical, steady, done. Boring on paper, powerful in real life.","You handle it like an adult with a plan. The wallet breathes easier.","Small win banked. Singapore rewards people who show up.","Sorted. Not glamorous, but your tomorrow-self says thanks."],
+care:["You choose care. It is not weakness — it is maintenance for a human brain.","Support received. The loud thoughts turn their volume down a notch.","Rest, food, people, help. The unglamorous magic that actually works.","You look after yourself today. Future-you notices."]
+};
+function missionsFor(day){
+ var ch=chapter(day),picked=[],seen={},seed=day*7+ch*13;
+ var prefer=[["eat","work","sleep"],["mrt","hawker","friend"],["cat","friend","eat"],["clinic","kind","home"],["mind","body","money"]][ch];
+ for(var i=0;i<26&&picked.length<3;i++){
+   var idx=(seed+i*5)%MISSIONS.length;
+   if(i<3){for(var j=0;j<MISSIONS.length;j++){var cand=(seed+j)%MISSIONS.length;if(MISSIONS[cand][0]===prefer[i]&&!seen[cand]){idx=cand;break}}}
+   if(seen[idx])continue;seen[idx]=1;picked.push(idx);
+ }
+ return picked;
+}
+var muted=false;try{muted=localStorage.getItem(MKEY)==="1"}catch(e){}
+var AC=null,padNodes=null;
+function audio(){if(muted)return null;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function clickSnd(){var ac=audio();if(!ac)return;var o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=660;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.12);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.13);startPad()}
+function startPad(){var ac=audio();if(!ac||padNodes)return;try{var g=ac.createGain();g.gain.value=.012;g.connect(ac.destination);var os=[261.6,329.6,392].map(function(f){var o=ac.createOscillator();o.type="sine";o.frequency.value=f;o.connect(g);o.start();return o});padNodes={g:g,os:os}}catch(e){}}
+function stopPad(){if(padNodes){try{padNodes.os.forEach(function(o){o.stop()});padNodes.g.disconnect()}catch(e){}padNodes=null}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function meters(){function m(icon,name,val,color,suffix){return '<div class="m">'+icon+" "+name+" <b>"+(suffix==="S$"?"S$"+val:val+"%")+'</b><div class="track"><i style="width:'+Math.min(100,val)+'%;background:'+color+'"></i></div></div>'}
+return '<div class="meters">'+m("🧠","Sanity",S.sanity,"#8b5cf6")+m("🍚","Hunger",S.hunger,"#f97316")+m("😴","Sleep",S.sleep,"#38bdf8")+m("💸","Money",S.money,"#22c55e","S$")+"</div>"}
+function scene(ev,ch){return '<div class="scene ch'+(ch+1)+'">'+
+'<svg class="skyline" viewBox="0 0 440 92" preserveAspectRatio="none"><g fill="#2b1650" opacity="0.75"><rect x="150" y="34" width="26" height="58"/><rect x="182" y="18" width="20" height="74"/><rect x="208" y="42" width="30" height="50"/><rect x="244" y="10" width="16" height="82"/><rect x="266" y="30" width="34" height="62"/><rect x="306" y="48" width="22" height="44"/><rect x="356" y="26" width="18" height="66"/><rect x="380" y="44" width="28" height="48"/></g><path d="M120 92 Q150 40 176 92" fill="none" stroke="#0ea5e9" stroke-width="5" opacity="0.7"/></svg>'+
+'<div class="hdb"></div><div class="bubble">“'+esc(ev[3])+'”</div><div class="hero">🧍</div><div class="cat">🐈</div><div class="mrt">🚇 MRT · next stop: tomorrow</div></div>'}
+function mapHtml(){var ch=chapter(S.day);var h='<div class="card"><div class="head"><span class="day">100-DAY MAP</span><span>🗺️</span></div><div style="height:12px"></div>';
+CHAPTERS.forEach(function(c,i){var cls=i<ch?"done":(i===ch?"now":"");var num=i<ch?"✓":(i===ch?S.day:c[1]);
+h+='<div class="step '+cls+'"><div class="num">'+num+'</div><div><b>Days '+c[0]+"–"+c[1]+" • "+c[2]+"</b><span>"+c[3]+"</span></div></div>"});
+h+='<div class="endbox"><b>🏆 ENDINGS TO UNLOCK ('+unlocked.length+'/6)</b><br><br>';
+Object.keys(ENDINGS).forEach(function(k){var e=ENDINGS[k];h+=(unlocked.indexOf(k)>=0?e[0]+" <b>"+e[1]+"</b>":"❓ <b>???</b>")+"<br>"});
+h+='</div><button class="btn" id="mapBack">BACK TO DAY '+S.day+' →</button></div>';return h}
+function render(){
+ document.getElementById("muteBtn").textContent=muted?"🔇":"🔊";
+ var app=document.getElementById("app"),ch=chapter(S.day),ev=EVENTS[S.day-1];
+ if(S.phase==="cover"){
+  app.innerHTML='<div class="card cover"><span class="tag">SINGAPORE • 100 DAYS • MANY ENDINGS</span>'+
+  '<h1>How to Go Crazy in</h1><div class="days">100 DAYS</div><div class="faces">🤪🐱</div>'+
+  '<p>Start out normal in Singapore.<br>By day 100… HDB legend, void deck cat royalty, or recovered?</p>'+
+  '<button class="btn" id="startBtn">▶ '+(S.day>1||S.done?"CONTINUE DAY "+S.day:"START DAY 1")+'</button>'+
+  '<button class="btn2" id="howBtn">📖 How to Play</button><button class="btn2" id="mapBtn">🗺️ View Chapters</button>'+
+  '<div id="howBox" class="hidden" style="text-align:left;background:#fff;border:3px solid #241b35;border-radius:16px;padding:13px;margin-top:10px;line-height:1.5;font-weight:600">Every day brings a new Singapore event. Pick one of three choices — chaos, practical, or care — then finish optional side missions for extra rewards. Watch your <b>Sanity, Hunger, Sleep</b> and <b>Money (S$)</b>. Your choices over 100 days decide the ending. Asking for help is a power move, not a failure.</div>'+
+  '<div class="small" style="margin-top:10px">Your choices decide the ending • build by defisniper</div></div>'+resetHtml();
+ }else if(S.phase==="map"){app.innerHTML=mapHtml()}
+ else if(S.phase==="ending"){
+  var e=ENDINGS[S.ending]||ENDINGS.steady;
+  app.innerHTML='<div class="card ending"><span class="tag">DAY 100 • ENDING UNLOCKED</span><div class="big">'+e[0]+'</div><h2>'+e[1]+'</h2><p>'+e[2]+'</p>'+
+  '<div style="height:12px"></div>'+meters()+
+  '<div class="endbox" style="text-align:left"><b>Your 100 days:</b> 🎭 Chaos '+S.chaos+' · 💼 Work '+S.work+' · 🤝 Support '+S.help+' · 🐱 Cat bond '+S.cat+' · 🌻 Kindness '+S.kind+'<br><b>Endings unlocked:</b> '+unlocked.length+'/6</div>'+
+  '<button class="btn" id="againBtn">↻ PLAY AGAIN (NEW 100 DAYS)</button><button class="btn2" id="mapBtn">🗺️ View Chapters & Endings</button></div>';
+ }else{
+  var types=["chaos","practical","care"];
+  var order=types.slice(S.day%3).concat(types.slice(0,S.day%3));
+  var labels={chaos:ev[4],practical:ev[5],care:ev[6]};
+  var h='<div class="card"><div class="head"><span class="day">DAY '+S.day+'<span>/100</span></span><span class="tag">CHAPTER '+(ch+1)+' • '+CHAPTERS[ch][2].toUpperCase()+'</span></div>'+
+  '<div class="bar"><i style="width:'+S.day+'%"></i></div>'+meters()+scene(ev,ch)+
+  '<div class="event"><div class="missiontag">⭐ TODAY\'S MAIN MISSION</div><h2>'+ev[0]+" "+esc(ev[1])+'</h2><p>'+esc(ev[2])+'</p>';
+  if(S.phase==="event"){
+   order.forEach(function(t,i){var fx=fxFor(t,S.day);h+='<button class="choice'+(i?" alt":"")+'" data-choice="'+t+'">'+String.fromCharCode(65+i)+". "+esc(labels[t])+'<span class="fx">'+fxText(fx)+'</span></button>'});
+  }else{
+   h+='<div class="result">'+S.result+'</div>';
+  }
+  h+='</div>';
+  var ms=missionsFor(S.day),doneList=S.missions[S.day]||[];
+  h+='<div class="missions"><h3>🎯 Today\'s Side Missions</h3><div class="sub">Optional bonus missions — tap to complete. '+doneList.length+'/3 done today.</div>';
+  ms.forEach(function(mi){var mm=MISSIONS[mi],done=doneList.indexOf(mi)>=0;
+   h+='<button class="mrow'+(done?" done":"")+'" data-mission="'+mi+'" '+(done?"disabled":"")+'><span class="box">'+(done?"✓":"")+'</span><span class="mt">'+mm[1]+" "+esc(mm[2])+'<span class="fx">'+fxText(mm[3])+'</span></span></button>'});
+  h+='</div>';
+  if(S.phase==="result")h+='<button class="btn" id="nextBtn">'+(S.day>=100?"SEE YOUR ENDING 🏆":"NEXT DAY "+(S.day+1)+" →")+'</button>';
+  h+='<button class="btn2" id="mapBtn">🗺️ 100-Day Map</button></div>'+resetHtml();
+  app.innerHTML=h;
+ }
+ bind();
+}
+function resetHtml(){return '<button class="reset" id="resetBtn">Reset progress</button>'}
+var resetArm=false;
+function bind(){
+ var q=function(id){return document.getElementById(id)};
+ if(q("startBtn"))q("startBtn").onclick=function(){clickSnd();S.phase=S.done?"ending":"event";save();render()};
+ if(q("howBtn"))q("howBtn").onclick=function(){clickSnd();q("howBox").classList.toggle("hidden")};
+ if(q("mapBtn"))q("mapBtn").onclick=function(){clickSnd();S._from=S.phase;S.phase="map";render()};
+ if(q("mapBack"))q("mapBack").onclick=function(){clickSnd();S.phase=(S._from&&S._from!=="map")?S._from:"event";render()};
+ if(q("againBtn"))q("againBtn").onclick=function(){clickSnd();var keep=unlocked;S=fresh();S.phase="event";save();render()};
+ if(q("nextBtn"))q("nextBtn").onclick=function(){clickSnd();nextDay()};
+ if(q("resetBtn"))q("resetBtn").onclick=function(){clickSnd();if(!resetArm){resetArm=true;q("resetBtn").textContent="Tap again to reset all 100 days";setTimeout(function(){resetArm=false;var b=q("resetBtn");if(b)b.textContent="Reset progress"},3000);return}
+  S=fresh();resetArm=false;try{localStorage.removeItem(KEY);localStorage.removeItem(BKEY)}catch(e){}save();render()};
+ [].forEach.call(document.querySelectorAll("[data-choice]"),function(b){b.onclick=function(){choose(b.getAttribute("data-choice"))}});
+ [].forEach.call(document.querySelectorAll("[data-mission]"),function(b){b.onclick=function(){doMission(+b.getAttribute("data-mission"))}});
+}
+function choose(type){
+ clickSnd();var fx=fxFor(type,S.day);apply(fx);
+ var pool=RESULTS[type];var txt=pool[S.day%pool.length];
+ S.result="<b>"+esc(EVENTS[S.day-1][type==="chaos"?4:type==="practical"?5:6])+"</b><br>"+txt+"<br><b>"+fxText(fx)+"</b>";
+ S.phase="result";save();render();
+}
+function doMission(mi){
+ var doneList=S.missions[S.day]||[];if(doneList.indexOf(mi)>=0)return;
+ clickSnd();apply(MISSIONS[mi][3]);doneList.push(mi);S.missions[S.day]=doneList;save();render();
+}
+function pickEnding(){
+ if(S.help>=8&&S.sanity>=62)return"recovery";
+ if(S.help>=6&&S.cat>=6&&S.kind>=8)return"secret";
+ if(S.cat>=12)return"catking";
+ if(S.work>=10&&S.money>=70&&S.sanity>=42)return"office";
+ if(S.chaos>=13)return"legend";
+ if(S.sanity>=55)return"recovery";
+ if(S.cat>=8)return"catking";
+ if(S.chaos>=9)return"legend";
+ return"steady";
+}
+function nextDay(){
+ if(S.day>=100){S.ending=pickEnding();S.done=true;S.phase="ending";
+  if(unlocked.indexOf(S.ending)<0){unlocked.push(S.ending);try{localStorage.setItem(EKEY,JSON.stringify(unlocked))}catch(e){}}
+  save();render();return}
+ S.day++;S.hunger+=6;S.sleep-=5;S.sanity+=(S.sleep<25?-3:1);clamp();S.phase="event";S.result="";save();render();
+ window.scrollTo(0,0);
+}
+save();
+document.getElementById("muteBtn").onclick=function(){muted=!muted;try{localStorage.setItem(MKEY,muted?"1":"0")}catch(e){}if(muted)stopPad();else clickSnd();render()};
+render();
+</script></body></html>

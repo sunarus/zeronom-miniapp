@@ -160,7 +160,7 @@ function trNode(n){
   if(applied.get(n)!==cur&&cur.trim())orig.set(n,cur);
   var src=orig.get(n);
   if(n.parentNode&&n.parentNode.nodeName==="SMALL"&&/^[\u3400-\u9fff]+$/.test(src.trim())){if(cur!=="")n.nodeValue="";applied.set(n,"");return;}
-  var LOCKEN=["WAYANG BONUS", "HIBISCUS", "PALM", "COCONUT", "COFFEE", "TEMPLE WILD", "GARUDA SCATTER", "LAVA ROCK", "LAVA HEART", "VOLCANO CAT", "OBSIDIAN WILD", "VOLCANO SCATTER"];function lockEN(s){var saved=[];LOCKEN.forEach(function(k,i){if(s.indexOf(k)>=0){saved.push(k);s=s.split(k).join('\uE000'+(saved.length-1)+'\uE001');}});return[s,saved];}function unlockEN(s,saved){saved.forEach(function(k,i){s=s.split('\uE000'+i+'\uE001').join(k);});return s;}var _lk=lockEN(src);var out=unlockEN(dedupe(lang==="zh"?toZH(_lk[0]):(lang==="en"?toEN(_lk[0]):toLang(_lk[0]))),_lk[1]);
+  var LOCKEN=["100 days in Singapore, many endings", "How to Go Crazy in 100 Days", "WAYANG BONUS", "HIBISCUS", "PALM", "COCONUT", "COFFEE", "TEMPLE WILD", "GARUDA SCATTER", "LAVA ROCK", "LAVA HEART", "VOLCANO CAT", "OBSIDIAN WILD", "VOLCANO SCATTER"];function lockEN(s){var saved=[];LOCKEN.forEach(function(k,i){if(s.indexOf(k)>=0){saved.push(k);s=s.split(k).join('\uE000'+(saved.length-1)+'\uE001');}});return[s,saved];}function unlockEN(s,saved){saved.forEach(function(k,i){s=s.split('\uE000'+i+'\uE001').join(k);});return s;}var _lk=lockEN(src);var out=unlockEN(dedupe(lang==="zh"?toZH(_lk[0]):(lang==="en"?toEN(_lk[0]):toLang(_lk[0]))),_lk[1]);
   if(out!==cur){n.nodeValue=out;}
   applied.set(n,n.nodeValue);
 }
