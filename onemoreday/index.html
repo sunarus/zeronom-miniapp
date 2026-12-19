@@ -1,0 +1,1039 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One More Day: Living With Mental Illness in Los Angeles</title><meta name="description" content="One More Day: Living With Mental Illness in Los Angeles — a gentle daily-life game about surviving, recovering slowly, and asking for help. Free, web and mobile, English / Bahasa Indonesia.">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#17112e;--panel:#241747;--panel2:#2a1d55;--line:#ffffff2b;--gold:#ffd23f;--muted:#ddd6fe;--soft:#fde68a}
+html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:radial-gradient(900px 500px at 15% -5%,#4c1d9566,transparent 60%),radial-gradient(800px 450px at 95% 0,#be185d44,transparent 55%),var(--bg);color:#fff;line-height:1.4}
+.wrap{max-width:1180px;margin:auto;padding:16px 14px 26px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:clamp(22px,3.4vw,34px);margin:0;letter-spacing:.4px}
+.sub{color:#431407;background:linear-gradient(90deg,var(--gold),#fda4af);font-weight:800;border-radius:99px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.moodphase{display:grid;grid-template-columns:1.15fr 1.6fr;gap:10px;margin-bottom:12px}
+.moodbar{display:flex;align-items:center;justify-content:center;text-align:center;background:#0008;border:1px solid #ffd23f66;border-radius:99px;padding:7px 12px;font-weight:800;min-height:38px}
+.phasebar{display:flex;gap:6px}.phasebar div{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;background:#0008;border:1px solid var(--line);border-radius:99px;padding:7px 2px;font-size:13px;font-weight:800;opacity:.55;min-height:38px}.phasebar div.on{background:var(--gold);color:#431407;opacity:1}
+.layout{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+.col{display:grid;gap:12px;min-width:0}
+.scene{position:relative;height:300px;border-radius:20px;overflow:hidden;background:linear-gradient(#7dd3fc,#fde68a 65%,#78716c 65%);border:3px solid var(--gold);box-shadow:0 14px 34px #0007}
+.scene.rain{background:linear-gradient(#475569,#94a3b8 65%,#57534e 65%)}.scene.cloud{background:linear-gradient(#93c5fd,#e2e8f0 65%,#78716c 65%)}
+.scene.relapse{filter:saturate(.55) brightness(.85)}
+.scene.sore{background:linear-gradient(#fb923c,#fda4af 65%,#57534e 65%)}.scene.malam{background:linear-gradient(#1e1b4b,#312e81 65%,#1c1917 65%)}.scene.malam .sun{background:#fef9c3;box-shadow:0 0 25px #fef9c3}
+.sun{position:absolute;right:28px;top:22px;width:52px;height:52px;border-radius:50%;background:#fde047;box-shadow:0 0 35px #fde047}
+.sign{position:absolute;left:14px;top:28px;font-weight:900;letter-spacing:3px;color:#fff;text-shadow:2px 2px #0008}
+.buildings{position:absolute;bottom:72px;left:0;right:0;height:95px;background:repeating-linear-gradient(90deg,#312e81 0 42px,transparent 42px 58px,#1e1b4b 58px 105px,transparent 105px 122px);opacity:.9}
+.road{position:absolute;bottom:0;left:0;right:0;height:72px;background:#292524;border-top:5px dashed #facc15}
+.alex{position:absolute;bottom:92px;left:40%;transition:left .5s;filter:drop-shadow(3px 4px 2px #0007)}
+.alex.run{animation:run .35s infinite alternate}@keyframes run{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-14px) rotate(4deg)}}
+.miso{position:absolute;bottom:88px;left:61%}
+.bubble{position:absolute;left:12px;right:12px;bottom:12px;background:#000c;border:1px solid #ffffff33;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.35}
+.panel{background:linear-gradient(180deg,#2b1c58,var(--panel));border:1px solid var(--line);border-radius:18px;padding:14px;line-height:1.45;box-shadow:0 8px 24px #0005;min-width:0}
+.panel>b,.panel>div>b:first-child{font-size:16px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.heroBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.heroBtns button{padding:10px 6px;font-size:16px;background:linear-gradient(135deg,#334155,#475569);border:2px solid transparent}
+.heroBtns button.on{background:linear-gradient(135deg,#f59e0b,#ec4899);border-color:var(--gold);box-shadow:0 0 0 2px #ffd23f55,0 8px 20px #0006}
+.heroBtns .avatar{width:56px;height:56px}.heroBtns small{display:block;font-size:11px;font-weight:700;opacity:.92}
+.cast{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.cast figure{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:7px 2px 6px;text-align:center;min-width:0}
+.cast figcaption{font-size:11px;font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.cast small{display:block;font-size:9px;color:var(--muted);font-weight:600}
+.avatar{width:52px;height:52px;display:block;margin:auto}.alex svg{width:96px;height:96px;display:block}.miso svg{width:56px;height:56px;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;font-size:13px;min-width:0}
+.bar{height:8px;background:#0008;border-radius:99px;overflow:hidden;margin-top:5px}.fill{height:100%;background:linear-gradient(90deg,#22c55e,var(--gold));border-radius:99px}
+.cond{border-radius:16px;padding:12px 13px;line-height:1.45;border:2px solid #22c55e;background:#14532d66}
+.cond.warn{border-color:#f59e0b;background:#78350f66}.cond.bad{border-color:#ef4444;background:#7f1d1d66}
+.chips{margin-top:7px}.chip{display:inline-block;background:#0009;border:1px solid #ffffff55;border-radius:99px;padding:3px 9px;margin:2px 2px 0 0;font-size:13px}
+.actions{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+button{border:0;border-radius:15px;padding:13px 10px;font-size:16px;font-weight:800;background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;cursor:pointer;font-family:inherit}
+button:hover{filter:brightness(1.07)}button:active{transform:scale(.97)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.alt{background:linear-gradient(135deg,#2563eb,#7c3aed)}button.good{background:linear-gradient(135deg,#059669,#22c55e)}
+button:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed}
+.actions button{padding:11px 2px;font-size:20px;border-radius:14px;min-height:64px}
+.actions button span{display:block;font-size:10px;font-weight:700;line-height:1.15;margin-top:3px}
+.locknote{grid-column:1/-1;text-align:center;font-size:12px;color:#fecaca;display:none;background:#7f1d1d55;border:1px solid #ef444466;border-radius:12px;padding:8px}
+.misi{list-style:none;margin:8px 0;padding:0}.misi li{padding:6px 2px;border-bottom:1px solid #ffffff22}.misi li:last-child{border-bottom:0}.misi li.done{opacity:.65;text-decoration:line-through}
+#misiPct{color:var(--gold);font-weight:800}#misiHint{font-size:13px;color:var(--soft);margin-top:6px}
+.life{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.lifecard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:13px;line-height:1.4;min-width:0}
+.lifebtns{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.lifebtns button{padding:11px 2px;font-size:20px;border-radius:14px;min-height:62px}
+.lifebtns button span{display:block;font-size:10px;font-weight:700;margin-top:3px}
+.actbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.actbtns button{padding:11px 2px;font-size:20px;border-radius:14px;min-height:62px}
+.actbtns button span{display:block;font-size:10px;font-weight:700;margin-top:3px;line-height:1.15}
+.wide{width:100%}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kata{background:#fff7ed;color:#431407;border-radius:12px;padding:9px 11px;margin:8px 0;font-style:italic}
+.album{font-size:26px;letter-spacing:5px;margin:8px 0;min-height:34px}
+.log{font-size:14px;color:#e9d5ff;max-height:150px;overflow:auto;border-top:1px solid var(--line);padding-top:8px}
+.polaroid{display:inline-block;background:#fff;color:#222;padding:8px 8px 4px;margin:5px;border-radius:4px;box-shadow:2px 3px 8px #0009;transform:rotate(-2deg);text-align:center;font-size:34px}
+.polaroid:nth-child(even){transform:rotate(2deg)}
+.polaroid small{display:block;font-size:11px;font-family:cursive;margin:4px 0 2px}
+.savepanel{text-align:center}
+.savepanel .savestatus{font-size:13px;color:#a7f3d0;margin:7px 0 10px;line-height:1.45}
+.savebtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.savebtns button{padding:11px 4px;font-size:13px}
+button.danger{background:linear-gradient(135deg,#991b1b,#dc2626)}
+button.danger.armed{background:linear-gradient(135deg,#f59e0b,#dc2626);box-shadow:0 0 0 2px #ffd23f88}
+.small{font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.card{background:var(--panel2);border:2px solid var(--gold);border-radius:20px;padding:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px #000a}
+.card button{width:100%;margin-top:9px}.card h2{margin-top:0}
+.dlghead{display:flex;align-items:center;gap:12px;margin-bottom:8px}.dlghead .avatar{width:74px;height:74px;margin:0;flex:none;background:#0006;border-radius:50%;padding:4px}.dlghead h2{margin:0}
+.breath{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#a7f3d0,#059669);margin:16px auto;display:flex;align-items:center;justify-content:center;font-weight:900;transition:transform .2s}
+.meta{position:relative;height:110px;border-radius:16px;overflow:hidden;background:linear-gradient(#312e81,#7c3aed);margin:10px 0}
+.meta i{position:absolute;font-style:normal;font-size:26px;animation:swirl 2.2s infinite alternate ease-in-out}
+@keyframes swirl{from{transform:translateY(-8px) rotate(-14deg)}to{transform:translateY(14px) rotate(16deg)}}
+.meta .calm{position:absolute;inset:auto 0 8px;text-align:center;font-weight:800;color:#a7f3d0}
+.safe{font-size:13px;color:#fecaca;margin-top:10px;line-height:1.45;background:#7f1d1d44;border-radius:12px;padding:9px 11px}
+.bill{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0006;border-radius:12px;padding:10px 11px;margin:8px 0}
+.bill button{width:auto!important;margin:0!important;padding:9px 14px;font-size:14px;flex:none}
+.due{color:#fca5a5;font-weight:800}.soon{color:var(--soft);font-weight:700}
+@media(min-width:920px){
+ .layout{grid-template-columns:minmax(400px,470px) minmax(0,1fr);gap:16px}
+ .col-right{grid-template-columns:1fr 1fr}
+ .col-right .span2{grid-column:1/-1}
+ .scene{height:320px}
+}
+@media(max-width:640px){
+ .wrap{padding:12px 10px 22px}
+ .topbar{justify-content:center;text-align:center}
+ .sub{white-space:normal;text-align:center}
+ .moodphase{grid-template-columns:1fr;gap:8px}
+ .scene{height:262px;border-radius:18px}
+ .alex{left:34%;bottom:88px}.alex svg{width:82px;height:82px}
+ .miso{left:60%;bottom:84px}.miso svg{width:48px;height:48px}
+ .bubble{font-size:14px}
+ .panel{padding:12px;border-radius:16px}
+ .stats{grid-template-columns:repeat(3,1fr)}
+ .life{grid-template-columns:1fr 1fr}
+ .params{grid-template-columns:1fr 1fr}
+ .actions{gap:6px}.actions button{min-height:60px;font-size:19px}
+ .cast{gap:5px}.avatar{width:46px;height:46px}
+ .modal{padding:10px}.card{padding:16px;border-radius:18px}
+}
+@media(max-width:360px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .life,.params{grid-template-columns:1fr}
+ .phasebar div{font-size:11px}
+}
+
+.langtog{display:flex;gap:4px;background:#0008;border:1px solid var(--line);border-radius:99px;padding:3px}
+.langtog button{border:0;background:transparent;color:#fff;font-weight:900;border-radius:99px;padding:6px 14px;cursor:pointer;font-size:14px}
+.langtog button.on{background:var(--gold);color:#431407}
+.cover{position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--gold);box-shadow:0 16px 38px #0008;margin-bottom:12px;background:linear-gradient(180deg,#312e81 0%,#7c3aed 38%,#f472b6 62%,#fde68a 82%,#292524 82.2%)}
+.cover .sky{position:absolute;left:0;right:0;bottom:17%;height:34%;background:repeating-linear-gradient(90deg,#1e1b4bcc 0 46px,transparent 46px 62px,#17112ecc 62px 112px,transparent 112px 128px)}
+.cover .road2{position:absolute;left:0;right:0;bottom:0;height:18%;background:#292524;border-top:4px dashed #facc15}
+.cover .moon{position:absolute;right:26px;top:16px;width:44px;height:44px;border-radius:50%;background:#fef9c3;box-shadow:0 0 28px #fef9c3}
+.coverIn{position:relative;padding:20px 18px 14px;text-align:center}
+.cover .sign2{font-weight:900;letter-spacing:6px;color:#fff;text-shadow:2px 2px #0009;font-size:13px}
+.cover h2{margin:4px 0 2px;font-size:clamp(30px,6vw,52px);letter-spacing:1px;text-shadow:3px 3px #0009;line-height:1.05}
+.cover .subtitle{font-weight:900;font-size:clamp(15px,2.6vw,21px);color:#fff7ed;text-shadow:2px 2px #0009}
+.cover .tag{margin:8px auto 4px;max-width:640px;font-size:14px;color:#fff;text-shadow:1px 1px #000a}
+.cover .castRow{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-top:6px}
+.cover .castRow .ch{width:74px;height:74px;filter:drop-shadow(3px 4px 2px #0009)}
+.cover .castRow .ch svg{width:100%;height:100%}
+.cover .castRow .ch.mid{width:92px;height:92px}
+.cover .badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.cover .badges span{background:#000a;border:1px solid #ffd23f88;border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:800}
+@media(max-width:560px){.cover .castRow .ch{width:58px;height:58px}.cover .castRow .ch.mid{width:72px;height:72px}.coverIn{padding:16px 10px 12px}}
+</style></head><body>
+<a href="../index.html" style="position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5)">&#8592; BACK</a>
+<style>body{padding-top:52px}</style><div class="wrap">
+<header class="topbar"><h1 data-notr>🌴 ONE MORE DAY</h1><div class="langtog" data-notr aria-label="Language / Bahasa"><button id="langEn" onclick="setLang('en')">EN</button><button id="langId" onclick="setLang('id')">ID</button></div><div class="sub">Los Angeles • Hari <span id="day">1</span> • <span id="weather">Cerah ☀️</span> • <span id="phase">Pagi</span></div></header>
+
+<section class="cover" data-notr aria-label="One More Day cover">
+<div class="sky"></div><div class="road2"></div><div class="moon"></div>
+<div class="coverIn">
+<div class="sign2">H O L L Y W O O D</div>
+<h2>ONE MORE DAY</h2>
+<div class="subtitle">Living With Mental Illness in Los Angeles</div>
+<p class="tag" id="coverTag"></p>
+<div class="castRow"><div class="ch" id="coverAlex"></div><div class="ch mid" id="coverLuna"></div><div class="ch" id="coverMiso"></div></div>
+<div class="badges" id="coverBadges"></div>
+</div></section>
+<div class="moodphase"><div class="moodbar" id="moodbar"></div><div class="phasebar" id="phasebar"></div></div>
+<main class="layout"><section class="col col-left" aria-label="Tokoh dan aksi">
+<div class="scene" id="scene"><div class="sun" id="sun"></div><div class="sign">HOLLYWOOD</div><div class="buildings"></div><div class="road"></div><div class="alex" id="alex" title="Alex"></div><div class="miso" id="misoScene" title="Miso"></div><div class="bubble" id="bubble">Pagi, Alex. Hari ini tidak harus sempurna. Cukup satu langkah kecil dulu.</div></div>
+<div class="panel heroPick"><b>👤 Pilih Tokoh Utama</b><div class="heroBtns" id="heroBtns"></div><div class="note" style="text-align:center">Pilihan tersimpan di perangkat ini. Cerita, misi, dan progress tetap sama.</div></div>
+<div class="cast" id="cast" aria-label="Karakter"></div>
+<div class="stats" id="stats"></div>
+<div class="cond" id="cond"></div>
+<div class="actions">
+<button onclick="act('morning')">☀️<span>Sarapan+Obat</span></button>
+<button class="alt" onclick="act('miso')">🐱<span>Miso</span></button>
+<button id="btnWork" onclick="act('work')">🚲<span>Antar Paket</span></button>
+<button class="alt" id="btnPhoto" onclick="act('photo')">📸<span>Foto LA</span></button>
+<button class="good" onclick="dialog()">💬<span>Sahabat</span></button>
+<button onclick="act('rest')">🛋️<span>Istirahat</span></button>
+<button class="alt" onclick="cekKondisi()">🩺<span>Cek Tanda</span></button>
+<button class="good" onclick="rencanaAman()">🧭<span>Rencana Aman</span></button>
+<button class="alt" onclick="episode()">🏃<span>Pikiran Ramai</span></button>
+<button class="good" onclick="journal()">🌙<span>Jurnal</span></button>
+<div class="locknote" id="locknote">🔒 Antar Paket &amp; Foto terkunci saat kambuh — bukan malas, Alex sedang sakit. Pakai Rencana Aman dulu.</div>
+</div>
+<div class="panel savepanel"><b>💾 Progress Tersimpan Otomatis</b><div class="savestatus" id="saveStatus">Menyiapkan simpanan aman di perangkat ini…</div><div class="savebtns"><button class="good" onclick="saveProgress(true)">💾 Simpan Sekarang</button><button class="alt" id="soundBtn" onclick="toggleSound()">🔊 Suara Nyala</button><button class="danger" id="resetBtn" onclick="resetProgress()">↺ Reset Progress</button></div><div class="note">Progress + backup cadangan tersimpan lokal di perangkat ini. Reset perlu dua ketuk agar tidak terhapus tidak sengaja.</div></div>
+</section><section class="col col-right" aria-label="Panel kehidupan">
+<div class="panel span2"><b>🎯 Misi Hari Ini</b> <span id="misiPct"></span><ul class="misi" id="misi"></ul><div id="misiHint"></div></div>
+<div class="panel span2"><b>🏙️ Kehidupan Nyata di LA</b>
+<div class="life" id="lifeInfo"></div>
+<div class="lifebtns">
+<button onclick="bukaTagihan()">🧾<span>Tagihan</span></button>
+<button class="alt" onclick="bukaKlinik()">🏥<span>Klinik</span></button>
+<button class="good" onclick="bukaMetro()">🚇<span>Metro</span></button>
+<button class="alt" onclick="bukaKeluarga()">📞<span>Keluarga</span></button>
+</div>
+<div class="note">Uang, jadwal kontrol, transportasi, dan keluarga — semua bergerak pelan-pelan, seperti hidup sungguhan. Tidak ada game over karena miskin atau kambuh.</div></div>
+<div class="panel span2"><b>🧺 Kegiatan Harian &amp; Dukungan</b>
+<div id="kegiatanInfo" style="font-size:13px;color:#fde68a;margin:6px 0 9px"></div>
+<div class="actbtns">
+<button id="btnBelanja" onclick="kegiatan('belanja')">🛒<span>Belanja</span></button>
+<button class="alt" onclick="kegiatan('masak')">🍳<span>Masak</span></button>
+<button class="good" onclick="kegiatan('bersih')">🧹<span>Bersih Kamar</span></button>
+<button class="alt" id="btnJalan" onclick="kegiatan('jalan')">🌅<span>Jalan Pagi</span></button>
+<button id="btnKelompok" onclick="kegiatan('kelompok')">🤝<span>Kelompok Dukungan</span></button>
+</div>
+<div class="note">Langkah kecil yang nyata: belanja bahan → masak sendiri, kamar rapi, cahaya pagi, dan teman seperjuangan. Saat kambuh berat, kegiatan di luar rumah ditahan dulu — pakai Rencana Aman.</div></div>
+<div class="panel span2"><b>✉️ Surat Misteri 7 Hari &amp; 📸 Foto Rahasia LA</b>
+<div id="suratInfo" style="font-size:13px;color:#fde68a;margin:6px 0 9px"></div>
+<div class="lifebtns" style="grid-template-columns:1fr 1fr">
+<button id="btnSurat" onclick="bukaSurat()">✉️<span>Amplop Misteri</span></button>
+<button class="alt" onclick="bukaFotoRahasia()">🔍<span>Foto Rahasia LA</span></button>
+</div>
+<div class="note">Satu amplop tanpa nama tiap pagi selama 7 hari — siapa pengirimnya? Foto rahasia hanya muncul di momen tertentu. Akhir tiap minggu (Hari 7, 14, 21…) ceritanya berbeda tergantung perjalanan Alex.</div></div>
+<div class="panel span2"><b>🛡️ Menghadapi Stigma &amp; Perlakuan Tidak Baik</b>
+<div id="stigmaIntro" style="font-size:14px;margin:6px 0">Ejekan warga atau kata menyakitkan keluarga <b>bukan salah Alex</b> dan bukan tanda ia gagal. Cara aman: jeda &amp; napas, kalimat batasan singkat, pergi ke tempat aman, minta dukungan Maya/klinik, catat &amp; laporkan bila berulang. <b>Tanpa kekerasan, tanpa membalas ejekan.</b></div>
+<button class="alt wide" onclick="stigmaEvent()">🛡️ Hadapi Situasi Hari Ini</button>
+<div id="stigmaInfo" style="font-size:13px;color:#fde68a;margin-top:7px"></div></div>
+<div class="panel"><b>🌱 Parameter Pemulihan</b><div class="params" id="params"></div></div>
+<div class="panel"><b>💌 Kata yang Disimpan</b><div id="kataList"></div><button class="alt wide" style="margin-top:8px" onclick="bukaKata()">Buka Saat Pikiran Ramai</button></div>
+<div class="panel span2"><b>📔 Album Kenangan</b><div class="album" id="album">—</div><div class="log" id="log"></div></div>
+</section></main>
+<div class="small">Lucu situasinya, serius perjuangannya. Menang = bertahan dan pulih perlahan. • build by defisniper</div>
+</div>
+<div class="modal" id="modal"><div class="card" id="card"></div></div>
+<script>
+function defaultState(){return{day:1,energi:70,mood:60,perut:45,obat:30,uang:45,dukungan:55,album:[],weather:0,
+ kambuh:25,cemas:30,tidur:75,sulitTidur:false,langkahAman:0,episodeAktif:false,
+ phase:0,done:{},bonusMisi:false,param:{kenali:10,sabar:10,berani:10,nikmati:10},kata:['Maya: “Satu hari dalam satu waktu, Alex.”'],stigmaIdx:0,batasan:0,
+ bills:[{id:'sewa',icon:'🏠',name:'Sewa kamar',amt:70,due:7,ext:0},{id:'util',icon:'💡',name:'Listrik + HP',amt:20,due:4,ext:0}],
+ klinikDue:3,klinikCopay:10,metroPassUntil:0,metroTrips:0,keluarga:45,lastFamily:0,bahan:2,kamar:70,lastGroup:0,surat:0,suratHari:0,fotoRahasia:[],minggu:[]}}
+let S=defaultState();
+const W=[['Cerah ☀️',''],['Mendung ☁️','cloud'],['Hujan 🌧️','rain']],P=[['HOLLYWOOD','🎬'],['Griffith','🔭'],['Pantai Santa Monica','🎡'],['Echo Park','🌴']];
+const $=id=>document.getElementById(id),clamp=v=>Math.max(0,Math.min(100,v));
+let hero='alex';try{if(localStorage.getItem('hidupku-hero')=='luna')hero='luna'}catch(e){}
+/* Simpan progress otomatis + backup aman (lokal di perangkat) */
+const SAVE_KEY='hidupku-save-v1',BACKUP_KEY='hidupku-save-backup-v1';
+let saveTimer=null,resetArmed=false,resetTimer=null,saveNotice='',loadedSave=false,lastSavedAt=0;
+function num(v,d,min,max){v=Number(v);if(!isFinite(v))v=d;return Math.max(min,Math.min(max,v))}
+function sanitizeState(raw){
+ if(!raw||typeof raw!='object'||Array.isArray(raw))return null;
+ let d=defaultState(),o={};
+ o.day=Math.floor(num(raw.day,d.day,1,99999));
+ ['energi','mood','perut','obat','dukungan','kambuh','cemas','tidur','keluarga'].forEach(k=>o[k]=num(raw[k],d[k],0,100));
+ o.uang=Math.round(num(raw.uang,d.uang,0,999999));
+ o.weather=Math.floor(num(raw.weather,0,0,2));o.phase=Math.floor(num(raw.phase,0,0,3));
+ o.sulitTidur=!!raw.sulitTidur;o.langkahAman=Math.floor(num(raw.langkahAman,0,0,99));
+ o.episodeAktif=false; /* modal episode tidak ikut tersimpan; jangan sampai terkunci tanpa dialog */
+ o.album=Array.isArray(raw.album)?raw.album.filter(x=>typeof x=='string').slice(0,50):[];
+ o.done={};if(raw.done&&typeof raw.done=='object'&&!Array.isArray(raw.done))
+  ['obat','miso','kerja','foto','istirahat','cek','aman','sahabat','klinik','tagihan','metro','keluarga','belanja','pantry','masak','bersih','jalan','kelompok','surat','batasan','jurnal','akhirMinggu','kata','konfirmasiKlinik'].forEach(k=>{if(raw.done[k])o.done[k]=1});
+ o.bonusMisi=!!raw.bonusMisi;
+ o.param={};['kenali','sabar','berani','nikmati'].forEach(k=>o.param[k]=num(raw.param&&raw.param[k],d.param[k],0,100));
+ o.kata=Array.isArray(raw.kata)&&raw.kata.length?raw.kata.filter(x=>typeof x=='string').slice(-30):d.kata;
+ o.stigmaIdx=Math.floor(num(raw.stigmaIdx,0,0,999));o.batasan=Math.floor(num(raw.batasan,0,0,99999));
+ o.bills=d.bills.map((b,i)=>{let r=Array.isArray(raw.bills)?raw.bills.find(x=>x&&x.id==b.id)||raw.bills[i]:null;
+  let due=Math.floor(num(r&&r.due,b.due,1,99999));if(due>o.day+14)due=o.day+7;
+  return{id:b.id,icon:b.icon,name:b.name,amt:Math.round(num(r&&r.amt,b.amt,0,999999)),due:due,ext:Math.floor(num(r&&r.ext,0,0,99))}});
+ o.klinikDue=Math.floor(num(raw.klinikDue,d.klinikDue,1,99999));if(o.klinikDue>o.day+14)o.klinikDue=o.day+3;
+ o.klinikCopay=Math.round(num(raw.klinikCopay,d.klinikCopay,0,9999));
+ o.metroPassUntil=Math.floor(num(raw.metroPassUntil,0,0,99999));if(o.metroPassUntil>o.day+7)o.metroPassUntil=0;
+ o.metroTrips=Math.floor(num(raw.metroTrips,0,0,999999));
+ o.lastFamily=Math.floor(num(raw.lastFamily,0,0,99999));if(o.lastFamily>o.day)o.lastFamily=0;
+ o.bahan=Math.floor(num(raw.bahan,d.bahan,0,99));o.kamar=num(raw.kamar,d.kamar,0,100);o.lastGroup=Math.floor(num(raw.lastGroup,0,0,99999));if(o.lastGroup>o.day)o.lastGroup=0;
+ o.surat=Math.floor(num(raw.surat,0,0,7));o.suratHari=Math.floor(num(raw.suratHari,0,0,99999));if(o.suratHari>o.day)o.suratHari=0;
+ o.fotoRahasia=Array.isArray(raw.fotoRahasia)?raw.fotoRahasia.filter(x=>['sunrise','mural','sunset','teratai','kelompok'].includes(x)):[];
+ o.minggu=Array.isArray(raw.minggu)?raw.minggu.filter(x=>typeof x=='string').slice(-20):[];
+ return o;
+}
+function parseSave(txt){try{let p=JSON.parse(txt);if(!p||p.v!=1)return null;let st=sanitizeState(p.state);if(!st)return null;
+ return{state:st,hero:p.hero=='luna'?'luna':'alex',savedAt:num(p.savedAt,0,0,9999999999999)}}catch(e){return null}}
+function loadProgress(){
+ let main=null,backup=null;
+ try{main=parseSave(localStorage.getItem(SAVE_KEY))}catch(e){}
+ try{backup=parseSave(localStorage.getItem(BACKUP_KEY))}catch(e){}
+ let chosen=main||backup;
+ if(chosen){S=chosen.state;hero=chosen.hero;loadedSave=true;lastSavedAt=chosen.savedAt;
+  try{localStorage.setItem('hidupku-hero',hero)}catch(e){}
+  if(!main&&backup)saveNotice='⚠️ Simpanan utama rusak, progress dipulihkan dari backup aman.';
+ }
+}
+function fmtSaveTime(ts){if(!ts)return'';try{return new Date(ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){return''}}
+function updateSaveUI(msg){
+ let el=$('saveStatus');if(!el)return;
+ el.textContent=msg||saveNotice||('✅ Tersimpan otomatis di perangkat ini • Hari '+S.day+(lastSavedAt?' • '+fmtSaveTime(lastSavedAt):''));
+ let rb=$('resetBtn');if(rb){rb.textContent=resetArmed?'⚠️ Ketuk Lagi untuk Reset':'↺ Reset Progress';rb.classList.toggle('armed',resetArmed)}
+}
+function saveProgress(manual){
+ clearTimeout(saveTimer);saveTimer=null;
+ try{
+  let old=localStorage.getItem(SAVE_KEY);
+  if(old&&parseSave(old))localStorage.setItem(BACKUP_KEY,old); /* backup = simpanan sehat sebelumnya */
+  lastSavedAt=Date.now();
+  localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,savedAt:lastSavedAt,hero:hero,state:S}));
+  localStorage.setItem('hidupku-hero',hero);
+  if(!saveNotice||manual)saveNotice='';
+  updateSaveUI(manual?'✅ Progress tersimpan sekarang • Hari '+S.day+' • '+fmtSaveTime(lastSavedAt):'');
+  return true;
+ }catch(e){updateSaveUI('⚠️ Browser belum bisa menyimpan progress. Game tetap bisa dimainkan.');return false}
+}
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveProgress(false),250)}
+function resetProgress(){
+ if(!resetArmed){resetArmed=true;updateSaveUI('⚠️ Reset menghapus progress + backup di perangkat ini. Ketuk tombol reset sekali lagi untuk yakin.');
+  clearTimeout(resetTimer);resetTimer=setTimeout(()=>{resetArmed=false;updateSaveUI()},6000);return}
+ clearTimeout(resetTimer);resetArmed=false;clearTimeout(saveTimer);saveTimer=null;clearInterval(timer);
+ try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(BACKUP_KEY)}catch(e){}
+ S=defaultState();saveNotice='';loadedSave=false;hide();
+ let ax=$('alex');if(ax){ax.classList.remove('run');ax.style.left='40%'}
+ renderCast();render();saveProgress(false);
+ say('↺ Progress direset. Hari 1 baru dimulai — pelan-pelan, satu langkah kecil dulu. 🌼');
+}
+
+/* Suara ringan: klik + napas + musik lembut (WebAudio, tanpa file audio) */
+let soundMuted=false;try{soundMuted=localStorage.getItem('hidupku-sound')=='off'}catch(e){}
+let audioCtx=null;
+function ensureAudio(){
+ if(soundMuted)return null;
+ try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state=='suspended')audioCtx.resume();
+  return audioCtx;
+ }catch(e){return null}
+}
+function updateSoundUI(){let b=$('soundBtn');if(b)b.textContent=soundMuted?'🔇 Suara Mute':'🔊 Suara Nyala'}
+function toggleSound(){
+ soundMuted=!soundMuted;
+ try{localStorage.setItem('hidupku-sound',soundMuted?'off':'on')}catch(e){}
+ updateSoundUI();
+ if(soundMuted)stopMusic();else{clickSound();startMusic()}
+}
+function clickSound(){
+ let ctx=ensureAudio();if(!ctx)return;
+ let t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+ o.type='sine';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(440,t+0.06);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+0.08);
+ o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.09);
+}
+function breathSound(inhale){
+ let ctx=ensureAudio();if(!ctx)return;
+ let dur=0.85,t=ctx.currentTime,len=Math.floor(ctx.sampleRate*dur);
+ let buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0),last=0;
+ for(let i=0;i<len;i++){let white=Math.random()*2-1;last=(last+0.03*white)/1.03;d[i]=last*3.2} /* noise lembut */
+ let src=ctx.createBufferSource();src.buffer=buf;
+ let f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=0.7;
+ f.frequency.setValueAtTime(inhale?420:760,t);
+ f.frequency.exponentialRampToValueAtTime(inhale?820:380,t+dur);
+ let g=ctx.createGain();
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.exponentialRampToValueAtTime(0.18,t+dur*0.45);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ src.connect(f).connect(g).connect(ctx.destination);src.start(t);src.stop(t+dur);
+}
+
+/* Musik latar lembut: pad piano ambient LA sore (WebAudio, tanpa file) */
+let musicTimer=null,musicStep=0,musicGain=null;
+const CHORDS=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
+function playNote(ctx,f,t,dur,vol){
+ let o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();
+ o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2;
+ fl.type='lowpass';fl.frequency.value=900;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.4);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ let g2=ctx.createGain();g2.gain.value=0.18;
+ o.connect(fl);o2.connect(g2);g2.connect(fl);fl.connect(g);g.connect(musicGain);
+ o.start(t);o2.start(t);o.stop(t+dur+0.1);o2.stop(t+dur+0.1);
+}
+function musicBar(){
+ let ctx=ensureAudio();if(!ctx||soundMuted)return;
+ if(!musicGain){musicGain=ctx.createGain();musicGain.gain.value=0.5;musicGain.connect(ctx.destination)}
+ let chord=CHORDS[musicStep%CHORDS.length],t=ctx.currentTime+0.05;
+ chord.forEach((f,i)=>playNote(ctx,f,t+i*0.55,3.4,0.055));
+ playNote(ctx,chord[0]/2,t,3.8,0.045);
+ playNote(ctx,chord[2]*2,t+1.65,1.8,0.028);
+ musicStep++;
+}
+function startMusic(){
+ if(soundMuted||musicTimer)return;
+ let ctx=ensureAudio();if(!ctx)return;
+ musicBar();musicTimer=setInterval(musicBar,3400);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+document.addEventListener('click',e=>{
+ startMusic();
+ let b=e.target.closest?e.target.closest('button'):null;
+ if(!b||b.disabled||b.id=='soundBtn')return;
+ if(/TEKAN SAAT BESAR|PRESS WHEN BIG/.test(b.textContent))return; /* tombol napas memakai suara napas */
+ clickSound();
+});
+
+loadProgress();
+window.addEventListener('pagehide',()=>saveProgress(false));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')saveProgress(false)});
+function heroName(){return hero=='luna'?'Luna':'Alex'}
+function tx(t){return hero=='luna'?String(t).replace(/\bAlex\b/g,'Luna'):String(t)}
+function pilihHero(h){hero=h=='luna'?'luna':'alex';try{localStorage.setItem('hidupku-hero',hero)}catch(e){}renderCast();render();say('Tokoh utama sekarang '+heroName()+'. Cerita, misi, dan progress tetap sama — yang berubah hanya tokohnya. 🌼')}
+function moodHariIni(){if(S.kambuh>=75)return'🌪️ Mood hari ini: sangat ramai';if(S.cemas>=55)return'😰 Mood hari ini: gelisah';if(S.mood<35)return'🌧️ Mood hari ini: berat';if(S.mood>=75)return'☀️ Mood hari ini: cerah';return'🌤️ Mood hari ini: lumayan'}
+const FASE=[['🌅 Pagi',''],['☀️ Siang',''],['🌇 Sore','sore'],['🌙 Malam','malam']];
+function jadwalKelompok(){return S.day%3==2} /* Hari 2, 5, 8, ... */
+function kelompokBerikut(){let d=S.day;while(d%3!=2)d++;return d}
+function labelKamar(){return S.kamar<35?'berantakan':S.kamar<60?'mulai berantakan':S.kamar<85?'cukup rapi':'rapi & nyaman'}
+function misiHariIni(){
+ let m=[['obat','☀️ Sarapan + obat tepat waktu'],['miso','🐱 Rawat Miso'],['cek','🩺 Cek tanda awal']];
+ if(S.kambuh>=50||S.episodeAktif)m.push(['aman','🧭 Pakai Rencana Aman / langkah aman']);
+ else if(S.energi<30)m.push(['istirahat','🛋️ Istirahat cukup, jangan berlebihan']);
+ else m.push(['kerja','🚲 Antar paket pelan-pelan']);
+ if(S.kambuh<75)m.push(['foto','📸 Foto LA / nikmati hal kecil']);
+ if(S.day>=S.klinikDue||S.done['klinik'])m.push(['klinik','🏥 Kontrol klinik sesuai jadwal']);
+ if(S.bills.some(b=>S.day>=b.due)||S.done['tagihan'])m.push(['tagihan','🧾 Bayar tagihan yang jatuh tempo']);
+ if(S.weather==2||S.day>=S.klinikDue||S.done['metro'])m.push(['metro','🚇 Naik Metro (hemat tenaga)']);
+ if(S.day%3==0||S.done['keluarga'])m.push(['keluarga','📞 Hubungi keluarga pelan-pelan']);
+ if(S.kambuh<75)m.push(['jalan','🌅 Jalan pagi / cahaya matahari sebentar']);
+ if(S.bahan<2||S.done['belanja'])m.push(['belanja','🛒 Belanja bahan makanan']);
+ if(S.bahan>=1||S.done['masak'])m.push(['masak','🍳 Masak makanan sederhana sendiri']);
+ if(S.kamar<60||S.day%2==0||S.done['bersih'])m.push(['bersih','🧹 Bersih kamar 5 menit saja']);
+ if(jadwalKelompok()||S.done['kelompok'])m.push(['kelompok','🤝 Kelompok dukungan (peer support)']);
+ if(S.surat<7&&S.suratHari!=S.day)m.push(['surat','✉️ Buka amplop misteri hari ini']);
+ if(S.day%7==0)m.push(['akhirMinggu','🌻 Akhir minggu: lihat cerita minggumu']);
+ m.push(['batasan','🛡️ Latihan batasan aman menghadapi stigma']);
+ m.push(['sahabat','💬 Ngobrol dengan Maya']);
+ m.push(['jurnal','🌙 Jurnal malam sebelum tidur']);
+ return m;
+}
+function tandai(k){S.done[k]=1;
+ let m=misiHariIni().filter(x=>x[0]!='jurnal');
+ if(!S.bonusMisi&&m.every(x=>S.done[x[0]])){S.bonusMisi=true;delta({mood:8,dukungan:6});setTimeout(()=>say('🎯 Misi hari ini selesai sebelum jurnal! Alex tersenyum kecil. Besok satu hari lagi, pelan-pelan.'),400)}
+}
+function majuFase(){if(S.phase<3)S.phase++}
+function naikParam(k,n){S.param[k]=clamp(S.param[k]+(n||2))}
+function simpanKata(t){if(!S.kata.includes(t))S.kata.push(t)}
+function tanda(){
+ let t=[];
+ if(S.sulitTidur||S.tidur<45)t.push('🌙 sulit tidur');
+ if(S.cemas>=55)t.push('😰 cemas / gelisah');
+ if(S.kambuh>=50)t.push('🧠 pikiran ramai');
+ if(S.obat<35)t.push('💊 obat belum teratur');
+ if(S.energi<30)t.push('🪫 badan sangat lelah');
+ if(S.mood<35)t.push('🌧️ mood turun');
+ return t;
+}
+function statusKondisi(){
+ if(S.kambuh>=75)return['bad','🔴 Kondisi kambuh','Pikiran Alex sangat ramai dan cemas. Ini bukan aib dan bukan bahan ejekan — ini saatnya memakai rencana aman dan minta ditemani.'];
+ if(S.kambuh>=50)return['warn','🟠 Tanda awal kambuh','Alex mulai gelisah, pikiran ramai, tidur tidak nyenyak. Pelan-pelan: kurangi kegiatan, napas, obat sesuai jadwal, hubungi orang terpercaya.'];
+ if(S.kambuh>=35)return['warn','🟡 Perlu dijaga','Ada tanda lelah/cemas. Istirahat, makan, dan obat teratur membantu Alex tetap stabil.'];
+ return['','🟢 Kondisi stabil','Alex cukup tenang hari ini. Rutinitas kecil: obat, makan, tidur, Miso, dan sahabat.'];
+}
+function render(){ scheduleSave(); $('day').textContent=S.day;$('weather').textContent=W[S.weather][0];
+ $('scene').className='scene '+W[S.weather][1]+(S.kambuh>=75?' relapse':'');$('sun').style.display=S.weather==2?'none':'block';
+ let rows=[['⚡ Energi',S.energi],['😊 Mood',S.mood],['🍽️ Perut',S.perut],['💊 Obat',S.obat],['🤝 Dukungan',S.dukungan],['💵 Uang $'+S.uang,Math.min(100,S.uang)]];
+ $('stats').innerHTML=rows.map(r=>`<div class="stat">${r[0]}<div class="bar"><div class="fill" style="width:${clamp(r[1])}%"></div></div></div>`).join('');
+ let c=statusKondisi(),t=tanda();
+ $('cond').className='cond '+c[0];
+ $('cond').innerHTML=tx('<b>'+c[1]+'</b><br>'+c[2]+(t.length?'<div class="chips">'+t.map(x=>'<span class="chip">'+x+'</span>').join('')+'</div>':''));
+ $('album').textContent=S.album.length?S.album.join(' '):'—';
+ $('moodbar').textContent=moodHariIni();
+ $('phase').textContent=FASE[S.phase][0];
+ $('phasebar').innerHTML=FASE.map((f,i)=>'<div class="'+(i==S.phase?'on':'')+'">'+f[0]+'</div>').join('');
+ $('scene').className+=' '+FASE[S.phase][1];
+ let mm=misiHariIni(),selesai=mm.filter(x=>S.done[x[0]]).length;
+ $('misiPct').textContent='('+selesai+'/'+mm.length+')';
+ $('misi').innerHTML=mm.map(x=>'<li class="'+(S.done[x[0]]?'done':'')+'">'+(S.done[x[0]]?'✅':'⬜')+' '+x[1]+'</li>').join('');
+ let next=mm.find(x=>!S.done[x[0]]);
+ $('misiHint').textContent=tx(next?('Langkah berikutnya: '+next[1]+(next[0]=='jurnal'&&S.phase<3?' (nanti malam — istirahat/kegiatan dulu)':'')):'Semua misi selesai. Alex boleh bangga hari ini. 🌼');
+ let locked=S.kambuh>=75||S.episodeAktif;
+ $('btnWork').disabled=locked;$('btnPhoto').disabled=locked;
+ $('locknote').style.display=locked?'block':'none';
+ let pr=[['🪞 Kenali Diri',S.param.kenali],['🐢 Jangan Berlebihan',S.param.sabar],['🤝 Berani Minta Bantuan',S.param.berani],['🌼 Nikmati Hal Kecil',S.param.nikmati]];
+ $('params').innerHTML=pr.map(r=>`<div class="stat">${r[0]} ${Math.round(r[1])}<div class="bar"><div class="fill" style="width:${clamp(r[1])}%"></div></div></div>`).join('');
+ $('kataList').innerHTML=S.kata.slice(-3).map(k=>'<div class="kata">'+esc(tx(k))+'</div>').join('');
+ let nb=S.bills.slice().sort((a,b)=>a.due-b.due)[0];
+ let kTxt=S.day>S.klinikDue?'<span class="due">terlewat — telepon reschedule, tanpa malu</span>':S.day==S.klinikDue?'<span class="due">HARI INI</span>':S.day==S.klinikDue-1?'<span class="soon">besok</span>':'Hari '+S.klinikDue;
+ let bTxt=S.day>nb.due?'<span class="due">terlambat '+ (S.day-nb.due) +' hari</span>':S.day==nb.due?'<span class="due">jatuh tempo HARI INI</span>':'Hari '+nb.due+' ('+(nb.due-S.day)+' hari lagi)';
+ $('lifeInfo').innerHTML=
+  '<div class="lifecard">💵 <b>Uang $'+S.uang+'</b><br>Antar paket ±$35/hari</div>'+
+  '<div class="lifecard">🧾 <b>'+nb.icon+' '+nb.name+' $'+nb.amt+'</b><br>'+bTxt+'</div>'+
+  '<div class="lifecard">🏥 <b>Kontrol klinik</b><br>'+kTxt+' • copay $'+S.klinikCopay+'</div>'+
+  '<div class="lifecard">🚇 <b>Metro</b><br>'+(S.day<=S.metroPassUntil?'Pass aktif s/d Hari '+S.metroPassUntil+' ✅':'Sekali jalan $2 • Pass $18/minggu')+'</div>'+
+  '<div class="lifecard" style="grid-column:1/-1">👨‍👩‍👦 <b>Hubungan keluarga: '+labelKeluarga()+'</b> '+Math.round(S.keluarga)+'/100<div class="bar"><div class="fill" style="width:'+clamp(S.keluarga)+'%"></div></div><span style="font-size:12px">Berubah pelan-pelan: kabar jujur, batasan tenang, dan ditemani kontrol menaikkannya sedikit demi sedikit.</span></div>';
+ let lockLuar=S.kambuh>=75||S.episodeAktif;
+ ['btnBelanja','btnJalan','btnKelompok'].forEach(id=>{let b=$(id);if(b)b.disabled=lockLuar});
+ let ki=$('kegiatanInfo');if(ki)ki.textContent=tx('🛒 Bahan di dapur: '+S.bahan+' porsi • 🧹 Kamar: '+labelKamar()+' • 🤝 Kelompok dukungan: '+(jadwalKelompok()?'HARI INI':'berikutnya Hari '+kelompokBerikut())+(lockLuar?' • 🔒 kegiatan luar rumah ditahan saat kambuh':''));
+ let si2=$('suratInfo');if(si2)si2.textContent=tx('✉️ Surat: '+'●'.repeat(S.surat)+'○'.repeat(7-S.surat)+' ('+S.surat+'/7)'+(S.surat>=7?' — pengirim terungkap!':S.suratHari==S.day?' — amplop hari ini sudah dibuka':' — amplop hari ini menunggu di kotak surat')+' • 📸 Foto rahasia: '+S.fotoRahasia.length+'/5 • 🌻 Akhir minggu berikutnya: Hari '+(Math.ceil(S.day/7)*7));
+ let bs=$('btnSurat');if(bs)bs.disabled=S.surat>=7||S.suratHari==S.day;
+ $('stigmaInfo').textContent=tx(S.batasan?('Batasan aman yang sudah dilatih: '+S.batasan+'x. Alex berhak dihormati, hari ini juga.'):'Belum latihan hari ini. Satu kalimat batasan pun sudah berani.');$('locknote').textContent=tx('🔒 Antar Paket & Foto terkunci saat kambuh — bukan malas, Alex sedang sakit. Pakai Rencana Aman dulu.');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+let _guard={};function once(k,ms){let n=Date.now();if(_guard[k]&&n-_guard[k]<(ms||900))return false;_guard[k]=n;return true}
+function say(t){t=tx(t);$('bubble').textContent=t;let lg=$('log');lg.innerHTML='• '+esc(t)+'<br>'+lg.innerHTML;
+ while(lg.querySelectorAll('br').length>40&&lg.lastChild)lg.removeChild(lg.lastChild);render()}
+function delta(o){for(let k in o){if(k=='uang')S.uang=Math.max(0,S.uang+o[k]);else S[k]=clamp(S[k]+o[k])}}
+function risiko(){
+ // risiko kambuh naik bila obat/tidur/makan berantakan; turun bila rutinitas terjaga
+ let r=0;
+ if(S.obat<35)r+=7; if(S.tidur<45)r+=6; if(S.energi<30)r+=4; if(S.perut<25)r+=3; if(S.mood<35)r+=4;
+ if(S.obat>=70)r-=4; if(S.dukungan>=70)r-=3;
+ S.kambuh=clamp(S.kambuh+r); S.cemas=clamp(S.cemas+(r>0?5:-4));
+ if(S.kambuh>=75&&!S.episodeAktif)setTimeout(function(){if(S.episodeAktif||S.kambuh<75)return;
+  if($('modal').style.display=='flex'){setTimeout(arguments.callee,1200);return}kambuhEvent()},650);
+}
+function act(a){
+ if(a=='morning'){if(S.done['obat'])return say('☀️ Sarapan + obat hari ini sudah. Besok pagi lagi, sesuai jadwal.');tandai('obat');if(S.phase==0)majuFase();delta({perut:35,obat:60,energi:10,kambuh:-14,cemas:-10});say('Sarapan burrito, obat diminum tepat waktu sesuai resep. Alex: “Oke, otakku. Kita satu tim hari ini.”')}
+ if(a=='miso'){tandai('miso');naikParam('nikmati');delta({mood:18,dukungan:8,energi:-5,cemas:-6,kambuh:-4});say('Miso makan, lalu duduk di sepatu Alex. Terapi kecil berbulu, gratis. 🐱')}
+ if(a=='work'){if(S.kambuh>=75||S.episodeAktif)return kambuhEvent();if(S.done['kerja'])return say('🚲 Paket hari ini sudah terkirim. Alex berhak istirahat — besok antar lagi.');if(S.energi<15)return say('Alex terlalu lelah. Istirahat dulu, bukan menyerah.');tandai('kerja');majuFase();let pay=S.weather==2?42:35;let pass=S.day<=S.metroPassUntil;delta({uang:pay,energi:pass?-14:-22,perut:-15,mood:8,cemas:4});say('Paket terkirim '+(pass?'naik Metro + sepeda, tenaga lebih hemat':'naik sepeda')+'. Dapat $'+pay+' — cukup untuk tagihan pelan-pelan. Satu pelanggan bilang, “You made my day!”')}
+ if(a=='photo'){if(S.kambuh>=75||S.episodeAktif)return kambuhEvent();if(S.done['foto'])return say('📸 Foto LA hari ini sudah masuk album. Besok momen baru lagi.');tandai('foto');majuFase();naikParam('nikmati');let p=P[S.album.length%P.length];if(!S.album.includes(p[1]))S.album.push(p[1]);delta({mood:14,energi:-8,cemas:-4});say('Foto di '+p[0]+' masuk album. Bukti hari ini Alex benar-benar ada dan berjuang. 📸')}
+ if(a=='rest'){tandai('istirahat');majuFase();naikParam('sabar');delta({energi:30,mood:8,perut:-8,cemas:-12,kambuh:-8,tidur:12});say('Alex istirahat di tempat aman tanpa rasa bersalah. Pulih juga pekerjaan penting.')}
+ risiko();
+ if(Math.random()<0.10 && a!='morning' && S.kambuh<75&&!S.episodeAktif)setTimeout(function(){if($('modal').style.display!='flex'&&!S.episodeAktif)episode()},700);
+}
+function cekKondisi(){if(!S.done['cek'])naikParam('kenali');tandai('cek');let c=statusKondisi(),t=tanda();
+ show(`<h2>🩺 Cek Tanda Awal</h2><p><b>${c[1]}</b></p><p>${c[2]}</p>
+ <p>${t.length?'Tanda yang terasa: '+t.join(', ')+'.':'Belum ada tanda awal yang jelas hari ini.'}</p>
+ <p>Tidur semalam: <b>${S.sulitTidur?'sulit / sering terbangun 🌙':'cukup nyenyak 😴'}</b><br>Cemas: <b>${S.cemas>=55?'tinggi':S.cemas>=35?'sedang':'ringan'}</b> • Pikiran ramai: <b>${S.kambuh>=50?'terasa kuat':S.kambuh>=35?'mulai terasa':'tenang'}</b></p>
+ <button class="good" onclick="rencanaAman()">🧭 Lihat Rencana Aman</button><button class="alt" onclick="hide()">Kembali</button>`)}
+function rencanaAman(){tandai('aman');render();show(`${dlgHead('alex','🧭 Rencana Aman Alex')}
+ <p>1. 🌬️ Duduk di tempat aman, tarik napas pelan.<br>
+ 2. 💊 Minum obat <b>sesuai resep dan jadwal</b> — jangan menambah dosis sendiri.<br>
+ 3. 🤝 Hubungi Maya / orang terpercaya, minta ditemani.<br>
+ 4. 🏥 Hubungi klinik / dokter bila tanda makin kuat.<br>
+ 5. 🛋️ Kurangi kegiatan, makan-minum, istirahat.</p>
+ <p class="safe">Bila Alex merasa tidak aman atau ingin menyakiti diri: segera hubungi <b>911</b> (darurat LA) atau <b>988</b> (Suicide and Crisis Lifeline AS). Minta bantuan itu berani, bukan lemah.</p>
+ ${S.kata.length?'<p><b>💌 Kata yang disimpan:</b></p>'+S.kata.map(k=>'<div class="kata">'+esc(k)+'</div>').join(''):''}
+ <button class="good" onclick="hide()">Siap, Aku Paham</button>`)}
+function bukaKata(){if(!S.done['kata']){S.done['kata']=1;naikParam('kenali')}show(`<h2>💌 Kata yang Disimpan</h2><p>Baca pelan-pelan. Ini bukti Alex pernah ditolong dan bisa ditolong lagi.</p>${S.kata.map(k=>'<div class="kata">'+esc(k)+'</div>').join('')}<button class="good" onclick="rencanaAman()">🧭 Rencana Aman</button><button class="alt" onclick="hide()">Kembali</button>`);render()}
+function dialog(){if(S.done['sahabat'])return say('💬 Maya sudah diajak ngobrol hari ini. Besok cerita lagi ya.');show(`${dlgHead('maya','💬 Sahabat: Maya')}<p>“Alex, hari ini gimana? Jujur aja.”</p>
+<button onclick="choose(1)">Jujur: “Lagi berat.”</button><button class="alt" onclick="choose(2)">Bercanda: “Otakku lagi konser.”</button><button class="good" onclick="choose(3)">Diam sebentar</button>`)}
+function choose(n){if(S.done['sahabat'])return hide();hide();tandai('sahabat');majuFase();if(n==1){naikParam('berani',3);simpanKata('Maya: “Makasih sudah percaya. Aku di sini.”');delta({dukungan:18,mood:10,cemas:-10,kambuh:-8});say('Maya mendengarkan tanpa menghakimi. “Makasih sudah percaya.” Dukungan naik.')}
+if(n==2){naikParam('nikmati');simpanKata('Maya: “Konser otak boleh, tur keliling kota jangan.”');delta({dukungan:12,mood:16,cemas:-6});say('Maya ketawa. “Konsernya jangan sampai tur keliling kota ya.” Humor membuka pintu.')}
+if(n==3){naikParam('berani');simpanKata('Maya: “Diam bareng juga tidak apa-apa.”');delta({dukungan:10,energi:8,cemas:-8,kambuh:-5});say('Maya duduk menemani dalam diam. Kadang itu kalimat paling baik.')}}
+function episode(){if(S.kambuh>=75)return kambuhEvent();
+ $('alex').classList.add('run');$('alex').style.left='12%';
+ show(`${dlgHead('alex','🏃 Pikiran Ramai!')}<p>Tiba-tiba Alex kabur lari-lari sambil ketawa di jalanan LA. Bukan bahan ejekan — ini tanda ia kewalahan dan butuh ditenangkan.</p><button onclick="breathGame('episode')">🌬️ Tarik Napas Bareng</button>`)}
+function kambuhEvent(){if(!S.episodeAktif){S.episodeAktif=true;S.langkahAman=0}
+ $('alex').classList.add('run');$('alex').style.left='12%';render();
+ show(`${dlgHead('alex','🧠 Kondisi Kambuh')}
+ <p>Semalam Alex <b>sulit tidur</b>, hari ini <b>cemas</b> dan <b>pikiran ramai</b> terasa kuat. Ia gelisah dan ingin lari-lari ketawa di jalanan.</p>
+ <p>Ini kondisi sakit yang kambuh, bukan aib. Bantu Alex memakai <b>2 langkah aman</b>:</p>
+ <p><b>Langkah aman: <span id="amanCount">${S.langkahAman} / 2</span></b></p>
+ <button onclick="langkahAman('napas')">🌬️ Duduk + Napas Pelan</button>
+ <button class="alt" onclick="langkahAman('obat')">💊 Obat Sesuai Jadwal</button>
+ <button class="good" onclick="langkahAman('sahabat')">🤝 Hubungi Maya</button>
+ <button onclick="langkahAman('klinik')">🏥 Hubungi Klinik</button>
+ <p class="safe">Tidak aman / ingin menyakiti diri? Hubungi <b>911</b> atau <b>988</b> sekarang.</p>`)}
+function langkahAman(jenis){
+ if(jenis=='napas')return breathGame('kambuh');
+ selesaiLangkah(jenis);
+}
+function selesaiLangkah(jenis){
+ S.langkahAman++;tandai('aman');
+ if(jenis=='napas'){naikParam('sabar');delta({cemas:-18,kambuh:-14,mood:6})}
+ if(jenis=='obat')delta({obat:50,cemas:-8,kambuh:-16});
+ if(jenis=='sahabat'){naikParam('berani',3);simpanKata('Maya: “Kita pelan-pelan, satu langkah aman dulu.”');delta({dukungan:20,cemas:-14,kambuh:-12,mood:10})}
+ if(jenis=='klinik'){naikParam('berani',3);simpanKata('Klinik: “Kambuh bisa ditangani. Kamu tidak sendirian.”');delta({dukungan:14,cemas:-12,kambuh:-18})}
+ if(S.langkahAman>=2)return pulihKambuh();
+ let pesan={napas:'Napas Alex mulai pelan. Badan masih gemetar, perlu satu langkah lagi.',
+  obat:'Obat diminum sesuai resep dan jadwal, tanpa menambah dosis. Perlu ditemani juga.',
+  sahabat:'Maya datang, duduk di samping Alex. “Aku di sini, kita pelan-pelan.”',
+  klinik:'Klinik menjawab dan memberi arahan tenang. Alex tidak sendirian menghadapi ini.'}[jenis];
+ show(`${dlgHead('alex','🧠 Kondisi Kambuh')}<p>${pesan}</p><p><b>Langkah aman: ${S.langkahAman} / 2</b> — pilih satu lagi:</p>
+ <button onclick="langkahAman('napas')">🌬️ Duduk + Napas Pelan</button>
+ <button class="alt" onclick="langkahAman('obat')">💊 Obat Sesuai Jadwal</button>
+ <button class="good" onclick="langkahAman('sahabat')">🤝 Hubungi Maya</button>
+ <button onclick="langkahAman('klinik')">🏥 Hubungi Klinik</button>
+ <p class="safe">Tidak aman / ingin menyakiti diri? Hubungi <b>911</b> atau <b>988</b> sekarang.</p>`);
+}
+function pulihKambuh(){S.episodeAktif=false;hide();
+ $('alex').classList.remove('run');$('alex').style.left='42%';
+ delta({mood:12,energi:-12,kambuh:-25,cemas:-15});
+ say('Alex perlahan tenang dan pulang ditemani. Kambuh bukan gagal — ia bertahan dan memakai rencana aman. Besok jurnal dan kontrol tetap jalan. 🤝');}
+let breath=0,phase=0,timer,breathMode='episode';
+function breathGame(mode){clearInterval(timer);breathMode=mode||'episode';breath=0;phase=0;
+ show(`<h2>🌬️ Mini-Game Napas</h2><p>Jalanan LA di kepala Alex berputar dan berisik. Tiap napas tenang, keramaiannya mereda.</p><div class="meta" id="meta"><i style="left:8%;top:12px">🚗</i><i style="left:30%;top:38px">📣</i><i style="left:52%;top:8px">💭</i><i style="left:72%;top:42px">🚦</i><i style="left:86%;top:14px">🌀</i><div class="calm" id="metaCalm">pikiran ramai…</div></div><p>Tekan tombol saat lingkaran besar. Kumpulkan 5 napas tenang.</p><div class="breath" id="breath">NAPAS</div><p id="bcount">0 / 5</p><button onclick="tapBreath()">TEKAN SAAT BESAR</button>`);
+ breathSound(true);timer=setInterval(()=>{phase=!phase;let b=$('breath');if(b){b.style.transform=phase?'scale(1.35)':'scale(.8)';breathSound(phase)}},900)}
+function tapBreath(){let bc=$('bcount');if(!bc)return;if(phase){breathSound(false);breath++;bc.textContent=breath+' / 5';
+ let m=$('meta');if(m){m.style.filter='saturate('+(1-breath*0.16)+') brightness('+(0.75+breath*0.07)+')';m.querySelectorAll('i').forEach((e,i)=>e.style.opacity=Math.max(0,1-breath*0.22));$('metaCalm').textContent=['pikiran ramai…','mulai pelan…','jalan mulai terlihat…','suara makin jauh…','hampir tenang…','🌿 tenang. Alex kembali.'][breath]}
+ if(breath>=5){clearInterval(timer);if(breathMode=='kambuh')selesaiLangkah('napas');else friend()}}
+ else{bc.textContent='Pelan-pelan… tunggu besar. '+breath+' / 5'}}
+function friend(){show(`${dlgHead('maya','🤝 Maya Datang Menjemput')}<p>“Alex, aku di sini. Kita duduk dulu, minum air, baru pulang.”</p><button class="good" onclick="calm()">Pulang Bareng Maya</button>`)}
+function calm(){hide();$('alex').classList.remove('run');$('alex').style.left='42%';delta({mood:15,dukungan:20,energi:-10,cemas:-12,kambuh:-10});say('Alex tenang lagi. Ia malu, Maya bilang: “Kamu tidak sendirian. Itu yang penting.”')}
+
+const STIGMA=[
+ {icon:'🏘️',who:'Warga / tetangga',title:'Diejek di Jalan',
+  scene:'Seorang tetangga tertawa dan berteriak, “Awas, orang gila lewat!” Beberapa orang menoleh. Jantung Alex berdegup, malu dan marah campur jadi satu.',
+  note:'Ejekan itu stigma, bukan kebenaran tentang Alex. Tujuan Alex bukan memenangkan debat — tujuan Alex pulang dengan aman dan bermartabat.',
+  choices:[
+   ['🗣️ Kalimat batasan tenang','“Saya tidak mau diejek. Saya mau lewat dengan aman.” Alex mengatakannya sekali, pelan dan jelas, lalu jalan terus tanpa menoleh lagi. Batasan tidak perlu diteriakkan untuk jadi kuat.',{mood:6,cemas:-6,dukungan:4}],
+   ['🏪 Pergi ke tempat aman + hubungi Maya','Alex masuk ke toko yang ramai dan aman, tarik napas, lalu menelepon Maya. “Aku diejek, temani ngobrol sebentar ya.” Pergi bukan kalah — itu memilih keselamatan.',{mood:8,cemas:-12,dukungan:14}],
+   ['📝 Catat kejadian, laporkan bila berulang','Di tempat aman Alex mencatat jam, tempat, dan kata-kata ejekan itu. Bila berulang, catatan ini bisa dilaporkan ke pengelola apartemen / pihak berwenang. Bukti membuat stigma tidak bisa disangkal.',{mood:5,cemas:-4,dukungan:6}]]},
+ {icon:'📞',who:'Keluarga',title:'Ditelepon dan Disalahkan',
+  scene:'Keluarga menelepon: “Kamu itu cuma malas. Berhenti minum obat, kurang berdoa saja.” Alex gemetar memegang HP. Ia sayang keluarganya, tapi kata-kata itu menyakitkan dan berbahaya bila dituruti.',
+  note:'Obat hanya diubah oleh dokter, bukan oleh telepon keluarga. Alex boleh sayang keluarga sekaligus menolak nasihat yang membahayakan.',
+  choices:[
+   ['🗣️ Batasan + sampaikan kebutuhan','“Aku sayang kalian, tapi aku tidak bisa dengar kata menyalahkan. Yang kubutuhkan: ditemani kontrol dan tidak diejek. Obatku urusan dokter.” Alex menyampaikannya saat tenang, singkat, tanpa berteriak.',{mood:7,cemas:-8,dukungan:6}],
+   ['📵 Akhiri telepon dengan sopan, hubungi Maya','“Aku tutup dulu ya, kita bicara lagi saat sama-sama tenang.” Alex menutup telepon, lalu menghubungi Maya. Mengakhiri percakapan yang menyakitkan adalah batasan, bukan durhaka.',{mood:8,cemas:-12,dukungan:14}],
+   ['🏥 Minta pertemuan ditemani klinik/terapis','Alex meminta sesi keluarga bersama terapis/klinik supaya keluarga mendengar penjelasan medis dari ahlinya. Kadang keluarga berubah bukan karena dimarahi, tapi karena akhirnya paham.',{mood:6,cemas:-6,dukungan:12}]]},
+ {icon:'📱',who:'Warga',title:'Direkam Saat Kambuh',
+  scene:'Saat pikiran Alex ramai dan ia gelisah di jalan, seorang warga mengangkat HP merekam sambil ketawa. Alex ingin merebut HP itu — tapi itu bisa jadi perkelahian.',
+  note:'Jangan merebut HP orang. Keselamatan Alex lebih penting dari video itu. Minta berhenti, pindah tempat aman, minta bantuan.',
+  choices:[
+   ['🗣️ Minta berhenti merekam, sekali saja','“Tolong berhenti merekam. Saya sedang sakit, saya butuh ruang.” Alex mengatakannya sekali, lalu menjauh ke tempat yang lebih aman dan ramai.',{mood:5,cemas:-6,dukungan:4}],
+   ['🤝 Pindah tempat aman + Maya menjemput','Alex duduk di bangku dekat toko, menelepon Maya: “Aku direkam orang, jemput aku ya.” Maya datang, berdiri di antara Alex dan kerumunan. Ditemani itu perlindungan nyata.',{mood:9,cemas:-14,dukungan:16}],
+   ['🚨 Bila mengancam, hubungi 911','Bila orang itu mengikuti, mengancam, atau menghalangi jalan, Alex berhak menghubungi 911. Minta perlindungan bukan drama — itu hak setiap warga.',{mood:6,cemas:-8,dukungan:10}]]},
+ {icon:'🚲',who:'Pelanggan / tempat kerja',title:'Ditolak karena Stigma',
+  scene:'Pelanggan tahu Alex berobat jiwa, lalu menolak paket diantar Alex: “Saya tidak mau dilayani orang seperti dia.” Alex menunduk. Padahal paketnya selalu sampai tepat waktu.',
+  note:'Kemampuan Alex dinilai dari pekerjaannya, bukan diagnosisnya. Penolakan karena stigma adalah diskriminasi, bukan penilaian yang adil.',
+  choices:[
+   ['🗣️ Tetap singkat dan profesional','“Baik, paket saya titipkan sesuai prosedur.” Alex menyelesaikan tugasnya dengan rapi. Ia tidak wajib menjelaskan diagnosisnya kepada siapa pun.',{mood:6,cemas:-5,dukungan:4}],
+   ['🧑‍💼 Minta bantuan supervisor','Alex melapor ke supervisor: “Saya ditolak karena kondisi kesehatan saya.” Supervisor yang baik akan menegur pelanggan dan melindungi pekerjanya. Alex tidak harus menanggung sendiri.',{mood:7,cemas:-7,dukungan:12}],
+   ['📝 Catat dan laporkan diskriminasi','Alex mencatat kejadian itu. Bila berulang, catatan bisa dibawa ke klinik/advokat/lembaga bantuan hukum. Stigma di tempat kerja bisa dilawan dengan bukti.',{mood:5,cemas:-4,dukungan:8}]]},
+ {icon:'🏠',who:'Keluarga',title:'Privasi Dibuka ke Tetangga',
+  scene:'Alex dengar keluarganya bercerita ke tetangga soal diagnosis dan obatnya, sambil tertawa. Rasanya seperti hidupnya jadi bahan obrolan. Ia ingin marah, tapi juga ingin tetap dekat dengan keluarga.',
+  note:'Cerita kesehatan Alex adalah milik Alex. Keluarga boleh peduli tanpa menyebarkan privasi.',
+  choices:[
+   ['🗣️ Sampaikan batasan privasi saat tenang','“Diagnosis dan obatku itu privasiku. Tolong jangan diceritakan ke tetangga. Kalau khawatir, tanya langsung ke aku atau temani aku ke klinik.” Disampaikan saat tenang, bukan saat emosi memuncak.',{mood:7,cemas:-8,dukungan:6}],
+   ['🔒 Batasi info, pilih orang terpercaya','Alex memutuskan: detail pengobatan hanya untuk Maya dan klinik. Ke keluarga cukup kabar umum, “Aku kontrol teratur, doakan ya.” Membatasi info bukan memutus keluarga.',{mood:8,cemas:-10,dukungan:10}],
+   ['🏥 Libatkan terapis untuk bicara keluarga','Alex meminta terapis membantu menjelaskan soal privasi dan stigma ke keluarga. Suara ahli kadang lebih didengar daripada suara anak sendiri — dan itu bukan salah Alex.',{mood:6,cemas:-6,dukungan:12}]]}
+];
+let stigmaNow=null;
+function stigmaEvent(){
+ if(S.done['batasan']&&!stigmaNow)return say('🛡️ Latihan batasan hari ini sudah. Alex berhak dihormati — besok latihan lagi bila perlu.');
+ stigmaNow=STIGMA[S.stigmaIdx%STIGMA.length];
+ let kambuhBerat=S.kambuh>=75||S.episodeAktif;
+ let btns=stigmaNow.choices.map((c,i)=>'<button class="'+(i==1?'good':i==2?'alt':'')+'" onclick="stigmaChoose('+i+')">'+c[0]+'</button>').join('');
+ show(`<h2>${stigmaNow.icon} ${stigmaNow.title}</h2><p style="color:#fde68a"><b>${stigmaNow.who}</b></p><p>${stigmaNow.scene}</p>
+ <p>${stigmaNow.note}</p>
+ ${kambuhBerat?'<p class="safe">🧠 Alex sedang kambuh: <b>jangan berdebat dulu</b>. Pilih yang paling aman — pergi ke tempat aman dan hubungi Maya/klinik. Batasan bisa disampaikan nanti saat tenang.</p>':''}
+ <p><b>Pilih cara aman (tanpa kekerasan):</b></p>${btns}
+ <button class="alt" onclick="stigmaUnsafe()">😡 Balas maki / berkelahi</button>`);
+}
+function stigmaUnsafe(){
+ show(`<h2>🛑 Jeda Dulu, Alex</h2><p>Membalas maki atau berkelahi terasa melegakan sesaat, tapi bisa membuat Alex terluka, ditangkap, atau makin kambuh — dan orang yang mengejek justru menang.</p>
+ <p>Alex tidak harus membuktikan apa-apa ke mereka. Tarik napas, pilih cara yang melindungi Alex:</p>
+ <button class="good" onclick="stigmaEvent()">🛡️ Pilih Cara Aman</button>
+ <button class="alt" onclick="rencanaAman()">🧭 Rencana Aman</button>`);
+}
+function stigmaChoose(i){
+ if(!stigmaNow||S.done['batasan'])return hide();
+ let c=stigmaNow.choices[i];let who=stigmaNow.who;stigmaNow=null;
+ S.stigmaIdx++;S.batasan++;tandai('batasan');naikParam('berani',3);naikParam('kenali',2);if(who.includes('Keluarga'))S.keluarga=clamp(S.keluarga+3);
+ delta(c[2]);simpanKata('Alex: “Aku berhak dihormati, bahkan di hari sakitku.”');
+ show(`<h2>🛡️ Batasan Aman Berhasil</h2><p>${c[1]}</p>
+ <p>Alex masih sakit jiwa, dan Alex tetap manusia yang berhak aman dan dihormati. Dua hal itu bisa benar bersamaan. 🌼</p>
+ <button class="good" onclick="hide();say('🛡️ Alex menghadapi stigma dengan cara aman, tanpa kekerasan. Batasan dilatih ${S.batasan}x. Ia berhak dihormati.')">Selesai</button>
+ <button class="alt" onclick="dialog()">💬 Cerita ke Maya</button>`);
+ render();
+}
+
+
+function labelKeluarga(){return S.keluarga<30?'tegang':S.keluarga<55?'naik-turun':S.keluarga<75?'membaik':'hangat'}
+function bukaTagihan(){
+ let rows=S.bills.map(b=>{
+  let st=S.day>b.due?'<span class="due">terlambat '+(S.day-b.due)+' hari</span>':S.day==b.due?'<span class="due">jatuh tempo HARI INI</span>':'jatuh tempo Hari '+b.due+' ('+(b.due-S.day)+' hari lagi)';
+  return '<div class="bill"><div>'+b.icon+' <b>'+b.name+'</b> $'+b.amt+'<br><small>'+st+(b.ext?' • sudah diperpanjang '+b.ext+'x':'')+'</small></div><button class="good" onclick="bayarTagihan(\''+b.id+'\')">Bayar</button></div>';
+ }).join('');
+ show(`<h2>🧾 Uang &amp; Tagihan</h2><p>Uang Alex: <b>$${S.uang}</b>. Antar paket ±$35/hari. Tagihan dibayar satu-satu, tidak harus semua sekaligus.</p>${rows}
+ <p style="font-size:13px">Uang belum cukup? Minta perpanjangan itu wajar — banyak orang LA melakukannya. Yang penting komunikasi, bukan menghilang karena malu.</p>
+ <button class="alt" onclick="hide()">Kembali</button>`)}
+function bayarTagihan(id){
+ if(!once('bayar'+id))return;
+ let b=S.bills.find(x=>x.id==id);if(!b)return;
+ if(S.uang<b.amt){
+  show(`<h2>🧾 Uang Belum Cukup</h2><p>${b.icon} ${b.name} $${b.amt}, uang Alex $${S.uang}. Ini bukan kegagalan — ini aritmetika hidup dengan upah kecil dan sakit yang harus dirawat.</p>
+  <button class="good" onclick="hide();act('work')">🚲 Antar Paket Dulu (+$35)</button>
+  <button class="alt" onclick="perpanjangan('${b.id}')">📞 Minta Perpanjangan 3 Hari</button>
+  <button onclick="hide();dialog()">💬 Minta Info Bantuan ke Maya</button>`);
+  return;
+ }
+ let wasDue=S.day>=b.due;
+ S.uang-=b.amt;b.due+=7;b.ext=0;
+ delta({mood:7,cemas:-9});if(wasDue)tandai('tagihan');naikParam('kenali');
+ hide();say('🧾 '+b.name+' $'+b.amt+' terbayar. Sisa uang $'+S.uang+'. Alex bernapas lega — satu beban nyata berkurang hari ini.');
+}
+function perpanjangan(id){
+ let b=S.bills.find(x=>x.id==id);if(!b||!once('ext'+id))return;
+ if(b.ext>=2){hide();say('📞 Perpanjangan '+b.name+' sudah 2x. Sekarang waktunya antar paket / bayar pelan-pelan — Maya bisa bantu cari info bantuan.');return}
+ b.due+=3;b.ext++;
+ delta({cemas:-4,mood:3,dukungan:4});naikParam('berani',2);
+ hide();say('📞 Alex menelepon dan minta perpanjangan '+b.name+' sampai Hari '+b.due+'. Ternyata boleh. Berani komunikasi mengalahkan malu yang membesar di kepala.');
+}
+function bukaKlinik(){
+ let status=S.day>S.klinikDue?'Jadwal <b>terlewat</b> — telepon reschedule, tanpa malu. Klinik paham gejala bisa membuat orang lupa.':
+  S.day==S.klinikDue?'Jadwal kontrol <b>HARI INI</b>. Bawa kartu klinik, daftar obat, dan catatan tidur/mood minggu ini.':
+  S.day==S.klinikDue-1?'Jadwal kontrol <b>besok</b> (Hari '+S.klinikDue+'). Siapkan kartu klinik dan rute Metro malam ini.':
+  'Jadwal kontrol berikutnya <b>Hari '+S.klinikDue+'</b> ('+(S.klinikDue-S.day)+' hari lagi).';
+ let aksi=S.day>=S.klinikDue?
+  `<button class="good" onclick="kontrolKlinik()">🏥 Berangkat Kontrol (copay $${S.klinikCopay})</button>
+   <button class="alt" onclick="bukaMetro('klinik')">🚇 Naik Metro ke Klinik</button>
+   <button onclick="rescheduleKlinik()">📞 Telepon Reschedule (+3 hari)</button>`:
+  `<button class="good" onclick="konfirmasiKlinik()">📞 Telepon Konfirmasi Jadwal</button>
+   <button class="alt" onclick="rescheduleKlinik()">📞 Reschedule bila Bentrok (+3 hari)</button>`;
+ show(`${dlgHead('dokter','🏥 Jadwal Klinik')}<p>${status}</p>
+ <p style="font-size:14px">Kontrol rutin: cek tidur, mood, cemas, pikiran ramai, dan efek obat. Obat hanya diubah dokter — bukan keluarga, bukan Alex sendiri. Copay $${S.klinikCopay}; bila uang tidak cukup, klinik punya tarif geser (sliding scale) sampai $0. Perawatan tidak ditahan karena miskin.</p>
+ ${aksi}<button class="alt" onclick="hide()">Kembali</button>`)}
+function konfirmasiKlinik(){if(S.done['konfirmasiKlinik'])return hide();S.done['konfirmasiKlinik']=1;delta({dukungan:5,cemas:-5});naikParam('kenali');hide();say('🏥 Jadwal klinik Hari '+S.klinikDue+' terkonfirmasi. Alex menulisnya di jurnal dan menempel pengingat di kulkas.')}
+function rescheduleKlinik(){if(!once('resched'))return;
+ if(S.klinikDue>S.day+6){hide();say('🏥 Jadwal klinik sudah cukup jauh (Hari '+S.klinikDue+'). Jangan digeser terus — kontrol itu yang menjaga Alex stabil.');return}
+ S.klinikDue+=3;delta({cemas:-5,mood:2});naikParam('berani');hide();say('🏥 Jadwal klinik digeser ke Hari '+S.klinikDue+'. Resepsionis ramah: “Tidak apa-apa, yang penting tetap kontrol.”')}
+function kontrolKlinik(){
+ if(S.day<S.klinikDue)return bukaKlinik();
+ let bayar=Math.min(S.uang,S.klinikCopay);S.uang-=bayar;
+ tandai('klinik');majuFase();naikParam('kenali',3);naikParam('berani',2);
+ delta({obat:55,kambuh:-15,cemas:-12,mood:9,dukungan:10});
+ simpanKata('Dokter: “Kamu datang kontrol. Itu bagian dari pulih, dan kamu melakukannya.”');
+ S.klinikDue=S.day+7;
+ show(`<h2>🏥 Kontrol Selesai</h2><p>Dokter mendengarkan soal tidur, cemas, dan pikiran ramai Alex. Obat diteruskan sesuai resep${bayar<S.klinikCopay?' — copay memakai tarif geser $'+bayar+', sisanya ditanggung program klinik':''}.</p>
+ <p>Kontrol berikutnya: <b>Hari ${S.klinikDue}</b>. Alex pulang dengan resep, jadwal, dan rasa: “Aku dirawat, bukan dibuang.”</p>
+ <button class="good" onclick="hide();say('🏥 Kontrol klinik selesai. Obat teratur, jadwal berikutnya Hari ${S.klinikDue}. Satu langkah nyata menjaga Alex stabil.')">Pulang</button>`);
+ render();
+}
+function bukaMetro(dest){
+ let pass=S.day<=S.metroPassUntil;
+ let tujuan=[['klinik','🏥 Klinik'],['echo','🌴 Echo Park'],['pantai','🎡 Pantai Santa Monica'],['pasar','🛒 Pasar / belanja']];
+ if(dest)tujuan=tujuan.filter(t=>t[0]==dest);
+ let ramai=(S.phase==1||S.phase==2)&&S.kambuh>=50;
+ show(`<h2>🚇 Metro Los Angeles</h2>
+ <p>${pass?'Pass mingguan <b>aktif</b> sampai Hari '+S.metroPassUntil+' — naik sepuasnya, tenaga hemat.':'Sekali jalan <b>$2</b> • Pass mingguan <b>$18</b> (naik sepuasnya 7 hari, hemat bila sering kerja/kontrol).'} Uang Alex: <b>$${S.uang}</b>.</p>
+ ${ramai?'<p class="safe">🧠 Metro sedang ramai dan pikiran Alex ramai. Pilih gerbong ujung yang sepi, duduk dekat pintu, atau turun satu stasiun untuk napas. Boleh juga minta Maya menemani.</p>':''}
+ ${tujuan.map(t=>'<button class="good" onclick="naikMetro(\''+t[0]+'\',\''+(pass?'pass':'single')+'\')">'+t[1]+(pass?' (pass)':' — $2')+'</button>').join('')}
+ ${pass?'':'<button class="alt" onclick="beliPass()">🎫 Beli Pass Mingguan $18</button>'}
+ <button onclick="naikMetro('${dest||'echo'}','walk')">🚶 Jalan Kaki Saja (gratis, capek)</button>
+ <button class="alt" onclick="hide()">Kembali</button>`)}
+function beliPass(){
+ if(S.day<=S.metroPassUntil)return hide();
+ if(S.uang<18){show('<h2>🚇 Uang Belum Cukup</h2><p>Pass $18, uang Alex $'+S.uang+'. Sekali jalan $2 dulu, atau antar paket hari ini.</p><button class="good" onclick="hide();act(\'work\')">🚲 Antar Paket Dulu</button><button class="alt" onclick="bukaMetro()">Kembali ke Metro</button>');return}
+ S.uang-=18;S.metroPassUntil=S.day+6;delta({mood:6,cemas:-5});
+ hide();say('🎫 Pass Metro mingguan aktif sampai Hari '+S.metroPassUntil+'. Kerja dan kontrol klinik jadi lebih hemat tenaga. Alex merasa seperti warga kota sungguhan — karena memang iya.');
+}
+function naikMetro(dest,mode){
+ if(!once('metro'))return;
+ if(mode=='single'){if(S.uang<2){show('<h2>🚇 Uang Belum Cukup</h2><p>Tiket $2, uang Alex $'+S.uang+'.</p><button onclick="naikMetro(\''+dest+'\',\'walk\')">🚶 Jalan Kaki</button><button class="alt" onclick="hide()">Kembali</button>');return}S.uang-=2}
+ S.metroTrips++;tandai('metro');majuFase();
+ let ramai=(S.phase>=1)&&S.kambuh>=50;
+ if(mode=='walk'){delta({energi:-18,mood:S.weather==2?-6:4,cemas:S.weather==2?6:-2});
+  hide();say('🚶 Alex jalan kaki'+(S.weather==2?' menembus hujan LA, sepatu basah, mood turun':' pelan-pelan sambil melihat kota')+'. Gratis, tapi tenaga terkuras. Metro lain kali mungkin lebih baik.');return}
+ delta({energi:-6,mood:7,cemas:ramai?6:-4});
+ let nama={klinik:'klinik',echo:'Echo Park',pantai:'Pantai Santa Monica',pasar:'pasar'}[dest];
+ let _bought=false;if(dest=='pasar'){if(S.uang>=6){S.uang-=6;_bought=true;S.bahan=Math.min(99,S.bahan+3);tandai('belanja')}else delta({cemas:3})}
+ if(dest=='pantai'||dest=='echo'){delta({mood:8});naikParam('nikmati')}
+ hide();
+ say('🚇 Alex naik Metro ke '+nama+(dest=='pasar'?(_bought?' — belanja bahan $6, dapur sekarang punya '+S.bahan+' porsi untuk masak':' — uang belum cukup untuk belanja $6, jadi hanya lihat-lihat dulu; food pantry gratis selalu ada'):'')+(mode=='pass'?' pakai pass':' ($2)')+'. Duduk, lihat kota lewat jendela, sampai tanpa menguras tenaga.'+(ramai?' Gerbong ramai sempat membuat cemas, Alex duduk dekat pintu dan napas pelan.':''));
+ if(dest=='klinik')setTimeout(bukaKlinik,700);
+}
+function bukaKeluarga(){
+ show(`${dlgHead('keluarga','📞 Hubungan Keluarga')}
+ <p>Hubungan saat ini: <b>${labelKeluarga()}</b> (${Math.round(S.keluarga)}/100). Keluarga Alex tidak selalu paham sakit jiwa — kadang menyalahkan, kadang khawatir dengan cara yang menyakitkan. Hubungan berubah <b>pelan-pelan</b>, bukan satu telepon ajaib.</p>
+ <div class="bar" style="height:12px"><div class="fill" style="width:${clamp(S.keluarga)}%"></div></div>
+ <button class="good" onclick="keluargaPilih(1)">💬 Kabar Singkat &amp; Jujur</button>
+ <button class="alt" onclick="keluargaPilih(2)">🏥 Minta Ditemani Kontrol</button>
+ <button onclick="keluargaPilih(3)">🛡️ Sampaikan Batasan dengan Tenang</button>
+ <button class="alt" onclick="keluargaPilih(4)">🌙 Tunda Hari Ini, Istirahat</button>`)}
+function keluargaPilih(n){
+ if(S.lastFamily==S.day)return hide();
+ hide();tandai('keluarga');S.lastFamily=S.day;if(n<4)majuFase();
+ if(n==1){
+  if(S.day%4==0){S.keluarga=clamp(S.keluarga+1);delta({mood:-2,dukungan:4,cemas:3});
+   say('📞 Keluarga menjawab dingin: “Oh, masih berobat?” Sakit, tapi Alex tetap menyampaikan kabar dengan tenang. Hubungan naik sedikit — perubahan memang selambat ini. Maya mengingatkan: dingin mereka bukan nilai Alex.')}
+  else{S.keluarga=clamp(S.keluarga+4);delta({mood:7,dukungan:8,cemas:-5});
+   say('📞 Alex berkabar jujur: kontrol teratur, kerja pelan-pelan. Keluarga: “Syukurlah. Kabari lagi ya.” Kecil, tapi hangat. Hubungan membaik pelan-pelan.')}
+ }
+ if(n==2){
+  if(S.keluarga<35){S.keluarga=clamp(S.keluarga+2);delta({dukungan:8,cemas:-4});
+   say('🏥 Keluarga ragu menemani kontrol. Alex tidak memaksa — Maya yang menemani. Tapi permintaan itu tercatat di hati mereka. Mungkin lain kali.')}
+  else{S.keluarga=clamp(S.keluarga+4);delta({dukungan:14,mood:8,cemas:-8});
+   say('🏥 Keluarga mau menemani kontrol berikutnya dan mendengar penjelasan dokter. Mendengar dari ahli membuat mereka lebih paham, lebih lembut.')}
+  naikParam('berani',2);
+ }
+ if(n==3){S.keluarga=clamp(S.keluarga+2);naikParam('berani',3);delta({cemas:-7,mood:5});
+  simpanKata('Alex: “Aku sayang keluarga, dan aku juga berhak atas batasan.”');
+  say('🛡️ Alex menyampaikan batasan tenang: jangan ejek, jangan suruh berhenti obat, privasi dijaga. Keluarga diam lama… lalu: “Iya, maaf.” Tidak sempurna, tapi bergerak.')}
+ if(n==4){delta({energi:10,cemas:-6,mood:3});naikParam('sabar');
+  say('🌙 Hari ini Alex menunda urusan keluarga dan istirahat. Menjaga jarak sebentar juga cara menjaga hubungan — dan menjaga diri.')}
+ render();
+}
+
+function kegiatan(j){
+ if((j=='belanja'||j=='jalan'||j=='kelompok')&&(S.kambuh>=75||S.episodeAktif))return kambuhEvent();
+ if(j=='belanja'){
+  show(`<h2>🛒 Belanja Bahan Makanan</h2><p>Bahan di dapur Alex: <b>${S.bahan} porsi</b>. Uang: <b>$${S.uang}</b>. Belanja hemat di pasar: beras, telur, sayur beku, buah — cukup 3x masak.</p>
+  <button class="good" onclick="belanjaPilih('pasar')">🛒 Pasar Hemat — $12 (3 porsi)</button>
+  <button class="alt" onclick="belanjaPilih('pantry')">🥫 Food Pantry Komunitas — gratis</button>
+  <button onclick="hide();bukaMetro('pasar')">🚇 Naik Metro ke Pasar — $6 bahan</button>
+  <button class="alt" onclick="hide()">Kembali</button>`);
+ }
+ if(j=='masak'){
+  if(S.bahan<1){show(`<h2>🍳 Bahan Habis</h2><p>Dapur Alex kosong. Bukan malas — memang belum belanja. Pilih belanja hemat atau food pantry, lalu masak.</p><button class="good" onclick="kegiatan('belanja')">🛒 Belanja Dulu</button><button class="alt" onclick="hide()">Kembali</button>`);return}
+  show(`<h2>🍳 Masak Sendiri</h2><p>Bahan: <b>${S.bahan} porsi</b>. Masak sederhana saja — yang penting makan teratur, bukan jadi chef.</p>
+  <button class="good" onclick="masakPilih('nasi')">🍚 Nasi + telur + sayur</button>
+  <button class="alt" onclick="masakPilih('sup')">🍲 Sup hangat sederhana</button>
+  <button onclick="masakPilih('mie')">🍜 Mie + telur + sayur beku</button>
+  <button class="alt" onclick="hide()">Kembali</button>`);
+ }
+ if(j=='bersih'){
+  show(`<h2>🧹 Bersih Kamar 5 Menit Saja</h2><p>Kamar Alex: <b>${labelKamar()}</b>. Targetnya bukan sempurna — 5 menit, satu sudut. Kamar yang sedikit rapi membuat kepala sedikit lebih ringan.</p>
+  <button class="good" onclick="bersihPilih('sampah')">🗑️ Buang sampah + cuci piring</button>
+  <button class="alt" onclick="bersihPilih('kasur')">🛏️ Rapikan kasur + buka jendela</button>
+  <button onclick="bersihPilih('lantai')">🧺 Sapu lantai + pakaian kotor</button>
+  <button class="alt" onclick="hide()">Kembali</button>`);
+ }
+ if(j=='jalan'){
+  let pagi=S.phase==0;
+  show(`<h2>🌅 ${pagi?'Jalan Pagi':'Jalan Santai'}</h2><p>${S.weather==2?'Hujan di LA. Jalan pendek pakai payung tetap boleh, atau tunggu reda — tidak wajib memaksa.':pagi?'Cahaya pagi membantu jam tidur Alex malam nanti. Jalan 10 menit keliling blok saja.':'Sudah bukan pagi, jalan santai tetap baik untuk badan dan pikiran.'}</p>
+  <button class="good" onclick="jalanPilih('blok')">🚶 Keliling Blok 10 Menit</button>
+  <button class="alt" onclick="jalanPilih('taman')">🌴 Duduk di Taman Sebentar</button>
+  <button onclick="jalanPilih('maya')">🤝 Jalan Bareng Maya</button>
+  <button class="alt" onclick="hide()">Kembali</button>`);
+ }
+ if(j=='kelompok'){
+  if(S.done['kelompok']){show(`<h2>🤝 Kelompok Dukungan</h2><p>Kelompok hari ini sudah diikuti. Berikutnya <b>Hari ${kelompokBerikut()}</b>.</p><button class="good" onclick="hide()">Kembali</button>`);return}
+  if(!jadwalKelompok()){
+   show(`<h2>🤝 Kelompok Dukungan</h2><p>Hari ini belum jadwal. Kelompok peer support bertemu <b>Hari ${kelompokBerikut()}</b> (tiap 3 hari). Di sana tidak ada yang wajib bercerita — mendengarkan saja juga boleh.</p><button class="good" onclick="hide();dialog()">💬 Ngobrol Maya Dulu</button><button class="alt" onclick="hide()">Kembali</button>`);return}
+  show(`${dlgHead('maya','🤝 Kelompok Dukungan')}<p>Ruangan kecil di komunitas LA. Orang-orang dengan pengalaman sakit jiwa yang sama duduk melingkar. Pemimpinnya peer — sesama penyintas, bukan menghakimi.</p><p>“Selamat datang, Alex. Boleh cerita, boleh dengar saja.”</p>
+  <button class="good" onclick="kelompokPilih('cerita')">💬 Cerita Sedikit</button>
+  <button class="alt" onclick="kelompokPilih('dengar')">👂 Mendengarkan Saja</button>
+  <button onclick="kelompokPilih('tanya')">❓ Tanya Cara Menghadapi Stigma</button>`);
+ }
+}
+function belanjaPilih(cara){
+ if(cara=='pantry'&&S.done['pantry']){hide();say('🥫 Food pantry hari ini sudah dikunjungi. Besok boleh lagi bila perlu — tidak usah malu.');return}
+ if(cara=='pasar'&&!once('belanja'))return;
+ if(cara=='pasar'&&S.uang<12){
+  show(`<h2>🛒 Uang Belum Cukup</h2><p>Belanja $12, uang Alex $${S.uang}. Food pantry komunitas memang untuk saat seperti ini — memakainya bukan memalukan.</p><button class="good" onclick="belanjaPilih('pantry')">🥫 Food Pantry — Gratis</button><button class="alt" onclick="hide();act('work')">🚲 Antar Paket Dulu</button>`);return}
+ hide();tandai('belanja');majuFase();
+ if(cara=='pasar'){S.uang-=12;S.bahan=Math.min(99,S.bahan+3);delta({energi:-8,mood:6});naikParam('kenali');
+  say('🛒 Alex belanja hemat $12: beras, telur, sayur beku, buah. Dapur sekarang '+S.bahan+' porsi. Makan teratur jadi lebih mungkin.');}
+ else{S.done['pantry']=1;S.bahan=Math.min(99,S.bahan+2);delta({energi:-6,mood:5,dukungan:8});naikParam('berani',2);
+  say('🥫 Food pantry memberi bahan makanan gratis, petugasnya ramah tanpa mengasihani. Dapur Alex sekarang '+S.bahan+' porsi. Minta bantuan itu berani.');}
+ risiko();
+}
+function masakPilih(menu){
+ if(S.bahan<1)return kegiatan('masak');
+ hide();tandai('masak');majuFase();S.bahan=Math.max(0,S.bahan-1);
+ delta({perut:45,mood:10,energi:-6,cemas:-5});naikParam('nikmati',2);naikParam('kenali');
+ let nama={nasi:'nasi + telur + sayur',sup:'sup hangat sederhana',mie:'mie + telur + sayur beku'}[menu];
+ say('🍳 Alex masak '+nama+' sendiri. Miso mengawasi seperti juri lomba. Perut kenyang, hemat, dan ada rasa: “Aku bisa merawat diriku.” Sisa bahan '+S.bahan+' porsi.');
+ risiko();
+}
+function bersihPilih(cara){
+ if(S.done['bersih'])return hide();
+ hide();tandai('bersih');S.kamar=clamp(S.kamar+35);
+ delta({energi:-8,mood:8,cemas:-8,kambuh:-5});naikParam('sabar',2);
+ let nama={sampah:'sampah dibuang, piring dicuci',kasur:'kasur rapi, jendela dibuka, udara segar masuk',lantai:'lantai disapu, pakaian kotor masuk keranjang'}[cara];
+ say('🧹 Lima menit saja: '+nama+'. Kamar sekarang '+labelKamar()+'. Tidak sempurna, tapi kepala terasa lebih ringan.');
+ risiko();
+}
+function jalanPilih(cara){
+ if(S.done['jalan'])return hide();
+ hide();tandai('jalan');if(S.phase==0)majuFase();
+ if(cara=='blok'){delta({energi:-10,mood:12,cemas:-8,kambuh:-6,tidur:10});naikParam('nikmati',2);
+  say('🌅 Alex jalan keliling blok 10 menit'+(S.weather==2?' pakai payung, sepatu sedikit basah':' kena cahaya pagi LA')+'. Badan bergerak, pikiran pelan-pelan ikut rapi. Tidur malam nanti terbantu.');}
+ if(cara=='taman'){delta({energi:-5,mood:10,cemas:-10,kambuh:-5,tidur:6});naikParam('nikmati',2);
+  say('🌴 Alex duduk di taman, lihat pohon palem dan orang lalu-lalang. Tidak harus produktif — hadir di dunia juga kemajuan.');}
+ if(cara=='maya'){delta({energi:-8,mood:14,dukungan:12,cemas:-9,kambuh:-6,tidur:8});naikParam('berani');
+  simpanKata('Maya: “Jalan pelan saja. Aku ikut.”');
+  say('🤝 Jalan bareng Maya sambil ngobrol ringan. Langkah kecil terasa lebih ringan ditemani.');}
+ risiko();
+}
+function kelompokPilih(cara){
+ if(!jadwalKelompok()||S.done['kelompok'])return hide();
+ hide();tandai('kelompok');S.lastGroup=S.day;majuFase();
+ if(cara=='cerita'){delta({dukungan:20,mood:12,cemas:-12,kambuh:-8});naikParam('berani',3);
+  simpanKata('Kelompok: “Kami paham. Kamu tidak sendirian di ruangan ini.”');
+  say('🤝 Alex cerita sedikit soal minggu ini. Tidak ada yang menertawakan. Kepala-kepala mengangguk: mereka pernah di sana. Alex pulang lebih ringan.');}
+ if(cara=='dengar'){delta({dukungan:14,mood:8,cemas:-8,energi:4});naikParam('kenali',2);
+  simpanKata('Kelompok: “Diam dan hadir juga sudah berani.”');
+  say('👂 Alex hanya mendengarkan hari ini, dan itu diterima. Mendengar orang lain bertahan memberi harapan: pulih itu mungkin, pelan-pelan.');}
+ if(cara=='tanya'){delta({dukungan:16,mood:9,cemas:-10});naikParam('berani',3);naikParam('kenali',2);
+  simpanKata('Kelompok: “Stigma itu masalah mereka, bukan nilai dirimu.”');
+  say('❓ Alex bertanya cara menghadapi ejekan warga. Teman-teman berbagi kalimat batasan dan tempat aman. Alex mencatatnya untuk latihan batasan berikutnya.');}
+ risiko();
+}
+const SURAT=[
+ '“Untuk Alex. Aku melihatmu pagi ini. Kamu berangkat juga, padahal semalam pasti berat.” — tanpa nama. Di amplop hanya ada gambar matahari kecil.',
+ '“Kamu memberi makan kucingmu sebelum makan sendiri. Orang yang masih bisa sayang, masih punya cahaya.” Ada gambar kucing oranye di sudut kertas.',
+ '“Kemarin kamu diejek orang, dan kamu tidak membalas dengan kekerasan. Itu bukan lemah. Itu kuat yang jarang.”',
+ '“Aku tahu ada hari kamu lari dan tertawa di jalan karena pikiranmu ramai. Aku tidak tertawa. Aku khawatir, dan aku berdoa kamu pulang aman.”',
+ '“Kamu tetap kontrol ke klinik. Kamu tetap kerja. Kamu tetap minta maaf, tetap berterima kasih. Sakitmu nyata, dan usahamu juga nyata.”',
+ '“Besok amplop terakhir. Aku ingin kamu tahu siapa aku — bukan untuk dikasihani, tapi supaya kamu tahu: ada tetangga yang melihatmu sebagai manusia.”',
+ '“Alex, ini Nenek Rosa, tetangga di ujung lorong. Dulu suamiku juga sakit jiwa, dan orang-orang mengejeknya. Aku tidak mau kamu merasa sendirian seperti dia. Mampirlah minum teh kapan-kapan. Pintuku yang ada pot bunganya. — Rosa 🌹”'];
+function bukaSurat(){
+ if(S.surat>=7){show(`<h2>🌹 Surat dari Nenek Rosa</h2><p>${SURAT[6]}</p><button class="good" onclick="hide()">Simpan di Hati</button>`);return}
+ if(S.suratHari==S.day){say('✉️ Amplop hari ini sudah dibuka. Amplop berikutnya datang besok pagi — misteri memang harus sabar.');return}
+ let n=S.surat;S.surat++;S.suratHari=S.day;tandai('surat');
+ delta({mood:9,dukungan:7,cemas:-6});naikParam('nikmati',2);
+ if(S.surat>=7){naikParam('berani',3);simpanKata('Nenek Rosa: “Ada tetangga yang melihatmu sebagai manusia.”');
+  show(`<h2>🌹 Amplop Terakhir — Hari ke-7</h2><p>${SURAT[6]}</p><p>Alex membaca dua kali, lalu tersenyum sambil menangis sedikit. Selama ini ada yang melihat perjuangannya — dan tidak mengejek. Besok, teh di rumah Nenek Rosa. 🍵</p><button class="good" onclick="hide();say('🌹 Misteri terungkap: surat dari Nenek Rosa, tetangga di ujung lorong. Alex tidak sendirian di kota ini.')">🍵 Besok Mampir Minum Teh</button>`);render();return}
+ show(`<h2>✉️ Amplop Misteri ${S.surat} / 7</h2><p>${SURAT[n]}</p><p style="font-size:13px;color:#fde68a">Siapa pengirimnya? Amplop berikutnya besok pagi…</p><button class="good" onclick="hide();say('✉️ Amplop misteri ${S.surat}/7 dibuka. Kata-katanya menghangatkan pagi Alex. Siapa ya pengirimnya?')">Simpan Suratnya</button>`);
+ render();
+}
+function fotoSpots(){return[
+ {id:'sunrise',icon:'🌅',name:'Matahari Terbit di Griffith',hint:'Selesaikan jalan pagi hari ini, lalu foto cahayanya.',ok:!!S.done['jalan']},
+ {id:'mural',icon:'🎨',name:'Mural Rahasia Arts District',hint:'Latihan batasan aman dulu — muralnya bertuliskan “Kamu Berhak Dihormati”.',ok:S.batasan>=1},
+ {id:'sunset',icon:'🌇',name:'Sunset Rooftop Downtown',hint:'Hanya muncul saat fase Sore.',ok:S.phase==2},
+ {id:'teratai',icon:'🪷',name:'Teratai Echo Park Malam Hari',hint:'Hanya muncul saat fase Malam, sebelum jurnal.',ok:S.phase==3},
+ {id:'kelompok',icon:'🤝',name:'Foto Kelompok Dukungan',hint:'Ikut kelompok dukungan dulu — foto diambil seizin semua orang.',ok:S.lastGroup>0||!!S.done['kelompok']}]}
+function bukaFotoRahasia(){
+ let spots=fotoSpots();
+ let rows=spots.map(sp=>{
+  let punya=S.fotoRahasia.includes(sp.id);
+  return '<div class="bill"><div>'+(punya?sp.icon:'❓')+' <b>'+(punya?sp.name:'???')+'</b><br><small>'+(punya?'sudah di album kenangan ✅':sp.ok?'momennya sekarang! Ambil fotonya 📸':'petunjuk: '+sp.hint)+'</small></div>'+
+   (punya?'':'<button class="good" '+(sp.ok?'':'disabled')+' onclick="ambilFotoRahasia(\''+sp.id+'\')">Foto</button>')+'</div>';
+ }).join('');
+ show(`<h2>🔍 Foto Rahasia LA</h2><p>Lima momen tersembunyi di Los Angeles, hanya muncul bila Alex menjalani momennya. Terkumpul: <b>${S.fotoRahasia.length} / 5</b></p>${rows}<button class="alt" onclick="hide()">Kembali</button>`);
+}
+function ambilFotoRahasia(id){
+ let sp=fotoSpots().find(x=>x.id==id);if(!sp||!sp.ok||S.fotoRahasia.includes(id))return;
+ S.fotoRahasia.push(id);if(!S.album.includes(sp.icon))S.album.push(sp.icon);
+ delta({mood:12,cemas:-5});naikParam('nikmati',3);
+ hide();
+ if(S.fotoRahasia.length>=5){simpanKata('Alex: “Kota ini menyimpan momen baik untukku juga.”');
+  say('📸 Foto rahasia lengkap 5/5! '+sp.icon+' '+sp.name+' masuk album. LA yang dulu terasa asing, sekarang menyimpan bukti Alex bertahan dan menikmati hal kecil. 🌴');}
+ else say('📸 Foto rahasia didapat: '+sp.icon+' '+sp.name+' ('+S.fotoRahasia.length+'/5). Momen kecil yang hanya muncul untuk yang bertahan hari ini.');
+ render();
+}
+function akhirMinggu(){
+ if(S.done['akhirMinggu'])return;
+ tandai('akhirMinggu');
+ let avg=(S.param.kenali+S.param.sabar+S.param.berani+S.param.nikmati)/4;
+ let e;
+ if(S.kambuh>=60)e=['🌧️','Minggu Berat, tapi Bertahan','Minggu ini kambuh datang dan pikiran ramai. Alex tetap makan, tetap obat, tetap minta ditemani. Tidak ada medali untuk minggu seperti ini — tapi bertahan di minggu berat adalah kemenangan yang sesungguhnya.'];
+ else if(S.param.berani>=35||S.lastGroup>0&&S.dukungan>=70)e=['🧭','Minggu Berani Minta Bantuan','Minggu ini Alex berani: cerita ke Maya, ikut kelompok, menyampaikan batasan. Dulu minta bantuan terasa memalukan. Sekarang Alex tahu: itu keterampilan pulih.'];
+ else if(S.keluarga>=65||S.dukungan>=80)e=['🤝','Minggu Ditemani','Minggu ini Alex tidak sendirian: keluarga membaik pelan-pelan, Maya hadir, ada teh dan obrolan hangat. Dukungan tidak menyembuhkan seketika — tapi membuat beban bisa dipikul berdua.'];
+ else if(avg>=35)e=['🌻','Minggu Tumbuh','Parameter pemulihan Alex naik nyata minggu ini: lebih kenal diri, lebih sabar, lebih berani, lebih bisa menikmati hal kecil. Tumbuhnya pelan, tapi nyata dan tercatat.'];
+ else e=['🌼','Minggu Langkah Kecil','Tidak ada kejadian besar minggu ini. Hanya sarapan, obat, Miso, kerja, jurnal — diulang dengan setia. Justru pengulangan kecil itulah fondasi pulih.'];
+ let nama=e[0]+' '+e[1]+' (Hari '+S.day+')';
+ if(!S.minggu.includes(nama))S.minggu.push(nama);
+ delta({mood:10,dukungan:6});naikParam('kenali',2);
+ show(`<h2>${e[0]} Akhir Minggu — ${e[1]}</h2><p>${e[2]}</p>
+ <p>✉️ Surat misteri: ${S.surat}/7 • 📸 Foto rahasia: ${S.fotoRahasia.length}/5 • 👨‍👩‍👦 Keluarga: ${labelKeluarga()} (${Math.round(S.keluarga)}/100)<br>
+ 🌱 Kenali ${Math.round(S.param.kenali)} • Sabar ${Math.round(S.param.sabar)} • Berani ${Math.round(S.param.berani)} • Nikmati ${Math.round(S.param.nikmati)}</p>
+ <p style="font-size:13px;color:#fde68a">Akhir minggu berikutnya bisa berbeda — tergantung perjalanan Alex. Tidak ada akhir yang gagal; yang ada hanya minggu yang berbeda.</p>
+ <button class="good" onclick="nextDay()">Tidur → Minggu Berikutnya</button>`);
+ render();
+}
+function journal(){if(S.phase<3){say('🌙 Jurnal ditulis malam nanti. Sekarang '+FASE[S.phase][0]+' — selesaikan langkah kecil dulu, atau istirahat untuk lanjut ke sore/malam.');return}tandai('jurnal');let tidurTxt=S.kambuh>=50?'Malam ini pikiran masih ramai, tidur mungkin sulit. Alex menulis rencana aman di samping bantal.':'Alex menulis target besok: bangun, obat, Miso, satu langkah kecil.';
+ let pol=S.album.length?S.album.map((e,i)=>'<span class="polaroid">'+esc(e)+'<small>'+P[i%P.length][0]+' • Hari '+S.day+'</small></span>').join(''):'<p>Belum ada foto hari ini. Tidak apa-apa.</p>';
+ show(`<h2>🌙 Jurnal Malam</h2><p>Hari ${S.day} selesai. ${moodHariIni()}. Alex menulis: “Hari ini berat dan lucu. Tapi aku bertahan.”</p><div>${pol}</div><p>🌱 Kenali Diri ${Math.round(S.param.kenali)} • Jangan Berlebihan ${Math.round(S.param.sabar)} • Berani Minta Bantuan ${Math.round(S.param.berani)} • Nikmati Hal Kecil ${Math.round(S.param.nikmati)}</p><p>💵 Uang $${S.uang} • 🧾 Tagihan berikutnya: ${S.bills.slice().sort((a,b)=>a.due-b.due)[0].name} $${S.bills.slice().sort((a,b)=>a.due-b.due)[0].amt} (Hari ${S.bills.slice().sort((a,b)=>a.due-b.due)[0].due})<br>🏥 Kontrol klinik berikutnya: Hari ${S.klinikDue} • 🚇 Metro: ${S.day<=S.metroPassUntil?'pass aktif':'sekali jalan $2'}<br>👨‍👩‍👦 Keluarga: ${labelKeluarga()} (${Math.round(S.keluarga)}/100) — berubah pelan-pelan, dan itu cukup.<br>🛒 Bahan dapur: ${S.bahan} porsi • 🧹 Kamar: ${labelKamar()} • 🤝 Kelompok dukungan berikutnya: Hari ${kelompokBerikut()}</p><p>${tidurTxt}</p>${S.day%7==0?'<button class="good" onclick="akhirMinggu()">🌻 Lihat Akhir Minggu Ini</button>':'<button class="good" onclick="nextDay()">Tidur → Hari Berikutnya</button>'}`)}
+function nextDay(){if(S.phase<3)return;hide();S.day++;S.phase=0;S.done={};S.bonusMisi=false;S.weather=Math.floor(Math.random()*3);S.kamar=Math.max(0,S.kamar-12);
+ let telat=S.bills.filter(b=>S.day>b.due);
+ if(telat.length){delta({cemas:6,mood:-4});setTimeout(()=>say('🧾 Pengingat tagihan: '+telat.map(b=>b.name).join(', ')+' terlambat. Alex cemas, tapi bisa bayar / minta perpanjangan — tidak langsung diusir, tidak game over.'),500)}
+ if(S.day==S.klinikDue-1)setTimeout(()=>say('🏥 Besok jadwal kontrol klinik. Alex menyiapkan kartu klinik dan rute Metro malam ini.'),600);
+ if(S.day>S.klinikDue)setTimeout(()=>say('🏥 Jadwal klinik terlewat. Klinik tidak marah — telepon untuk reschedule. Kambuh dan lupa itu gejala, bukan kegagalan.'),700);
+ if(S.day-S.lastFamily>=6&&S.lastFamily>0){S.keluarga=clamp(S.keluarga-2)}
+ // kualitas tidur dipengaruhi kondisi kambuh/cemas/obat
+ let peluangSulit=0.12+(S.kambuh>=50?0.45:0)+(S.cemas>=55?0.2:0)+(S.obat<35?0.15:0);
+ S.sulitTidur=Math.random()<peluangSulit;
+ if(S.sulitTidur){S.tidur=30;delta({energi:18,perut:-25,obat:-35,mood:-6,cemas:16,kambuh:14});
+  say('Pagi baru, tapi Alex sulit tidur semalam 🌙 Badan lelah, cemas naik — tanda awal perlu dijaga. Cuaca '+W[S.weather][0]+'.');}
+ else{S.tidur=85;delta({energi:45,perut:-25,obat:-35,mood:5,cemas:-10,kambuh:-10});
+  say('Pagi baru di Los Angeles, tidur cukup nyenyak 😴 Cuaca '+W[S.weather][0]+'. Miso sudah menunggu sarapan.');}
+ risiko();}
+
+/* Gambar karakter SVG ringan (inline, tanpa file eksternal) */
+function charSVG(k,exact){if(k=='alex'&&!exact&&hero=='luna')k='luna';const A={
+alex:`<svg viewBox="0 0 80 80" role="img" aria-label="Alex"><circle cx="40" cy="40" r="38" fill="#bae6fd"/><path d="M14 80c2-16 12-24 26-24s24 8 26 24z" fill="#0d9488"/><path d="M34 58h12l-6 10z" fill="#f0fdfa"/><path d="M22 62l26 18" stroke="#f59e0b" stroke-width="5"/><circle cx="40" cy="36" r="17" fill="#b07a4f"/><path d="M23 34c-2-14 8-20 17-20s19 6 17 20c-4-8-9-11-17-11s-13 3-17 11z" fill="#1c1917"/><circle cx="34" cy="37" r="2.2" fill="#1c1917"/><circle cx="46" cy="37" r="2.2" fill="#1c1917"/><path d="M34 45q6 5 12 0" stroke="#7c2d12" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="29" cy="43" r="3" fill="#e8a07a" opacity=".7"/><circle cx="51" cy="43" r="3" fill="#e8a07a" opacity=".7"/></svg>`,
+luna:`<svg viewBox="0 0 80 80" role="img" aria-label="Luna"><circle cx="40" cy="40" r="38" fill="#ede9fe"/><path d="M18 80c-2-26 2-58 22-58s24 32 22 58z" fill="#292524"/><path d="M14 80c2-16 12-24 26-24s24 8 26 24z" fill="#7c3aed"/><path d="M34 58h12l-6 10z" fill="#f5f3ff"/><path d="M22 62l26 18" stroke="#f59e0b" stroke-width="5"/><circle cx="40" cy="36" r="16" fill="#c98a5a"/><path d="M24 35c-1-13 6-19 16-19s17 6 16 19c-4-9-9-12-16-12s-12 3-16 12z" fill="#292524"/><path d="M52 22l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#facc15"/><circle cx="25" cy="45" r="2.4" fill="#facc15"/><circle cx="55" cy="45" r="2.4" fill="#facc15"/><circle cx="34" cy="37" r="2.2" fill="#1c1917"/><circle cx="46" cy="37" r="2.2" fill="#1c1917"/><path d="M31 33q3-2 6 0M43 33q3-2 6 0" stroke="#1c1917" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M34 45q6 5 12 0" stroke="#9a3412" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="29" cy="43" r="3.2" fill="#f9a8d4" opacity=".75"/><circle cx="51" cy="43" r="3.2" fill="#f9a8d4" opacity=".75"/></svg>`,
+maya:`<svg viewBox="0 0 80 80" role="img" aria-label="Maya"><circle cx="40" cy="40" r="38" fill="#fde68a"/><path d="M20 78c0-24 4-52 20-52s20 28 20 52z" fill="#292524"/><path d="M16 80c2-14 11-21 24-21s22 7 24 21z" fill="#eab308"/><circle cx="40" cy="35" r="16" fill="#8d5a33"/><path d="M24 34c0-13 7-19 16-19s16 6 16 19c-5-9-10-12-16-12s-11 3-16 12z" fill="#1c1917"/><circle cx="25" cy="44" r="2.6" fill="#facc15"/><circle cx="55" cy="44" r="2.6" fill="#facc15"/><circle cx="34" cy="36" r="2.2" fill="#1c1917"/><circle cx="46" cy="36" r="2.2" fill="#1c1917"/><path d="M33 44q7 6 14 0" stroke="#7c2d12" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+dokter:`<svg viewBox="0 0 80 80" role="img" aria-label="Dokter"><circle cx="40" cy="40" r="38" fill="#ccfbf1"/><circle cx="40" cy="13" r="7" fill="#44403c"/><path d="M14 80c2-16 12-24 26-24s24 8 26 24z" fill="#f8fafc"/><path d="M33 57l7 12 7-12-7-3z" fill="#0ea5e9"/><path d="M30 60v8a7 7 0 0 0 14 0" stroke="#334155" stroke-width="3" fill="none"/><circle cx="47" cy="70" r="4" fill="#ef4444"/><circle cx="40" cy="35" r="16" fill="#e8b08a"/><path d="M24 33c1-12 8-17 16-17s15 5 16 17c-5-8-10-10-16-10s-11 2-16 10z" fill="#44403c"/><circle cx="34" cy="36" r="5" fill="none" stroke="#334155" stroke-width="2"/><circle cx="46" cy="36" r="5" fill="none" stroke="#334155" stroke-width="2"/><circle cx="34" cy="36" r="1.8" fill="#1c1917"/><circle cx="46" cy="36" r="1.8" fill="#1c1917"/><path d="M35 45q5 4 10 0" stroke="#9a3412" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
+keluarga:`<svg viewBox="0 0 80 80" role="img" aria-label="Keluarga"><circle cx="40" cy="40" r="38" fill="#fecdd3"/><path d="M4 80c1-13 8-20 20-20s19 7 20 20z" fill="#7c3aed"/><circle cx="24" cy="38" r="14" fill="#c98a5a"/><path d="M10 38c0-16 6-24 14-24s14 8 14 24l-4 10c-2-12-5-18-10-18s-8 6-10 18z" fill="#57534e"/><circle cx="19" cy="39" r="1.9" fill="#1c1917"/><circle cx="29" cy="39" r="1.9" fill="#1c1917"/><path d="M19 46q5 4 10 0" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M38 80c1-13 8-20 20-20s19 7 20 20z" fill="#2563eb"/><circle cx="58" cy="38" r="14" fill="#a06a3f"/><path d="M44 34c1-11 7-16 14-16s13 5 14 16c-4-7-8-9-14-9s-10 2-14 9z" fill="#d6d3d1"/><circle cx="53" cy="39" r="1.9" fill="#1c1917"/><circle cx="63" cy="39" r="1.9" fill="#1c1917"/><path d="M53 46q5 4 10 0" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+miso:`<svg viewBox="0 0 80 80" role="img" aria-label="Miso"><circle cx="40" cy="40" r="38" fill="#ffedd5"/><path d="M18 30l-4-16 16 8zM62 30l4-16-16 8z" fill="#f97316"/><path d="M20 27l-2-9 9 5zM60 27l2-9-9 5z" fill="#fda4af"/><ellipse cx="40" cy="44" rx="25" ry="22" fill="#fb923c"/><path d="M32 24v8M40 22v9M48 24v8" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="43" r="3.4" fill="#14532d"/><circle cx="49" cy="43" r="3.4" fill="#14532d"/><path d="M37 51h6l-3 4z" fill="#e11d48"/><path d="M40 55q-3 5-8 3M40 55q3 5 8 3" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 48h14M10 56l13-3M72 48H58M70 56l-13-3" stroke="#78716c" stroke-width="2" stroke-linecap="round"/></svg>`};
+return '<span class="avatarWrap">'+(A[k]||A.alex)+'</span>'}
+function avatar(k,exact){return charSVG(k,exact).replace('<svg ','<svg class="avatar" ')}
+function dlgHead(k,title){return '<div class="dlghead">'+avatar(k)+'<h2>'+title+'</h2></div>'}
+function renderCast(){let c=$('cast');if(!c)return;
+ const list=[[hero,heroName(),'tokoh utama'],['maya','Maya','sahabat'],['dokter','Dokter','klinik'],['keluarga','Keluarga','di rumah'],['miso','Miso','kucing']];
+ let hb=$('heroBtns');if(hb)hb.innerHTML='<button class="'+(hero=='alex'?'on':'')+'" onclick="pilihHero(\'alex\')">'+avatar('alex',1)+'Alex<small>♂ Laki-laki</small></button>'+'<button class="'+(hero=='luna'?'on':'')+'" onclick="pilihHero(\'luna\')">'+avatar('luna',1)+'Luna<small>♀ Perempuan</small></button>';
+ c.innerHTML=list.map(x=>'<figure>'+avatar(x[0])+'<figcaption>'+x[1]+'<small>'+x[2]+'</small></figcaption></figure>').join('');
+ $('alex').innerHTML=charSVG('alex');$('alex').title=heroName();let ms=$('misoScene');if(ms)ms.innerHTML=charSVG('miso');
+ let b=$('bubble');if(b&&/^Pagi, (Alex|Luna)\./.test(b.textContent))b.textContent=tx('Pagi, Alex. Hari ini tidak harus sempurna. Cukup satu langkah kecil dulu.');
+ let si=$('stigmaIntro');if(si)si.innerHTML=tx('Ejekan warga atau kata menyakitkan keluarga <b>bukan salah Alex</b> dan bukan tanda ia gagal. Cara aman: jeda &amp; napas, kalimat batasan singkat, pergi ke tempat aman, minta dukungan Maya/klinik, catat &amp; laporkan bila berulang. <b>Tanpa kekerasan, tanpa membalas ejekan.</b>');}
+
+function show(h){scheduleSave();$('card').innerHTML=tx(h);$('modal').style.display='flex'}
+function hide(){clearInterval(timer);scheduleSave();$('modal').style.display='none';
+ if(S.episodeAktif&&S.langkahAman<2)setTimeout(function(){if(S.episodeAktif&&S.langkahAman<2&&$('modal').style.display!='flex')kambuhEvent()},350)}
+render();
+renderCast();
+updateSaveUI();updateSoundUI();
+if(loadedSave){let b=$('bubble');if(b)b.textContent=tx('Selamat datang kembali, Alex. Progress Hari '+S.day+' tersimpan aman — lanjut satu langkah kecil dulu. 🌼')}
+saveProgress(false);
+</script>
+<script>
+/* One More Day — English main, Bahasa Indonesia option (light, no extra files) */
+(function(){
+var LANG='en';try{LANG=localStorage.getItem('hidupku-lang')=='id'?'id':'en'}catch(e){}
+var DICT=[["Tersimpan otomatis di perangkat ini", "Saved automatically on this device"], ["Antar paket ±$35/hari", "Deliveries ±$35/day"], ["Berubah pelan-pelan: kabar jujur, batasan tenang, dan ditemani kontrol menaikkannya sedikit demi sedikit.", "It changes slowly: honest news, calm boundaries, and being accompanied to clinic visits raise it little by little."], ["Kelompok dukungan:", "Support group:"], ["hari ini gimana? Jujur aja.", "how is today? Just be honest."], ["Lagi berat.", "It is heavy right now."], ["Otakku lagi konser.", "My brain is having a concert again."], ["Diam sebentar", "Quiet for a moment"], ["Uang & Tagihan", "Money & Bills"], ["Uang Alex:", "Alex's money:"], ["Tagihan dibayar satu-satu, tidak harus semua sekaligus.", "Bills are paid one by one, not all at once."], ["gimana", "how is it"], ["aja", "just"], ["sebentar", "for a moment"], ["otakku", "my brain"], ["konser", "concert"], ["otomatis", "automatically"], ["perangkat", "device"], ["berubah", "changes"], ["kabar", "news"], ["ditemani", "accompanied"], ["kontrol", "clinic visit"], ["menaikkannya", "raise it"], ["sedikit demi sedikit", "little by little"], ["kelompok", "group"],["Pilihan tersimpan di perangkat ini. Cerita, misi, dan progress tetap sama.", "Your choice is saved on this device. The story, missions, and progress stay the same."], ["Progress + backup cadangan tersimpan lokal di perangkat ini. Reset perlu dua ketuk agar tidak terhapus tidak sengaja.", "Progress + a backup copy are saved locally on this device. Reset needs two taps so nothing is erased by accident."], ["Menyiapkan simpanan aman di perangkat ini…", "Preparing a safe save on this device…"], ["Uang, jadwal kontrol, transportasi, dan keluarga — semua bergerak pelan-pelan, seperti hidup sungguhan. Tidak ada game over karena miskin atau kambuh.", "Money, clinic visits, transport, and family — everything moves slowly, like real life. There is no game over for being poor or relapsing."], ["Langkah kecil yang nyata: belanja bahan → masak sendiri, kamar rapi, cahaya pagi, dan teman seperjuangan. Saat kambuh berat, kegiatan di luar rumah ditahan dulu — pakai Rencana Aman.", "Small real steps: buy groceries → cook for yourself, a tidy room, morning light, and fellow travelers. During a heavy relapse, outside activities wait — use the Safety Plan."], ["Satu amplop tanpa nama tiap pagi selama 7 hari — siapa pengirimnya? Foto rahasia hanya muncul di momen tertentu. Akhir tiap minggu (Hari 7, 14, 21…) ceritanya berbeda tergantung perjalanan Alex.", "One unsigned envelope every morning for 7 days — who sent it? Secret photos only appear at certain moments. Each week ends differently (Day 7, 14, 21…) depending on Alex's journey."], ["Ejekan warga atau kata menyakitkan keluarga", "Mockery from neighbors or hurtful words from family"], ["bukan salah Alex", "are not Alex's fault"], ["dan bukan tanda ia gagal. Cara aman: jeda & napas, kalimat batasan singkat, pergi ke tempat aman, minta dukungan Maya/klinik, catat & laporkan bila berulang.", "and not a sign of failure. The safe way: pause & breathe, a short boundary sentence, go somewhere safe, ask Maya/the clinic for support, write it down & report it if it repeats."], ["Tanpa kekerasan, tanpa membalas ejekan.", "No violence, no returning insults."], ["Lucu situasinya, serius perjuangannya. Menang = bertahan dan pulih perlahan.", "Funny situations, a serious struggle. Winning = surviving and recovering slowly."], ["Pagi, Alex. Hari ini tidak harus sempurna. Cukup satu langkah kecil dulu.", "Morning, Alex. Today does not have to be perfect. One small step first is enough."], ["🔒 Antar Paket & Foto terkunci saat kambuh — bukan malas, Alex sedang sakit. Pakai Rencana Aman dulu.", "🔒 Deliveries & Photos are locked during a relapse — not laziness, Alex is ill. Use the Safety Plan first."], ["Pilih Tokoh Utama", "Choose Your Main Character"], ["Progress Tersimpan Otomatis", "Progress Saved Automatically"], ["Simpan Sekarang", "Save Now"], ["Suara Nyala", "Sound On"], ["Suara Mute", "Sound Muted"], ["Reset Progress", "Reset Progress"], ["Misi Hari Ini", "Today's Missions"], ["Kehidupan Nyata di LA", "Real Life in LA"], ["Kegiatan Harian & Dukungan", "Daily Activities & Support"], ["Surat Misteri 7 Hari", "7-Day Mystery Letters"], ["Foto Rahasia LA", "Secret LA Photos"], ["Menghadapi Stigma & Perlakuan Tidak Baik", "Facing Stigma & Mistreatment"], ["Hadapi Situasi Hari Ini", "Face Today's Situation"], ["Parameter Pemulihan", "Recovery Parameters"], ["Kata yang Disimpan", "Saved Words"], ["Buka Saat Pikiran Ramai", "Open When Thoughts Get Loud"], ["Album Kenangan", "Memory Album"], ["Sarapan+Obat", "Breakfast+Medicine"], ["Antar Paket", "Deliver Packages"], ["Foto LA", "LA Photo"], ["Sahabat", "Friend"], ["Istirahat", "Rest"], ["Cek Tanda", "Check Signs"], ["Rencana Aman", "Safety Plan"], ["Pikiran Ramai", "Loud Thoughts"], ["Jurnal", "Journal"], ["Tagihan", "Bills"], ["Klinik", "Clinic"], ["Keluarga", "Family"], ["Belanja", "Groceries"], ["Masak", "Cook"], ["Bersih Kamar", "Clean Room"], ["Jalan Pagi", "Morning Walk"], ["Kelompok Dukungan", "Support Group"], ["Amplop Misteri", "Mystery Envelope"], ["Cerah", "Sunny"], ["Mendung", "Cloudy"], ["Hujan", "Rain"], ["Pagi", "Morning"], ["Siang", "Midday"], ["Sore", "Afternoon"], ["Malam", "Night"], ["Mood hari ini: sangat ramai", "Today's mood: very loud"], ["Mood hari ini: gelisah", "Today's mood: anxious"], ["Mood hari ini: berat", "Today's mood: heavy"], ["Mood hari ini: cerah", "Today's mood: bright"], ["Mood hari ini: lumayan", "Today's mood: okay"], ["Energi", "Energy"], ["Perut", "Stomach"], ["Obat", "Medicine"], ["Dukungan", "Support"], ["Uang", "Money"], ["sulit tidur", "trouble sleeping"], ["cemas / gelisah", "anxious / restless"], ["pikiran ramai", "loud thoughts"], ["obat belum teratur", "medicine not regular yet"], ["badan sangat lelah", "body very tired"], ["mood turun", "mood dropping"], ["Kondisi kambuh", "Relapse"], ["Tanda awal kambuh", "Early relapse signs"], ["Perlu dijaga", "Needs care"], ["Kondisi stabil", "Stable"], ["Pikiran Alex sangat ramai dan cemas. Ini bukan aib dan bukan bahan ejekan — ini saatnya memakai rencana aman dan minta ditemani.", "Alex's thoughts are very loud and anxious. This is not shameful and not a joke — this is the time to use the safety plan and ask someone to stay close."], ["Alex mulai gelisah, pikiran ramai, tidur tidak nyenyak. Pelan-pelan: kurangi kegiatan, napas, obat sesuai jadwal, hubungi orang terpercaya.", "Alex is getting restless, thoughts are loud, sleep is poor. Slowly: reduce activities, breathe, take medicine on schedule, contact someone trusted."], ["Ada tanda lelah/cemas. Istirahat, makan, dan obat teratur membantu Alex tetap stabil.", "There are signs of tiredness/anxiety. Rest, food, and regular medicine help Alex stay stable."], ["Alex cukup tenang hari ini. Rutinitas kecil: obat, makan, tidur, Miso, dan sahabat.", "Alex is fairly calm today. Small routines: medicine, food, sleep, Miso, and a friend."], ["Sarapan + obat tepat waktu", "Breakfast + medicine on time"], ["Rawat Miso", "Care for Miso"], ["Cek tanda awal", "Check early signs"], ["Pakai Rencana Aman / langkah aman", "Use the Safety Plan / a safe step"], ["Istirahat cukup, jangan berlebihan", "Rest enough, do not overdo it"], ["Antar paket pelan-pelan", "Deliver packages slowly"], ["Foto LA / nikmati hal kecil", "LA photo / enjoy a small thing"], ["Kontrol klinik sesuai jadwal", "Clinic visit on schedule"], ["Bayar tagihan yang jatuh tempo", "Pay the bill that is due"], ["Naik Metro (hemat tenaga)", "Ride the Metro (save energy)"], ["Hubungi keluarga pelan-pelan", "Contact family gently"], ["Jalan pagi / cahaya matahari sebentar", "Morning walk / a little sunlight"], ["Belanja bahan makanan", "Buy groceries"], ["Masak makanan sederhana sendiri", "Cook a simple meal yourself"], ["Bersih kamar 5 menit saja", "Clean the room for just 5 minutes"], ["Kelompok dukungan (peer support)", "Support group (peer support)"], ["Buka amplop misteri hari ini", "Open today's mystery envelope"], ["Akhir minggu: lihat cerita minggumu", "Week's end: see your week's story"], ["Latihan batasan aman menghadapi stigma", "Practice a safe boundary against stigma"], ["Ngobrol dengan Maya", "Talk with Maya"], ["Jurnal malam sebelum tidur", "Night journal before sleep"], ["Langkah berikutnya:", "Next step:"], ["selesai", "done"], ["Kenali Diri", "Know Yourself"], ["Jangan Berlebihan", "Do Not Overdo It"], ["Berani Minta Bantuan", "Dare to Ask for Help"], ["Nikmati Hal Kecil", "Enjoy Small Things"], ["Sewa kamar", "Room rent"], ["Listrik + HP", "Electricity + phone"], ["jatuh tempo HARI INI", "due TODAY"], ["jatuh tempo Hari", "due on Day"], ["terlambat", "late"], ["hari lagi", "days left"], ["Kontrol klinik", "Clinic visit"], ["besok", "tomorrow"], ["terlewat", "missed"], ["copay tarif geser", "sliding-scale copay"], ["Pass aktif sampai Hari", "Pass active until Day"], ["Sekali jalan $2 • Pass $18/minggu", "Single ride $2 • Pass $18/week"], ["Hubungan keluarga", "Family relationship"], ["naik-turun", "up and down"], ["tegang", "tense"], ["mulai hangat", "warming up"], ["hangat", "warm"], ["Bahan di dapur:", "Kitchen supplies:"], ["porsi", "portions"], ["Kamar:", "Room:"], ["berantakan", "messy"], ["mulai berantakan", "getting messy"], ["cukup rapi", "fairly tidy"], ["rapi & nyaman", "tidy & cozy"], ["HARI INI", "TODAY"], ["berikutnya Hari", "next on Day"], ["kegiatan luar rumah ditahan saat kambuh", "outside activities are paused during a relapse"], ["amplop hari ini menunggu di kotak surat", "today's envelope waits in the mailbox"], ["Foto rahasia:", "Secret photos:"], ["Akhir minggu berikutnya: Hari", "Next week's end: Day"], ["Batasan aman yang sudah dilatih:", "Safe boundaries practiced:"], ["Alex berhak dihormati, hari ini juga.", "Alex deserves respect, today too."], ["Belum latihan hari ini. Satu kalimat batasan pun sudah berani.", "No practice yet today. Even one boundary sentence is brave."], ["tokoh utama", "main character"], ["sahabat", "friend"], ["klinik", "clinic"], ["di rumah", "at home"], ["kucing", "cat"], ["Dokter", "Doctor"], ["Laki-laki", "Male"], ["Perempuan", "Female"], ["Tokoh utama sekarang", "Main character is now"], ["Cerita, misi, dan progress tetap sama — yang berubah hanya tokohnya.", "The story, missions, and progress stay the same — only the character changes."], ["Selamat datang kembali, Alex. Progress Hari", "Welcome back, Alex. Day"], ["tersimpan aman — lanjut satu langkah kecil dulu.", "progress is safely saved — continue with one small step."], ["Simpanan utama rusak, progress dipulihkan dari backup aman.", "Main save was damaged; progress was restored from the safe backup."], ["Ketuk Lagi untuk Reset", "Tap Again to Reset"], ["Tersimpan", "Saved"], ["Hari", "Day"], ["Satu hari dalam satu waktu, Alex.", "One day at a time, Alex."], ["Makasih sudah percaya. Aku di sini.", "Thank you for trusting me. I am here."], ["Kita pelan-pelan, satu langkah aman dulu.", "Slowly, one safe step first."], ["Kambuh bisa ditangani. Kamu tidak sendirian.", "A relapse can be handled. You are not alone."], ["Kamu tidak sendirian. Itu yang penting.", "You are not alone. That is what matters."], ["Diam bareng juga tidak apa-apa.", "Being quiet together is okay too."], ["Jurnal malam", "Night journal"], ["sebelum tidur", "before sleep"], ["besok", "tomorrow"], ["pelan-pelan", "slowly"], ["satu langkah kecil", "one small step"], ["langkah aman", "safe step"], ["tempat aman", "safe place"], ["orang terpercaya", "someone trusted"], ["sesuai jadwal", "on schedule"], ["sesuai resep", "as prescribed"], ["tanpa menambah dosis", "without increasing the dose"], ["tidak sendirian", "not alone"], ["bukan gagal", "not a failure"], ["bukan aib", "not shameful"], ["berhak dihormati", "deserves respect"], ["minta ditemani", "ask someone to stay close"], ["hubungi Maya", "contact Maya"], ["hubungi klinik", "contact the clinic"], ["napas", "breathe"], ["kambuh", "relapse"], ["cemas", "anxious"], ["gelisah", "restless"], ["lelah", "tired"], ["tidur", "sleep"], ["makan", "eat"], ["istirahat", "rest"], ["keluarga", "family"], ["tetangga", "neighbor"], ["warga", "people"], ["ejekan", "mockery"], ["batasan", "boundary"], ["dukungan", "support"], ["klinik", "clinic"], ["dokter", "doctor"], ["obat", "medicine"], ["tagihan", "bill"], ["uang", "money"], ["kerja", "work"], ["paket", "package"], ["foto", "photo"], ["surat", "letter"], ["amplop", "envelope"], ["minggu", "week"], ["hari ini", "today"], ["besok pagi", "tomorrow morning"], ["malam ini", "tonight"], ["sekarang", "now"], ["dulu", "first"], ["lagi", "again"], ["juga", "too"], ["saja", "just"], ["tidak", "not"], ["belum", "not yet"], ["sudah", "already"], ["bisa", "can"], ["boleh", "may"], ["harus", "must"], ["ingin", "want"], ["perlu", "need"], ["membantu", "helps"], ["menemani", "stay with"], ["mendengarkan", "listening"], ["bercerita", "tell the story"], ["diam", "quiet"], ["jujur", "honest"], ["bercanda", "joking"], ["terima kasih", "thank you"], ["makasih", "thanks"], ["maaf", "sorry"], ["baik", "good"], ["aman", "safe"], ["tenang", "calm"], ["berat", "heavy"], ["ringan", "light"], ["kecil", "small"], ["besar", "big"], ["baru", "new"], ["lama", "old"], ["sama", "same"], ["kamu", "you"], ["aku", "I"], ["saya", "I"], ["ia", "they"], ["dia", "they"], ["kita", "we"], ["mereka", "they"], ["dengan", "with"], ["untuk", "for"], ["dari", "from"], ["ke", "to"], ["di", "at"], ["dan", "and"], ["atau", "or"], ["tapi", "but"], ["karena", "because"], ["bila", "if"], ["kalau", "if"], ["saat", "when"], ["setelah", "after"], ["sebelum", "before"], ["yang", "that"], ["ini", "this"], ["itu", "that"], ["ada", "there is"], ["tidak ada", "there is no"]];
+DICT.sort(function(a,b){return b[0].length-a[0].length});
+function escRe(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+var RULES=DICT.map(function(p){
+ var cap=p[0].charAt(0).toUpperCase()+p[0].slice(1);
+ var capEn=p[1].charAt(0).toUpperCase()+p[1].slice(1);
+ return [[p[0],p[1]],[cap,capEn]];
+}).reduce(function(a,b){return a.concat(b)},[]);
+function tr(t){
+ if(!t||!/[A-Za-z]/.test(t))return t;
+ RULES.forEach(function(r){
+   if(t.indexOf(r[0])<0)return;
+   t=t.replace(new RegExp('(^|[^A-Za-z])'+escRe(r[0])+'(?![A-Za-z])','g'),function(m,pre){return pre+r[1]});
+ });
+ return t;
+}
+var busy=false;
+function walk(node){
+ if(!node)return;
+ if(node.nodeType==3){var v=tr(node.nodeValue);if(v!=node.nodeValue)node.nodeValue=v;return}
+ if(node.nodeType!=1)return;
+ var tag=node.tagName;
+ if(tag=='SCRIPT'||tag=='STYLE'||node.hasAttribute('data-notr'))return;
+ ['title','aria-label','placeholder'].forEach(function(a){
+   if(node.hasAttribute&&node.hasAttribute(a))node.setAttribute(a,tr(node.getAttribute(a)));
+ });
+ for(var i=0;i<node.childNodes.length;i++)walk(node.childNodes[i]);
+}
+function applyEN(){if(busy)return;busy=true;try{walk(document.body)}finally{busy=false}}
+function coverUI(){
+ var tag=document.getElementById('coverTag'),bad=document.getElementById('coverBadges');
+ if(tag)tag.textContent=LANG=='en'
+  ?'Play as Alex or Luna in Los Angeles: medicine, bills, clinic visits, loud thoughts, stigma — and the small steps that keep one more day possible. Funny situations, a serious struggle. No game over.'
+  :'Main sebagai Alex atau Luna di Los Angeles: obat, tagihan, kontrol klinik, pikiran ramai, stigma — dan langkah kecil yang membuat satu hari lagi mungkin. Lucu situasinya, serius perjuangannya. Tanpa game over.';
+ if(bad)bad.innerHTML=(LANG=='en'
+  ?['FREE','🌐 Web & Mobile','EN / ID','🐱 Miso the cat','🤝 Ask for help']
+  :['GRATIS','🌐 Web & Mobile','EN / ID','🐱 Miso si kucing','🤝 Berani minta bantuan'])
+  .map(function(x){return '<span>'+x+'</span>'}).join('');
+ try{
+  if(typeof charSVG=='function'){
+   var a=document.getElementById('coverAlex'),l=document.getElementById('coverLuna'),m=document.getElementById('coverMiso');
+   if(a&&!a.innerHTML)a.innerHTML=charSVG('alex');
+   if(l&&!l.innerHTML)l.innerHTML=charSVG('luna');
+   if(m&&!m.innerHTML)m.innerHTML=charSVG('miso');
+  }
+ }catch(e){}
+ var en=document.getElementById('langEn'),id=document.getElementById('langId');
+ if(en)en.className=LANG=='en'?'on':''; if(id)id.className=LANG=='id'?'on':'';
+ document.documentElement.lang=LANG;
+}
+window.setLang=function(l){
+ try{localStorage.setItem('hidupku-lang',l)}catch(e){}
+ if(l=='id'){location.reload();return}
+ LANG='en';coverUI();applyEN();
+};
+coverUI();
+if(LANG=='en'){
+ applyEN();
+ var obs=new MutationObserver(function(muts){
+   if(busy||LANG!='en')return;busy=true;
+   try{muts.forEach(function(mu){
+     if(mu.type=='characterData')walk(mu.target);
+     mu.addedNodes&&mu.addedNodes.forEach(function(n){walk(n)});
+   })}finally{busy=false}
+ });
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+})();
+</script>
+</body></html>
