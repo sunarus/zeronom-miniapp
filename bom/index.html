@@ -253,7 +253,36 @@ window.__fcSdkP=(async function(){
   return null;
 })();
 </script>
-</head>
+<style id="room-theme-v1">/*ROOM-LEDAKAN-BOOM light CSS only, no image/mascot, original logo+lightning unchanged - dark so text stays readable; win reaction = board shake/glow + explosion overlay*/
+body{background:radial-gradient(2px 2px at 12% 18%,rgba(255,190,90,.9) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 28% 42%,rgba(255,120,40,.85) 50%,transparent 51%),radial-gradient(2px 2px at 64% 12%,rgba(255,210,120,.8) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 84% 36%,rgba(255,140,50,.85) 50%,transparent 51%),radial-gradient(2px 2px at 74% 68%,rgba(255,170,70,.7) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 18% 80%,rgba(255,130,45,.75) 50%,transparent 51%),radial-gradient(520px 300px at 50% -6%,rgba(255,110,20,.34),transparent 70%),radial-gradient(620px 420px at 92% 96%,rgba(185,28,28,.26),transparent 72%),linear-gradient(180deg,#1a0703 0%,#2b0d04 52%,#0d0301 100%)!important}
+.wrap{position:relative;z-index:1}
+.wrap::before,.wrap::after{content:"BOOM!";position:absolute;top:148px;z-index:0;pointer-events:none;font-weight:900;font-style:italic;font-size:19px;letter-spacing:1px;color:rgba(255,150,50,.30);text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.wrap::before{left:-4px;transform:rotate(-14deg)}
+.wrap::after{right:-4px;transform:rotate(14deg)}
+.board{border-color:rgba(255,150,60,.8)!important;background:rgba(24,8,3,.74)!important;box-shadow:0 0 0 1px rgba(255,220,170,.14),0 0 26px rgba(255,110,20,.42),0 12px 34px rgba(0,0,0,.62),inset 0 0 42px rgba(220,70,10,.32)!important}
+.spin{background:linear-gradient(180deg,#ffb03a,#ff6a00 55%,#d63c00)!important;box-shadow:0 5px 0 #7a2400,0 0 22px rgba(255,130,30,.55)!important}
+.sub{color:#ffd9b0!important;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.92)}
+.banner{text-shadow:0 1px 6px rgba(0,0,0,.95)!important}
+.stat{background:rgba(22,7,2,.64)!important}
+.stat .k{color:#ffc79a!important}
+.foot{color:#f0c9a8!important;text-shadow:0 1px 5px rgba(0,0,0,.95)}
+.game-nav .other,.game-nav .other a{color:#f0c9a8!important}
+.bomb{border-color:rgba(255,160,60,.95)!important;box-shadow:0 0 12px rgba(255,120,20,.75),0 2px 7px rgba(0,0,0,.55)!important}
+/* win reaction: board shakes + fiery glow while winning cells show */
+.board:has(.cell.win){animation:boomReact .45s ease-in-out 2;box-shadow:0 0 0 2px rgba(255,210,90,.85),0 0 44px rgba(255,120,20,.85),0 12px 34px rgba(0,0,0,.62),inset 0 0 52px rgba(255,120,20,.5)!important}
+@keyframes boomReact{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-3px,1px) rotate(-.4deg)}40%{transform:translate(3px,-1px) rotate(.4deg)}60%{transform:translate(-2px,-1px) rotate(-.3deg)}80%{transform:translate(2px,1px) rotate(.3deg)}}
+.cell.win{box-shadow:0 0 18px 5px rgba(255,150,30,.85),inset 0 2px 0 rgba(255,255,255,.5)!important}
+.cell.explode{filter:brightness(1.6) saturate(1.4)}
+/* BIG/MEGA/MAX WIN explosion reaction on the celebration overlay */
+.win-celebrate{background:radial-gradient(circle at 50% 46%,rgba(255,190,80,.5) 0%,rgba(255,110,20,.34) 34%,rgba(60,14,2,.62) 72%)!important}
+.win-celebrate::before,.win-celebrate::after{content:"";position:absolute;left:50%;top:46%;width:46vmin;height:46vmin;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(.25);opacity:0}
+.win-celebrate::before{border:6px solid rgba(255,200,90,.95);box-shadow:0 0 44px rgba(255,130,20,.9),inset 0 0 44px rgba(255,130,20,.55);animation:boomRing .9s ease-out both}
+.win-celebrate::after{border:3px dashed rgba(255,230,170,.9);animation:boomRing 1.25s .18s ease-out both}
+@keyframes boomRing{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0)}22%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.9) rotate(28deg)}}
+.win-celebrate .wc-title{animation:wcGrow .55s cubic-bezier(.2,1.6,.4,1) both,boomTitle .5s .55s ease-in-out 3!important}
+@keyframes boomTitle{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-1.6deg) scale(1.05)}75%{transform:rotate(1.6deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.board:has(.cell.win),.win-celebrate::before,.win-celebrate::after,.win-celebrate .wc-title{animation:none!important}}
+</style></head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="wrap">
   <h1>CATSNIPER<br>SCATTER BOOM</h1>
