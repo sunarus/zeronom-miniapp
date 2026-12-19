@@ -95,13 +95,29 @@ window.__fcSdkP=(async function(){
   return null;
 })();
 </script>
-<style id="room-theme-v1">/*ROOM-FOREST light CSS only, no image/mascot*/
-body{background:radial-gradient(3px 3px at 15% 30%,rgba(190,242,100,.9) 50%,transparent 51%),radial-gradient(2.5px 2.5px at 85% 38%,rgba(253,224,71,.9) 50%,transparent 51%),radial-gradient(2px 2px at 70% 18%,rgba(190,242,100,.8) 50%,transparent 51%),radial-gradient(70px 70px at 88% 7%,rgba(254,249,195,.85),rgba(254,249,195,.15) 60%,transparent 72%),linear-gradient(180deg,#123524 0%,#0a2418 55%,#04120b 100%)!important;background-attachment:fixed!important}
-body::after{content:"";position:fixed;inset:auto 0 0 0;height:18vh;pointer-events:none;z-index:0;opacity:.55;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55))}
+<style id="room-theme-v1">/*ROOM-MESIR-BOOK Mesir Gurun gelap, piramida+pasir, mata pojok, kartu remi, logo SVG ringan*/
+body{background:radial-gradient(2.5px 2.5px at 18% 22%,rgba(253,230,138,.8) 50%,transparent 51%),radial-gradient(2px 2px at 42% 14%,rgba(253,230,138,.65) 50%,transparent 51%),radial-gradient(2px 2px at 68% 26%,rgba(253,230,138,.55) 50%,transparent 51%),radial-gradient(2px 2px at 85% 40%,rgba(253,230,138,.5) 50%,transparent 51%),linear-gradient(180deg,#1c0f02 0%,#3a1e05 48%,#2a1503 78%,#0d0500 100%)!important;background-attachment:fixed!important}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:26vh;pointer-events:none;z-index:0;opacity:.75;background:linear-gradient(180deg,#00000088,#0d0500),linear-gradient(180deg,#7c4a12,#451a03);clip-path:polygon(0 100%,0 78%,14% 30%,28% 78%,38% 58%,52% 86%,68% 78%,84% 22%,100% 78%,100% 100%)}
 .wrap{position:relative;z-index:1}
-.board{border-color:#d9a441!important;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 26px #d9a44166,0 12px 34px rgba(0,0,0,.55)!important;background:rgba(8,6,24,.58)!important}
-.spin{box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 22px #d9a44188!important}
-@media(max-width:480px){body::after{height:12vh}}
+.sub{color:#fde68a!important;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.board{position:relative;border-color:#ffd23f!important;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 24px rgba(255,210,63,.4),0 12px 34px rgba(0,0,0,.55)!important;background:rgba(20,10,2,.86)!important}
+.eye-corner{position:absolute;top:-26px;right:4px;width:58px;height:44px;z-index:3;pointer-events:none;filter:drop-shadow(0 0 8px rgba(251,191,36,.55))}
+.spin{box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 22px rgba(255,181,46,.55)!important}
+.stat,.rules,.best{background:rgba(0,0,0,.45)!important}
+.best,.foot{color:#fde68a!important;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.cell .symlogo{width:86%;height:60%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.cell.cardcell{color:#111827;border:2px solid #d6c491}
+.cell.cardcell .lbl{color:#111827;opacity:1;text-shadow:none}
+.pcard{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pcard .corner{position:absolute;top:3px;left:5px;text-align:center;line-height:.95;font-weight:900}
+.pcard .corner b{font-size:13px;display:block}.pcard .corner i{font-style:normal;font-size:11px}
+.pcard .corner.br{top:auto;left:auto;bottom:3px;right:5px;transform:rotate(180deg)}
+.pcard .big{font-size:clamp(19px,5.6vw,30px);line-height:1;font-weight:900}
+.pcard .suit{font-size:clamp(13px,3.8vw,19px);line-height:1.05}
+.pcard.red{color:#d90429}.pcard.blk{color:#111827}
+.cell.spinning .pcard,.cell.spinning .symlogo{filter:blur(1px);animation:reelroll .18s linear infinite}
+@media(max-width:480px){body::after{height:16vh}.eye-corner{width:48px;height:37px;top:-21px}}
+@media(prefers-reduced-motion:reduce){.cell.spinning .pcard,.cell.spinning .symlogo{animation:none;filter:none}}
 </style></head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="wrap">
@@ -112,7 +128,65 @@ body::after{content:"";position:fixed;inset:auto 0 0 0;height:18vh;pointer-event
   <h1>📖 BOOK OF CATSNIPER</h1>
   <div class="sub">5×3 · 10 lines · Expanding symbol free spins · 埃及宝书 · build by defisniper</div>
   <div class="banner" id="banner">Good luck! 祝你好运！</div>
-  <div class="board"><div class="grid" id="grid"></div></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="eyeHorus" viewBox="0 0 120 92">
+ <path d="M8 30 Q60 2 112 30" fill="none" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+ <path d="M10 47 Q60 14 110 47 Q60 74 10 47 Z" fill="#fffbeb" stroke="#f59e0b" stroke-width="4" stroke-linejoin="round"/>
+ <circle cx="60" cy="46" r="16" fill="#0891b2"/><circle cx="60" cy="46" r="8" fill="#0f172a"/>
+ <circle cx="55" cy="41" r="3.2" fill="#fff"/>
+ <path d="M37 63 L37 86" stroke="#fbbf24" stroke-width="7" stroke-linecap="round"/>
+ <path d="M84 61 Q86 84 66 85 Q52 85 54 74 Q56 66 64 68" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
+</symbol><symbol id="scarabNew" viewBox="0 0 120 92">
+ <circle cx="60" cy="13" r="10" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/>
+ <ellipse cx="27" cy="42" rx="25" ry="11" transform="rotate(-32 27 42)" fill="#5eead4" stroke="#fbbf24" stroke-width="3"/>
+ <ellipse cx="93" cy="42" rx="25" ry="11" transform="rotate(32 93 42)" fill="#5eead4" stroke="#fbbf24" stroke-width="3"/>
+ <path d="M14 52 L6 44 M16 60 L7 60 M20 68 L12 76 M106 52 L114 44 M104 60 L113 60 M100 68 L108 76" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+ <ellipse cx="60" cy="57" rx="23" ry="29" fill="#0d9488" stroke="#fbbf24" stroke-width="4"/>
+ <path d="M60 29 L60 85 M40 46 Q60 55 80 46 M40 64 Q60 73 80 64" fill="none" stroke="#042f2e" stroke-width="3.5"/>
+ <circle cx="60" cy="27" r="11" fill="#134e4a" stroke="#fbbf24" stroke-width="3.5"/>
+ <circle cx="56" cy="25" r="2.4" fill="#fde68a"/><circle cx="64" cy="25" r="2.4" fill="#fde68a"/>
+</symbol><symbol id="camelNew" viewBox="0 0 140 100">
+ <circle cx="118" cy="16" r="11" fill="#fde68a" stroke="#f59e0b" stroke-width="3"/>
+ <path d="M4 92 Q38 82 72 90 T136 88 L136 100 L4 100 Z" fill="#92400e" opacity=".55"/>
+ <!-- tail -->
+ <path d="M24 42 Q12 52 15 68" fill="none" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="15" cy="70" r="5" fill="#451a03"/>
+ <!-- legs -->
+ <path d="M38 62 L34 90 M50 64 L52 90 M88 64 L84 90 M100 62 L104 90" stroke="#b45309" stroke-width="8" stroke-linecap="round"/>
+ <path d="M28 92 L40 92 M46 92 L58 92 M78 92 L90 92 M98 92 L110 92" stroke="#451a03" stroke-width="5" stroke-linecap="round"/>
+ <!-- body + hump -->
+ <path d="M24 44 Q30 30 48 32 Q56 16 72 18 Q88 20 90 34 Q106 36 104 52 Q102 68 84 68 L42 68 Q24 66 24 44 Z" fill="#d97706" stroke="#92400e" stroke-width="3.5" stroke-linejoin="round"/>
+ <!-- neck + head -->
+ <path d="M96 44 Q104 26 114 20 L126 24 Q130 30 124 34 L112 36 Q108 48 106 58" fill="#d97706" stroke="#92400e" stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="M112 20 L108 10 L118 15" fill="#b45309" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
+ <circle cx="117" cy="26" r="2.6" fill="#1c0a00"/>
+ <path d="M122 33 Q126 35 129 33" fill="none" stroke="#451a03" stroke-width="2.5" stroke-linecap="round"/>
+ <!-- saddle blanket -->
+ <path d="M52 34 L82 34 L86 56 L48 56 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="M52 45 L84 45" stroke="#fbbf24" stroke-width="3"/>
+ <circle cx="67" cy="40" r="4" fill="#fbbf24"/>
+ <path d="M54 56 L54 63 M67 56 L67 63 M80 56 L80 63" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+ <!-- bridle -->
+ <path d="M110 34 Q102 52 92 58" fill="none" stroke="#fbbf24" stroke-width="3"/>
+</symbol><symbol id="amphoraNew" viewBox="0 0 120 100">
+ <!-- handles -->
+ <path d="M38 26 Q14 30 20 52 Q24 66 40 66" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+ <path d="M82 26 Q106 30 100 52 Q96 66 80 66" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+ <!-- body -->
+ <path d="M42 12 L78 12 L76 24 Q92 34 90 56 Q88 82 70 90 L50 90 Q32 82 30 56 Q28 34 44 24 Z" fill="#ea580c" stroke="#fbbf24" stroke-width="3.5" stroke-linejoin="round"/>
+ <!-- rim + neck band -->
+ <rect x="38" y="6" width="44" height="10" rx="4" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+ <path d="M40 26 L80 26" stroke="#7c2d12" stroke-width="4"/>
+ <!-- gold bands -->
+ <path d="M33 44 Q60 52 87 44" fill="none" stroke="#fde68a" stroke-width="4"/>
+ <path d="M36 74 Q60 82 84 74" fill="none" stroke="#fde68a" stroke-width="4"/>
+ <!-- eye motif -->
+ <path d="M42 60 Q60 48 78 60 Q60 70 42 60 Z" fill="#fffbeb" stroke="#7c2d12" stroke-width="3" stroke-linejoin="round"/>
+ <circle cx="60" cy="59" r="6" fill="#0891b2"/><circle cx="60" cy="59" r="3" fill="#0f172a"/>
+ <!-- hieroglyph dots -->
+ <circle cx="46" cy="36" r="3" fill="#fde68a"/><circle cx="60" cy="38" r="3" fill="#fde68a"/><circle cx="74" cy="36" r="3" fill="#fde68a"/>
+ <!-- base -->
+ <path d="M48 90 L72 90 L76 97 L44 97 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+</symbol></defs></svg><div class="board"><svg class="eye-corner" viewBox="0 0 120 92" aria-hidden="true"><use href="#eyeHorus"/></svg><div class="grid" id="grid"></div></div>
   <div class="panel">
     <div class="stat"><div class="k">BALANCE dSNIPE</div><div class="v" id="bal">1,000,000</div></div>
     <div class="stat"><div class="k">BET dSNIPE</div><div class="betrow">
@@ -281,7 +355,7 @@ window.winFx=function(mult,amount){
 </script>
 
 <script>
-const CFG={"cols": 5, "rows": 3, "mode": "lines", "fs_trigger": 3, "fs_award": 10, "fs_retrigger": 3, "fs_reaward": 10, "scatter_pay": {"3": 2, "4": 20, "5": 200}, "rules": ["10 paylines, left to right. 📖 Book is WILD and SCATTER in one.", "3+ 📖 Book anywhere = 10 FREE SPINS with a random EXPANDING symbol.", "In free spins the special symbol expands to fill its whole reel and pays on 2+ reels anywhere. 3+ Book retriggers +10."], "rules_cn": ["10条赔付线，从左到右。📖 宝书既是百搭也是夺宝。", "任意位置3本以上宝书 = 10次免费旋转，随机一个扩张符号。", "免费旋转中特殊符号扩张整列，2列以上任意位置赔付。"], "symbols": [{"e": "🐱", "l": "PHARAOH CAT", "w": 6, "pay": [20, 60, 200], "c": "linear-gradient(160deg,#b45309,#451a03)"}, {"e": "🪲", "l": "SCARAB", "w": 8, "pay": [10, 30, 100], "c": "linear-gradient(160deg,#0f766e,#042f2e)"}, {"e": "👁️", "l": "EYE OF HORUS", "w": 10, "pay": [5, 20, 60], "c": "linear-gradient(160deg,#1d4ed8,#172554)"}, {"e": "🏺", "l": "AMPHORA", "w": 12, "pay": [3, 10, 40], "c": "linear-gradient(160deg,#c2410c,#431407)"}, {"e": "🐪", "l": "CAMEL", "w": 13, "pay": [2, 6, 25], "c": "linear-gradient(160deg,#a16207,#422006)"}, {"e": "A", "l": "ACE", "w": 14, "pay": [1.5, 4, 15], "c": "linear-gradient(160deg,#475569,#0f172a)"}, {"e": "K", "l": "KING", "w": 15, "pay": [1, 3, 12], "c": "linear-gradient(160deg,#334155,#020617)"}, {"e": "Q", "l": "QUEEN", "w": 16, "pay": [0.8, 2, 10], "c": "linear-gradient(160deg,#6d28d9,#2e1065)"}, {"e": "J", "l": "JACK", "w": 17, "pay": [0.5, 1.5, 8], "c": "linear-gradient(160deg,#0369a1,#082f49)"}, {"e": "📖", "l": "BOOK WILD", "w": 3.6, "pay": [25, 100, 500], "t": "wildscatter", "c": "linear-gradient(160deg,#facc15,#854d0e)"}]};
+const CFG={"cols": 5, "rows": 3, "mode": "lines", "fs_trigger": 3, "fs_award": 10, "fs_retrigger": 3, "fs_reaward": 10, "scatter_pay": {"3": 2, "4": 20, "5": 200}, "rules": ["10 paylines, left to right. 📖 Book is WILD and SCATTER in one.", "3+ 📖 Book anywhere = 10 FREE SPINS with a random EXPANDING symbol.", "In free spins the special symbol expands to fill its whole reel and pays on 2+ reels anywhere. 3+ Book retriggers +10."], "rules_cn": ["10条赔付线，从左到右。📖 宝书既是百搭也是夺宝。", "任意位置3本以上宝书 = 10次免费旋转，随机一个扩张符号。", "免费旋转中特殊符号扩张整列，2列以上任意位置赔付。"], "symbols": [{"e": "🐱", "l": "PHARAOH CAT", "w": 6, "pay": [20, 60, 200], "c": "linear-gradient(160deg,#b45309,#451a03)"}, {"e": "✦", "l": "SCARAB", "w": 8, "pay": [10, 30, 100], "c": "linear-gradient(160deg,#0f766e,#042f2e)"}, {"e": "👁️", "l": "EYE OF HORUS", "w": 10, "pay": [5, 20, 60], "c": "linear-gradient(160deg,#1d4ed8,#172554)"}, {"e": "🏺", "l": "AMPHORA", "w": 12, "pay": [3, 10, 40], "c": "linear-gradient(160deg,#c2410c,#431407)"}, {"e": "🐪", "l": "CAMEL", "w": 13, "pay": [2, 6, 25], "c": "linear-gradient(160deg,#a16207,#422006)"}, {"e": "A♠", "l": "ACE", "w": 14, "pay": [1.5, 4, 15], "c": "linear-gradient(160deg,#475569,#0f172a)"}, {"e": "K♥", "l": "KING", "w": 15, "pay": [1, 3, 12], "c": "linear-gradient(160deg,#334155,#020617)"}, {"e": "Q♦", "l": "QUEEN", "w": 16, "pay": [0.8, 2, 10], "c": "linear-gradient(160deg,#6d28d9,#2e1065)"}, {"e": "J♣", "l": "JACK", "w": 17, "pay": [0.5, 1.5, 8], "c": "linear-gradient(160deg,#0369a1,#082f49)"}, {"e": "📖", "l": "BOOK WILD", "w": 3.6, "pay": [25, 100, 500], "t": "wildscatter", "c": "linear-gradient(160deg,#facc15,#854d0e)"}]};
 const CUR="dSNIPE", SHARE="https://farcaster.xyz/miniapps/f9r7KB8lJ8a1/catsniper-game", GAMEID="book";
 const $=id=>document.getElementById(id);
 const BETS=[100,200,500,1000,2000,5000,10000];
@@ -329,14 +403,30 @@ function makeCell(){const i=pickSym(),s=SYMS[i],cell={s:i,badge:"",mult:0,val:0}
   return cell}
 function newGrid(){grid=[];for(let i=0;i<COLS*ROWS;i++)grid.push(makeCell());
   for(const k in sticky)grid[k]={s:sticky[k].s,badge:"x"+sticky[k].mult,mult:sticky[k].mult,val:0,sticky:true};}
+
+/*ROOM-MESIR-BOOK symbol art: kartu remi + logo SVG, paytable/weight tetap*/
+const LOGOHTML={"SCARAB":'<svg class="symlogo" viewBox="0 0 120 92"><use href="#scarabNew"/></svg>',
+"EYE OF HORUS":'<svg class="symlogo" viewBox="0 0 120 92"><use href="#eyeHorus"/></svg>',
+"AMPHORA":'<svg class="symlogo" viewBox="0 0 120 100"><use href="#amphoraNew"/></svg>',
+"CAMEL":'<svg class="symlogo" viewBox="0 0 140 100"><use href="#camelNew"/></svg>'};
+const CARDHTML={"ACE":["A","♠","blk","A"],"KING":["K","♥","red","👑K"],"QUEEN":["Q","♦","red","👑Q"],"JACK":["J","♣","blk","J"]};
+function symHTML(s){
+  if(CARDHTML[s.l]){const c=CARDHTML[s.l];
+    return '<div class="pcard '+c[2]+'"><div class="corner"><b>'+c[0]+'</b><i>'+c[1]+'</i></div><div class="big">'+c[3]+'</div><div class="suit">'+c[1]+'</div><div class="lbl">'+s.l+'</div><div class="corner br"><b>'+c[0]+'</b><i>'+c[1]+'</i></div></div>';}
+  if(LOGOHTML[s.l])return LOGOHTML[s.l]+'<div class="lbl">'+s.l+'</div>';
+  return '<div class="sym">'+s.e+'</div><div class="lbl">'+s.l+'</div>';}
+function payHTML(s){
+  if(LOGOHTML[s.l])return LOGOHTML[s.l].replace('class="symlogo"','style="width:30px;height:23px;vertical-align:-6px"')+" "+s.l;
+  return s.e+" "+s.l;}
 function render(winSet,spinCls,expandSet,landCls){
   const g=$("grid");g.innerHTML="";
   grid.forEach((cell,i)=>{const s=SYMS[cell.s],d=document.createElement("div");
     d.className="cell"+(spinCls?" spinning":"")+(landCls?" land":"")+(winSet&&winSet.has(i)?" win":"")+
       ((s.t==="scatter"||s.t==="wildscatter"||s.t==="collector")?" scatter":"")+((s.t==="wild"||s.t==="stickywild"||s.t==="money")?" special":"")+
       (cell.sticky?" sticky":"")+(expandSet&&expandSet.has(i)?" expand":"");
-    d.style.background=s.c;
-    d.innerHTML='<div class="sym">'+s.e+'</div><div class="lbl">'+s.l+'</div>'+
+    d.style.background=CARDHTML[s.l]?"linear-gradient(160deg,#ffffff,#f3ead2)":s.c;
+    if(CARDHTML[s.l])d.className+=" cardcell";
+    d.innerHTML=symHTML(s)+
       (cell.badge?'<div class="badge">'+cell.badge+'</div>':"");
     g.appendChild(d);});}
 function isWild(s){const t=SYMS[s].t;return t==="wild"||t==="wildscatter"||t==="collector"||t==="stickywild"}
@@ -584,7 +674,7 @@ $("payTable").innerHTML=SYMS.map(s=>{
   if(s.t==="collector")pay="WILD · collects fish · 3+ = free spins";
   if(s.t==="wildscatter")pay="WILD + SCATTER · 3+ = free spins";
   if(s.t==="scatter")pay=CFG.fs_trigger+"+ = "+CFG.fs_award+" FREE SPINS";
-  return "<tr><td>"+s.e+" "+s.l+"</td><td>"+pay+"</td></tr>"}).join("");
+  return "<tr><td>"+payHTML(s)+"</td><td>"+pay+"</td></tr>"}).join("");
 newGrid();render(null,false);updatePanel();showBest();dailyBtnUpdate();
 
 // --- Slow background music: original WebAudio synthesis, no audio files ---
