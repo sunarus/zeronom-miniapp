@@ -764,5 +764,161 @@ window.__fcShare=function(text,url,fallback){
 };
 </script>
 <script src="../progress.js?v=3"></script>
-<script src="../lang.js?v=11"></script><!-- ZRO-LANG --></body>
+<script src="../lang.js?v=11"></script><!-- ZRO-LANG --><!--SCATTER-UPGRADE v1: efek menang heboh + misi harian/streak + kartu KQJ close-up kepala atas. Presentasi & misi play-credit saja; paytable/weight/ekonomi spin tidak diubah.-->
+<style>
+/* simbol menang menyala, yang lain redup */
+#grid .cell{transition:filter .25s ease}
+#grid.sc-has-win .cell:not(.win){filter:brightness(.52) saturate(.65)}
+#grid.sc-has-win .cell.win{filter:brightness(1.18) saturate(1.25)}
+/* kartu King/Queen/Jack: kepala atas saja, close-up */
+.pcard.face{overflow:hidden}
+.pcard.face img{width:152%!important;height:86%!important;max-width:none!important;object-fit:cover;object-position:50% 0}
+img.facepay{width:28px!important;height:30px!important;object-fit:cover;object-position:50% 0}
+/* hujan koin overlay menang (keluarga Book/Bass/West/Dragon) */
+.sc-coin{position:absolute;top:-42px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd700 55%,#c98a00);box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#8a5a00;pointer-events:none;animation:scCoinFall linear forwards;z-index:3}
+.sc-confetti{position:absolute;top:-16px;width:9px;height:15px;pointer-events:none;animation:scCoinFall linear forwards;z-index:3}
+@keyframes scCoinFall{to{transform:translateY(112vh) rotate(560deg)}}
+#celebrate{overflow:hidden}
+/* chip misi harian */
+.sc-mission{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px auto 2px;padding:8px 12px;max-width:560px;border-radius:999px;background:linear-gradient(180deg,rgba(255,215,0,.18),rgba(255,140,0,.12));border:1.5px solid rgba(255,215,0,.65);color:#ffe9a8;font:800 13px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:center}
+.sc-mission .sc-bar{width:90px;height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;display:inline-block;vertical-align:middle}
+.sc-mission .sc-fill{display:block;height:100%;background:linear-gradient(90deg,#ffd700,#ff8c00);border-radius:99px;transition:width .3s ease}
+.sc-mission.done{animation:scMissionPulse .8s ease-in-out infinite alternate;border-color:#ffd700;color:#fff3b0}
+.sc-mission.claimed{opacity:.65;cursor:default;animation:none}
+@keyframes scMissionPulse{from{box-shadow:0 0 0 rgba(255,215,0,0)}to{box-shadow:0 0 18px rgba(255,215,0,.85)}}
+.sc-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99995;background:rgba(10,10,20,.92);color:#ffe9a8;border:1.5px solid #ffd700;border-radius:14px;padding:10px 16px;font:800 14px system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.55);pointer-events:none;max-width:92vw}
+@media (prefers-reduced-motion:reduce){.sc-coin,.sc-confetti,.sc-mission.done{animation:none!important}#grid .cell{transition:none}}
+</style>
+<script>
+(function(){
+"use strict";
+var reduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches);
+function $(id){return document.getElementById(id)}
+function num(el){if(!el)return 0;var v=parseFloat(String(el.textContent||"").replace(/[^0-9.]/g,""));return isFinite(v)?v:0}
+function fmt(n){return Math.round(n).toLocaleString("en-US")}
+var game=(location.pathname.split("/").filter(Boolean).pop()||"scatter").replace(/\.html?$/,"");
+if(game==="index"||game==="")game=(location.pathname.split("/").filter(Boolean).slice(-2,-1)[0]||"scatter");
+var cur="ZRO";
+try{if(typeof CUR!=="undefined"&&CUR)cur=CUR}catch(e){}
+try{if(typeof GAME_NAME!=="undefined"&&GAME_NAME&&GAME_NAME.indexOf("Catsniper")===0)cur="dSNIPE"}catch(e){}
+
+/* --- simbol menang glow, lain redup --- */
+var grid=$("grid");
+if(grid&&window.MutationObserver){
+  var raf=false;
+  var checkWin=function(){raf=false;var has=!!grid.querySelector(".cell.win");
+    if(has!==grid.classList.contains("sc-has-win"))grid.classList.toggle("sc-has-win",has);};
+  new MutationObserver(function(){if(!raf){raf=true;requestAnimationFrame(checkWin)}})
+    .observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  checkWin();
+}
+
+/* --- hujan koin + confetti di overlay BIG/MEGA/MAX (keluarga celebrate) --- */
+var cel=$("celebrate");
+if(cel&&window.MutationObserver&&!reduced){
+  var wasShown=false;
+  new MutationObserver(function(){
+    var shown=cel.classList.contains("show");
+    if(shown&&!wasShown){
+      var tier=($("celTier")||{}).textContent||"BIG WIN";
+      var coins=tier.indexOf("MAX")===0?70:(tier.indexOf("MEGA")===0?44:26);
+      var letter=cur==="dSNIPE"?"C":"Z";
+      for(var i=0;i<coins;i++){var c=document.createElement("div");c.className="sc-coin";c.textContent=letter;
+        c.style.left=(Math.random()*96)+"vw";
+        c.style.animationDuration=(1.5+Math.random()*1.7)+"s";
+        c.style.animationDelay=(Math.random()*.9)+"s";cel.appendChild(c);
+        (function(el){setTimeout(function(){el.remove()},3800)})(c);}
+      if(tier.indexOf("BIG")!==0){
+        var cols=["#ffd700","#ff5d8f","#4dd0ff","#7CFC00","#ff8c42","#c77dff"];
+        for(var j=0;j<48;j++){var f=document.createElement("div");f.className="sc-confetti";
+          f.style.left=(Math.random()*98)+"vw";f.style.background=cols[j%cols.length];
+          f.style.animationDuration=(1.7+Math.random()*1.7)+"s";
+          f.style.animationDelay=(Math.random()*.9)+"s";cel.appendChild(f);
+          (function(el){setTimeout(function(){el.remove()},4000)})(f);}
+      }
+    }
+    wasShown=shown;
+  }).observe(cel,{attributes:true,attributeFilter:["class"]});
+}
+
+/* --- misi harian + streak --- */
+var MISSIONS=[
+  {key:"spins",need:30,reward:25000,en:"Spin 30 times",cn:"旋转30次"},
+  {key:"wins",need:5,reward:30000,en:"Win 5 times",cn:"赢5次"},
+  {key:"spins",need:60,reward:50000,en:"Spin 60 times",cn:"旋转60次"},
+  {key:"big",need:1,reward:50000,en:"Hit a BIG WIN (15x+)",cn:"中大奖15倍+"}
+];
+function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function dayNum(){var d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/86400000)}
+var mission=MISSIONS[dayNum()%MISSIONS.length];
+var LSKEY="sc-upgrade-"+game;
+function load(){try{var v=JSON.parse(localStorage.getItem(LSKEY));
+  if(!v||typeof v!=="object")return null;
+  ["spins","wins","big","streak"].forEach(function(k){v[k]=Math.max(0,Math.min(100000,Math.floor(+v[k]||0)))});
+  v.claimed=!!v.claimed;return v}catch(e){return null}}
+var st=load()||{date:"",spins:0,wins:0,big:0,claimed:false,streak:0,lastActive:""};
+if(st.date!==todayStr()){st.date=todayStr();st.spins=0;st.wins=0;st.big=0;st.claimed=false}
+function save(){try{localStorage.setItem(LSKEY,JSON.stringify(st))}catch(e){}}
+save();
+function progress(){return Math.min(mission.need,st[mission.key]||0)}
+function reward(){return mission.reward+Math.min(st.streak,7)*1000}
+
+var chip=document.createElement("div");chip.className="sc-mission";chip.id="scMission";
+chip.setAttribute("role","button");chip.setAttribute("aria-label","Daily mission");
+var anchor=$("dailyBtn");
+if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(chip,anchor.nextSibling);
+else if(grid&&grid.parentNode)grid.parentNode.appendChild(chip);
+else document.body.appendChild(chip);
+
+function renderChip(){
+  var p=progress(),done=p>=mission.need;
+  chip.classList.toggle("done",done&&!st.claimed);
+  chip.classList.toggle("claimed",st.claimed);
+  var streakTxt=st.streak>0?" 🔥"+st.streak+"d":"";
+  if(st.claimed)chip.innerHTML="🎯 DAILY MISSION ✓ claimed · 明日再来"+streakTxt;
+  else if(done)chip.innerHTML="🎯 MISSION COMPLETE — TAP TO CLAIM +"+fmt(reward())+" "+cur+" · 点击领取"+streakTxt;
+  else chip.innerHTML="🎯 DAILY MISSION: "+mission.en+" "+mission.cn+" <b>"+p+"/"+mission.need+"</b>"+
+    ' <span class="sc-bar"><span class="sc-fill" style="width:'+Math.round(p/mission.need*100)+'%"></span></span>'+
+    " +"+fmt(reward())+" "+cur+streakTxt;
+}
+function toast(t){var old=document.querySelector(".sc-toast");if(old)old.remove();
+  var el=document.createElement("div");el.className="sc-toast";el.textContent=t;document.body.appendChild(el);
+  setTimeout(function(){el.remove()},2600)}
+chip.addEventListener("click",function(){
+  if(st.claimed){toast("🎯 Mission claimed — new mission tomorrow! 明日新任务");return}
+  if(progress()<mission.need){toast("🎯 "+mission.en+" — "+progress()+"/"+mission.need+" · reward +"+fmt(reward())+" "+cur);return}
+  st.claimed=true;save();renderChip();
+  var amt=reward();
+  try{balance+=amt;if(typeof updatePanel==="function")updatePanel()}catch(e){}
+  toast("🎯 MISSION REWARD +"+fmt(amt)+" "+cur+"!");
+});
+renderChip();
+
+/* deteksi spin & menang dari tombol SPIN/STOP + panel WIN (tanpa ubah logika game) */
+var wasBusy=false;
+setInterval(function(){
+  var btn=$("spinBtn");if(!btn)return;
+  var busy=String(btn.textContent||"").indexOf("STOP")>=0;
+  if(busy&&!wasBusy){
+    st.spins=Math.min(100000,st.spins+1);
+    var t=todayStr();
+    if(st.lastActive!==t){
+      var y=new Date();y.setDate(y.getDate()-1);
+      st.streak=(st.lastActive===todayStr(y))?st.streak+1:1;
+      st.lastActive=t;
+    }
+    save();renderChip();
+  }
+  if(!busy&&wasBusy){
+    var w=num($("win")),bet=num($("bet"));
+    if(w>0){st.wins=Math.min(100000,st.wins+1);
+      if(bet>0&&w>=bet*15)st.big=Math.min(100000,st.big+1);
+      save();renderChip();}
+  }
+  wasBusy=busy;
+},450);
+})();
+</script>
+
+</body>
 </html>
