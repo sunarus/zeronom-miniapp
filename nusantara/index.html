@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Catsniper NUSANTARA GOLD</title><link rel="icon" type="image/jpeg" href="../cover.jpg">
+<title>Catsniper BANGKOK GOLD</title><link rel="icon" type="image/jpeg" href="../cover.jpg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 700px at 50% -10%, #92600f 0%, #4a2c07 55%, #1d1002 100%);color:#fff;min-height:100vh;display:flex;justify-content:center;padding:14px 10px 22px}
@@ -109,8 +109,8 @@ h1{background:linear-gradient(180deg,#fefce8,#fde047 55%,#ca8a04)!important;-web
     <span><button class="iconbtn" id="soundBtn">🔊</button>
     <button class="iconbtn" id="musicBtn" title="Music 音乐">🎵</button>
     <button class="iconbtn" id="fsBtn">⛶</button></span></div>
-  <h1>🛕 NUSANTARA GOLD</h1>
-  <div class="sub">5×3 · 10 lines · Garuda free spins · Candi wild · 群岛黄金 · build by defisniper</div>
+  <h1>🛕 BANGKOK GOLD</h1>
+  <div class="sub">5×3 · 10 lines · Garuda free spins · Candi wild · 曼谷黄金 · build by defisniper</div>
   <div class="banner" id="banner">🦅 Garuda bonus pays! 金翅鸟奖励！</div>
   <div class="board"><div class="grid" id="grid"></div></div>
   <div class="panel">
@@ -582,8 +582,8 @@ const shareGame=(kind)=>{
     const tier=mult>=500?"max":mult>=35?"mega":mult>=15?"big":"win";
     const label=tier==="max"?"MAX WIN":tier==="mega"?"MEGA WIN":tier==="big"?"BIG WIN":"WIN";
     url="https://zeronom-bonus.zeronom.workers.dev/share/achievement?kind=win&brand="+brand+"&game="+GAMEID+"&tier="+tier+"&amount="+Math.round(lastWin)+"&mult="+mult;
-    txt="I just hit a "+label+" "+mult+"x ("+fmt(lastWin)+" "+CUR+") on NUSANTARA GOLD! Free to play, play credits only. build by "+(brand==="zeronom"?"zeronom":"defisniper");}
-  else txt="I played NUSANTARA GOLD ("+CUR+")! Free to play, play credits only. build by "+(brand==="zeronom"?"zeronom":"defisniper");
+    txt="I just hit a "+label+" "+mult+"x ("+fmt(lastWin)+" "+CUR+") on BANGKOK GOLD! Free to play, play credits only. build by "+(brand==="zeronom"?"zeronom":"defisniper");}
+  else txt="I played BANGKOK GOLD ("+CUR+")! Free to play, play credits only. build by "+(brand==="zeronom"?"zeronom":"defisniper");
     if(kind==="fb")(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt)):(window.ZroProgress?ZroProgress.shareExternal("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt)):window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt),"_blank","noopener")))));else window.__fcShare(txt,url,"https://farcaster.xyz/~/compose?text="+encodeURIComponent(txt)+"&embeds[]="+encodeURIComponent(url));};
 $("shareFcBtn").onclick=()=>shareGame("fc");
 $("shareFbBtn").onclick=()=>shareGame("fb");
