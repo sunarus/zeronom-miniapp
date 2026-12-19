@@ -708,6 +708,11 @@ function renderScene(){
   if(dsig==="garden"){
    [6,88].forEach(function(x){var d=document.createElement("div");d.className="decor";d.textContent="🌿";
     d.style.left=x+"%";d.style.top="118px";resto.appendChild(d);});}}
+ /* meja yang sudah tidak dimiliki (mis. habis reset) dibuang dari DOM */
+ for(var xi=tables.length;xi<slotNode.length;xi++){
+  if(slotNode[xi]&&slotNode[xi].parentNode)slotNode[xi].parentNode.removeChild(slotNode[xi]);}
+ slotNode.length=Math.min(slotNode.length,tables.length);
+ slotSig.length=Math.min(slotSig.length,tables.length);
  /* per-table incremental render: unchanged tables keep their DOM node (no flicker) */
  tables.forEach(function(c,idx){
   var sig=c?(c.uid+":"+c.state+":"+c.menu.id+":"+(c.vip?1:0)+":"+menuOfDay().id):"-";
@@ -719,9 +724,13 @@ function renderScene(){
   slotSig[idx]=sig;
   if(slotNode[idx]&&slotNode[idx].parentNode)slotNode[idx].parentNode.removeChild(slotNode[idx]);
   slotNode[idx]=null;
-  if(!c)return;
-  var d=document.createElement("div");d.className="rtable";
+  var d=document.createElement("div");d.className="rtable"+(c?"":" empty");
   d.style.left=POS[idx][0]+"%";d.style.top=POS[idx][1]+"px";
+  if(!c){
+   /* MEJA TETAP TAMPIL: meja + kursi kosong selalu ada di tempatnya,
+      tidak hilang saat pelanggan pergi / belum datang. */
+   d.innerHTML='<div class="chair"></div><div class="top-t"><span>'+plateSVG()+'</span></div><div class="tleg"></div>';
+   resto.appendChild(d);slotNode[idx]=d;return;}
   var pct=Math.max(0,Math.min(100,c.patience/c.maxPat*100));
   var bubble=c.state==="eating"?smileSVG():(c.vip?crownSVG():"")+menuSVG(c.menu.id)+" "+menuName(c.menu)+(c.menu.id===menuOfDay().id?' <span class="daystar">★</span>':"");
   var food=c.state==="eating"||c.state==="ready"?menuSVG(c.menu.id):plateSVG();
@@ -1089,7 +1098,9 @@ $("resetBtn").addEventListener("click",function(){
  S=fresh();tables=[];ensureTables();
  tables[0]=newCustomer(false);if(S.tables>1)tables[1]=newCustomer(false);
  paused=false;rushLeft=0;combo=0;comboLeft=0;rushIn=75;spawnTimer=0;autoTimer=0;
- vipTimer=isWeekend()?22:45;slotSig=[];slotNode=[];chefSig="";waiterSig="";decorSig="";actSig="";rushSig="";
+ vipTimer=isWeekend()?22:45;
+ slotNode.forEach(function(n){if(n&&n.parentNode)n.parentNode.removeChild(n);});
+ slotSig=[];slotNode=[];chefSig="";waiterSig="";decorSig="";actSig="";rushSig="";
  try{var j=JSON.stringify(S);localStorage.setItem(KEY,j);localStorage.setItem(BKEY,j);}catch(e){}
  $("resetBtn").textContent=t("reset");renderAll();renderRush();updatePauseUI();
  if(musicStarted&&!musicMuted)startMusic();
