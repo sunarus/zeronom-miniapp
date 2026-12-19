@@ -146,11 +146,11 @@
   .bolt-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
   .bolt-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .bolt-flash { position: fixed; inset: 0; pointer-events: none; z-index: 59;
-    background: radial-gradient(circle at 50% 42%, rgba(235,245,255,.95) 0%, rgba(165,210,255,.55) 45%, rgba(110,160,255,.18) 75%, rgba(110,160,255,0) 100%);
+    background: radial-gradient(circle at 50% 42%, rgba(0,0,0,.92) 0%, rgba(10,6,0,.65) 45%, rgba(0,0,0,.25) 75%, rgba(0,0,0,0) 100%); /* BLACK-LIGHTNING */
     animation: boltFlash .38s ease-out both; }
   @keyframes boltFlash { 0% { opacity: 0; } 14% { opacity: var(--flash-o, .2); } 100% { opacity: 0; } }
   .bolt-hit { position: fixed; pointer-events: none; z-index: 61; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,.98) 0%, rgba(165,215,255,.85) 32%, rgba(90,140,255,.32) 58%, rgba(90,140,255,0) 72%);
+    background: radial-gradient(circle, rgba(0,0,0,.98) 0%, rgba(15,10,0,.88) 32%, rgba(255,215,0,.28) 58%, rgba(0,0,0,0) 72%);
     animation: boltHit .5s ease-out both; }
   @keyframes boltHit {
     0% { opacity: 0; transform: translate(-50%, -50%) scale(.35); }
@@ -159,7 +159,7 @@
   }
   .cell.zap { animation: zapTop .55s ease-out; }
   @keyframes zapTop {
-    0% { box-shadow: 0 -16px 28px 9px rgba(170,215,255,.95), 0 0 16px 4px rgba(255,215,0,.75), inset 0 12px 18px rgba(255,255,255,.92); filter: brightness(1.7); }
+    0% { box-shadow: 0 -16px 28px 9px rgba(0,0,0,.95), 0 0 16px 4px rgba(255,215,0,.75), inset 0 12px 18px rgba(0,0,0,.85); filter: brightness(.55); }
     100% { box-shadow: 0 0 16px 4px rgba(255,215,0,.75), inset 0 2px 0 rgba(255,255,255,.5); filter: brightness(1); }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -792,18 +792,18 @@ function lightningStrike(cellIndex, n) {
       pl.setAttribute("stroke-linejoin", "round");
       pl.setAttribute("stroke-linecap", "round");
       pl.setAttribute("opacity", opacity);
-      pl.style.filter = "drop-shadow(0 0 6px rgba(140,190,255,.95)) drop-shadow(0 0 16px rgba(80,130,255,.7))";
+      pl.style.filter = "drop-shadow(0 0 2px rgba(255,215,0,.95)) drop-shadow(0 0 9px rgba(0,0,0,.95))";
       svg.appendChild(pl);
     };
-    drawBolt(pts, 5 + power * 1.7, "rgba(110,170,255,.55)", .85); // outer glow
-    drawBolt(pts, 1.8 + power * .8, "#ffffff", 1);                 // white core
+    drawBolt(pts, 5 + power * 1.7, "rgba(0,0,0,.85)", .9); // outer glow black
+    drawBolt(pts, 2.6 + power * .9, "#000000", 1);                 // black core
     if (power >= 2) { // forked branch from mid-bolt
       const mid = pts[3];
       const dir = Math.random() < .5 ? -1 : 1;
       drawBolt([mid,
         [mid[0] + dir * (26 + power * 7), mid[1] + (ty - mid[1]) * .45],
         [mid[0] + dir * (14 + power * 5), mid[1] + (ty - mid[1]) * .8]],
-        1.4 + power * .5, "rgba(190,225,255,.9)", .8);
+        1.8 + power * .5, "rgba(0,0,0,.95)", .9);
     }
     layer.appendChild(svg);
     // whole-screen flash, brighter with each scatter
