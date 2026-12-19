@@ -34,7 +34,7 @@ canvas{border-color:rgba(var(--ui-rgb),.55)!important;border-radius:16px}
 input,select,textarea{border-radius:12px!important}
 ::selection{background:#a855f7;color:#fff}
 </style></head><body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style><div class="wrap">
-<h1>🪙 COIN SHOOTER</h1>
+<h1><span style="display:inline-block;width:.85em;height:.85em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7cc,#ffd23f 55%,#b45309);vertical-align:-.08em;margin-right:.15em"></span>COIN SHOOTER</h1>
 <div class="sub">Shoot falling coins and gems, dodge the bombs!<br>射击下落的金币和宝石，避开炸弹！</div>
 <div class="hud">
 <div class="box"><div class="lbl">SCORE 分数</div><div class="val" id="score">0</div></div>
@@ -57,14 +57,19 @@ function update(dt){spawnT-=dt;if(spawnT<=0){spawn();spawnT=.55;}
  for(const t of items){t.y+=t.vy*dt;t.x+=t.vx*dt;}
  items=items.filter(t=>t.y<860);}
 function draw(){baseDraw('#2a1a05','#160c02');
- for(const t of items){ctx.font=(t.r*1.7)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(t.type==='bomb'?'💣':t.type==='gem'?'💎':'🪙',t.x,t.y);}
+ for(const t of items)drawItem(t);
  scopeDraw();overlay('COIN SHOOTER');}
+/*COIN-VECTOR-NO-EMOJI*/
+function drawItem(t){ctx.save();ctx.translate(t.x,t.y);const r=t.r;
+ if(t.type==='coin'){const g=ctx.createRadialGradient(-r*.35,-r*.35,r*.1,0,0,r);g.addColorStop(0,'#fff7cc');g.addColorStop(.55,'#ffd23f');g.addColorStop(1,'#d97706');ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#92400e';ctx.stroke();ctx.beginPath();ctx.arc(0,0,r*.72,0,7);ctx.lineWidth=3;ctx.strokeStyle='rgba(146,64,14,.75)';ctx.stroke();ctx.fillStyle='#92400e';ctx.font='900 '+Math.round(r*1.05)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',0,2);}
+ else if(t.type==='gem'){const g=ctx.createLinearGradient(0,-r,0,r);g.addColorStop(0,'#a5f3fc');g.addColorStop(.5,'#22d3ee');g.addColorStop(1,'#0369a1');ctx.beginPath();ctx.moveTo(-r,-r*.35);ctx.lineTo(-r*.45,-r*.85);ctx.lineTo(r*.45,-r*.85);ctx.lineTo(r,-r*.35);ctx.lineTo(0,r);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.lineWidth=3.5;ctx.strokeStyle='#e0f2fe';ctx.stroke();ctx.beginPath();ctx.moveTo(-r,-r*.35);ctx.lineTo(r,-r*.35);ctx.moveTo(-r*.45,-r*.85);ctx.lineTo(0,r);ctx.moveTo(r*.45,-r*.85);ctx.lineTo(0,r);ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.65)';ctx.stroke();}
+ else{const g=ctx.createRadialGradient(-r*.35,-r*.35,r*.1,0,r*.1,r);g.addColorStop(0,'#6b7280');g.addColorStop(.45,'#1f2937');g.addColorStop(1,'#000');ctx.beginPath();ctx.arc(0,r*.12,r*.88,0,7);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#9ca3af';ctx.stroke();ctx.fillStyle='#374151';ctx.fillRect(-r*.22,-r*.95,r*.44,r*.34);ctx.beginPath();ctx.moveTo(0,-r*.95);ctx.quadraticCurveTo(r*.45,-r*1.25,r*.62,-r*.95);ctx.lineWidth=4;ctx.strokeStyle='#b45309';ctx.stroke();ctx.fillStyle='#fbbf24';ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.12:r*.3;ctx.lineTo(r*.62+Math.cos(a)*rr,-r*.95+Math.sin(a)*rr);}ctx.closePath();ctx.fill();ctx.beginPath();ctx.arc(-r*.32,-r*.18,r*.18,0,7);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill();}
+ ctx.restore();}
 function shoot(){let hit=-1,hd=1e9;items.forEach((t,i)=>{const d=Math.hypot(t.x-scope.x,t.y-scope.y);if(d<t.r+14&&d<hd){hd=d;hit=i;}});
  const msg=document.getElementById('msg');
  if(hit>=0){const t=items[hit];items.splice(hit,1);
   if(t.type==='bomb'){score=Math.max(0,score-200);combo=0;msg.textContent='💣 Bomb! -200 炸弹！';}
-  else{combo++;const pts=t.type==='gem'?300:100;score+=pts;msg.textContent=(t.type==='gem'?'💎 Gem! 宝石 +':'🪙 Coin! 金币 +')+pts;}
+  else{combo++;const pts=t.type==='gem'?300:100;score+=pts;msg.textContent=(t.type==='gem'?'💎 Gem! 宝石 +':'Coin! 金币 +')+pts;}
  }else{combo=0;msg.textContent='Miss! 未命中';}
  document.getElementById('score').textContent=score;}
 
