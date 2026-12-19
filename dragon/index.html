@@ -247,6 +247,69 @@ window.scatterFx=function(n,big){
 })();
 </script>
 
+<style>/*RED-LIGHTNING Dragon scatter red bolt*/
+.bolt-layer{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.bolt-layer svg{position:absolute;inset:0;width:100%;height:100%}
+.bolt-flash{position:fixed;inset:0;pointer-events:none;z-index:59;background:radial-gradient(circle at 50% 42%,rgba(255,26,26,.85) 0%,rgba(160,0,0,.5) 45%,rgba(80,0,0,.2) 75%,rgba(0,0,0,0) 100%);animation:boltFlash .38s ease-out both}
+@keyframes boltFlash{0%{opacity:0}14%{opacity:var(--flash-o,.2)}100%{opacity:0}}
+.bolt-hit{position:fixed;pointer-events:none;z-index:61;border-radius:50%;background:radial-gradient(circle,rgba(255,60,60,.98) 0%,rgba(200,0,0,.85) 32%,rgba(255,215,0,.25) 58%,rgba(0,0,0,0) 72%);animation:boltHit .5s ease-out both}
+@keyframes boltHit{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+.cell.zap{animation:zapTop .55s ease-out}
+@keyframes zapTop{0%{box-shadow:0 -16px 28px 9px rgba(255,26,26,.95),0 0 16px 4px rgba(255,60,60,.85),inset 0 12px 18px rgba(180,0,0,.85);filter:brightness(1.5)}100%{box-shadow:0 0 16px 4px rgba(255,215,0,.75);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.bolt-hit,.bolt-flash{animation-duration:.01s}.cell.zap{animation:none}}
+</style>
+<script>/*RED-LIGHTNING*/
+(function(){
+var reduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function layer(){var l=document.querySelector(".bolt-layer");if(!l){l=document.createElement("div");l.className="bolt-layer";document.body.appendChild(l)}return l}
+function strike(el,n){
+  try{
+    if(!el)return;var r=el.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+2;
+    el.classList.remove("zap");void el.offsetWidth;el.classList.add("zap");
+    setTimeout(function(){el.classList.remove("zap")},600);
+    if(reduced)return;
+    var power=Math.min(n||1,5),lay=layer(),NS="http://www.w3.org/2000/svg";
+    var svg=document.createElementNS(NS,"svg");
+    svg.setAttribute("viewBox","0 0 "+window.innerWidth+" "+window.innerHeight);
+    var pts=[],segs=7,x=tx+(Math.random()*90-45);pts.push([x,-10]);
+    for(var i=1;i<segs;i++){var y=(ty+10)*i/segs-10;x+=(tx-x)*(i/segs)*0.55+(Math.random()*44-22);pts.push([x,y])}
+    pts.push([tx,ty]);
+    function draw(points,width,color,opacity){
+      var pl=document.createElementNS(NS,"polyline");
+      pl.setAttribute("points",points.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" "));
+      pl.setAttribute("fill","none");pl.setAttribute("stroke",color);
+      pl.setAttribute("stroke-width",width);pl.setAttribute("stroke-linejoin","round");
+      pl.setAttribute("stroke-linecap","round");pl.setAttribute("opacity",opacity);
+      pl.style.filter="drop-shadow(0 0 2px rgba(255,80,80,.95)) drop-shadow(0 0 9px rgba(255,0,0,.95))";
+      svg.appendChild(pl);}
+    draw(pts,5+power*1.7,"rgba(160,0,0,.9)",.9);
+    draw(pts,2.6+power*.9,"#ff1a1a",1);
+    draw(pts,1+power*.3,"#ffb3b3",.95);
+    if(power>=2){var mid=pts[3],dir=Math.random()<.5?-1:1;
+      draw([mid,[mid[0]+dir*(26+power*7),mid[1]+(ty-mid[1])*.45],[mid[0]+dir*(14+power*5),mid[1]+(ty-mid[1])*.8]],1.8+power*.5,"rgba(255,26,26,.95)",.9);}
+    lay.appendChild(svg);
+    var flash=document.createElement("div");flash.className="bolt-flash";
+    flash.style.setProperty("--flash-o",Math.min(.10+power*.07,.45));lay.appendChild(flash);
+    setTimeout(function(){flash.remove()},420);
+    var hit=document.createElement("div");hit.className="bolt-hit";
+    var size=52+power*17;hit.style.width=size+"px";hit.style.height=size+"px";
+    hit.style.left=tx+"px";hit.style.top=ty+"px";lay.appendChild(hit);
+    setTimeout(function(){svg.remove();hit.remove()},480);
+  }catch(e){}
+}
+window.redLightningStrike=strike;
+var orig=window.scatterFx;
+if(typeof orig==="function"){
+  window.scatterFx=function(n,big){
+    orig(n,big);
+    var cells=document.querySelectorAll(".cell.scatter");
+    cells.forEach(function(c,i){setTimeout(function(){strike(c,big?5:i+1)},i*115)});
+    if(big&&cells.length){for(var k=0;k<3;k++){(function(k){setTimeout(function(){strike(cells[k%cells.length],5)},420+k*140)})(k)}}
+  };
+}
+})();
+</script>
+
 <style>/*WINFX big/mega/max overlay effects (scatter-landing lightning untouched)*/
 #celebrate{overflow:hidden}
 #celebrate .tier,#celebrate .amt,#celebrate .tap{position:relative;z-index:2}
