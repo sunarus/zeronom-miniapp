@@ -282,7 +282,7 @@ body{background:radial-gradient(2px 2px at 12% 18%,rgba(255,190,90,.9) 50%,trans
 .win-celebrate .wc-title{animation:wcGrow .55s cubic-bezier(.2,1.6,.4,1) both,boomTitle .5s .55s ease-in-out 3!important}
 @keyframes boomTitle{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-1.6deg) scale(1.05)}75%{transform:rotate(1.6deg) scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.board:has(.cell.win),.win-celebrate::before,.win-celebrate::after,.win-celebrate .wc-title{animation:none!important}}
-</style></head>
+</style><style>.dep-go{background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:900;cursor:pointer;min-height:48px;box-shadow:0 4px 0 #0d7a3f}.dep-go:disabled{opacity:.5}.dep-go:active{transform:translateY(2px);box-shadow:0 2px 0 #0d7a3f}</style></head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="wrap">
   <h1>CATSNIPER<br>SCATTER BOOM</h1>
@@ -412,7 +412,7 @@ const COLS = 6, ROWS = 5, CELLS = COLS * ROWS;
 const SYMBOLS = [
   { id:"BTC",     sym:"\u20BF", label:"BTC",     w:4,  pay:[10, 25, 50],    bg:"linear-gradient(160deg,#ffcf5c,#f7931a 60%,#d97c06)" },
   { id:"ETH",     sym:'<svg class="coinlogo eth" viewBox="0 0 100 100" aria-label="Ethereum" role="img"><path fill="#D9DEEF" d="M50 2 16 52l34-13z"/><path fill="#8A92B2" d="M50 2v37l34 13z"/><path fill="#8A92B2" d="M16 60l34 38V72z"/><path fill="#565F82" d="M84 60 50 98V72z"/></svg>', label:"ETH",     w:6,  pay:[2.5, 10, 25],   bg:"linear-gradient(160deg,#b3c2ff,#627eea 60%,#4258c4)" },
-  { id:"SOL",     sym:'<svg class="coinlogo sol" viewBox="0 0 100 88" aria-label="Solana" role="img"><defs><linearGradient id="solGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset=".55" stop-color="#19B5FE"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><path fill="url(#solGrad)" d="M22 4h62L68 24H6z"/><path fill="url(#solGrad)" d="M6 34h62l16 20H22z"/><path fill="url(#solGrad)" d="M22 64h62L68 84H6z"/></svg>', label:"SOL",     w:8,  pay:[2, 5, 15],      bg:"linear-gradient(160deg,#3b1d6e,#1c1038 60%,#0d0a1f)" },
+  { id:"SOL",     sym:'<svg class="coinlogo sol" viewBox="0 0 100 88" aria-label="Solana" role="img"><path fill="#19B5FE" d="M22 4h62L68 24H6z"/><path fill="#19B5FE" d="M6 34h62l16 20H22z"/><path fill="#19B5FE" d="M22 64h62L68 84H6z"/></svg>', label:"SOL",     w:8,  pay:[2, 5, 15],      bg:"linear-gradient(160deg,#3b1d6e,#1c1038 60%,#0d0a1f)" },
   { id:"DOGE",    sym:'<svg class="coinlogo doge" viewBox="0 0 100 100" aria-label="Dogecoin" role="img"><circle cx="50" cy="50" r="47" fill="#e9c766" stroke="#8f7414" stroke-width="3"/><circle cx="50" cy="50" r="40" fill="none" stroke="#fff0bd" stroke-width="2"/><path fill="#d9a441" d="M27 40 22 15l20 12zM73 40l5-25-20 12z"/><path fill="#f7e3ac" d="M29 36 26 21l13 8zM71 36l3-15-13 8z"/><ellipse cx="50" cy="56" rx="27" ry="25" fill="#f2d38a"/><path fill="#fff6dd" d="M50 44c10 0 19 8 19 18S61 81 50 81 31 72 31 62s9-18 19-18z"/><circle cx="39" cy="52" r="3.6" fill="#3a2a08"/><circle cx="61" cy="52" r="3.6" fill="#3a2a08"/><ellipse cx="50" cy="66" rx="6" ry="4.6" fill="#3a2a08"/><path d="M50 70v5M50 75c-3 4-9 4-12 0M50 75c3 4 9 4 12 0" stroke="#3a2a08" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>', label:"DOGE",    w:10, pay:[1.5, 2, 12],    bg:"linear-gradient(160deg,#f7de96,#d4b23c 60%,#a07d16)" },
   { id:"XRP",     sym:'<svg class="coinlogo xrp" viewBox="0 0 100 100" aria-label="XRP" role="img"><path fill="#fff" d="M8 7h28q7 14 14 28 7-14 14-28h28L63 50l29 43H64q-7-14-14-28-7 14-14 28H8l29-43z"/></svg>', label:"XRP",     w:12, pay:[1, 1.5, 10],    bg:"linear-gradient(160deg,#55555f,#26262e 60%,#0b0b10)" },
   { id:"ADA",     sym:'<svg class="coinlogo dsnipe" viewBox="0 0 100 100" aria-label="defisniper" role="img"><circle cx="50" cy="50" r="34" fill="none" stroke="#ff2d55" stroke-width="7"/><circle cx="50" cy="50" r="20" fill="none" stroke="#ffd23f" stroke-width="3" opacity=".85"/><path d="M50 2v26M50 72v26M2 50h26M72 50h26" stroke="#ff2d55" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="50" r="7" fill="#ffd23f"/></svg>', label:"dSNIPE",     w:13, pay:[0.8, 1.2, 8],   bg:"radial-gradient(circle at 50% 38%,#4a0a1c,#16030b 72%)" }, /*DEFISNIPER-SYMBOL Catsniper-only*/
@@ -424,7 +424,7 @@ const SYMBOLS = [
 const BY_ID = Object.fromEntries(SYMBOLS.map(s => [s.id, s]));
 const BETS = [100, 200, 500, 1000, 2000, 5000, 10000];
 
-let balance = 1000000, betIdx = 2, grid = [], busy = false, auto = false, autoLeft = 0, autoTotal = 0, soundOn = true;
+let balance = (()=>{try{const v=JSON.parse(localStorage.getItem("zeronom_bal_bom"));return (typeof v==="number"&&isFinite(v)&&v>=0)?Math.round(v):1000000}catch(e){return 1000000}})(), betIdx = 2, grid = [], busy = false, auto = false, autoLeft = 0, autoTotal = 0, soundOn = true;
 let ante = false, freeSpins = 0, fsTotal = 0;
 let depNetwork = "SOLANA", depAmount = 10000;
 
@@ -490,7 +490,7 @@ function setQuickStop() {
 }
 const baseBet = () => BETS[betIdx];
 const effBet = () => ante ? baseBet() * 1.25 : baseBet();
-const buyCost = () => effBet() * 100;
+const buyCost = () => baseBet() * 100; // ante does not raise buy price
 
 function randSymbol() {
   // scatter weight doubles while ante is on
@@ -523,7 +523,7 @@ function render(winSet, explodeSet, bombs) {
 }
 
 function updatePanel(winVal) {
-  $("balance").textContent = fmt(balance);
+  $("balance").textContent = fmt(balance); try{localStorage.setItem("zeronom_bal_bom",JSON.stringify(Math.round(balance)))}catch(e){}
   $("bet").textContent = fmt(effBet());
   $("buyBtn").textContent = "BUY FREE SPIN (" + fmt(buyCost()) + ")";
   if (winVal !== undefined) $("win").textContent = fmt(winVal);
@@ -916,10 +916,10 @@ async function countWin(from, to) {
 }
 
 async function playSpin(inFree) {
-  quickStop = false; // STOP fast-forwards one spin at a time
+  // quickStop persists through free spins until mainLoop/buy resets it
   const bet = baseBet();            // symbol payouts from the base bet
   grid = newGrid();
-  const scatters = grid.filter(id => id === "SCATTER").length;
+  let scatters = grid.filter(id => id === "SCATTER").length;
   const bombs = inFree ? rollBombs() : new Map();   // bombs only in free spins
   render(null, null, bombs);
   sSpin();
@@ -954,7 +954,7 @@ async function playSpin(inFree) {
         const i = r * COLS + c;
         if (!winners.has(i)) keep.push(grid[i]);
       }
-      while (keep.length < ROWS) keep.push(randSymbol());
+      while (keep.length < ROWS) { const ns = randSymbol(); if (ns === "SCATTER") scatters++; keep.push(ns); }
       for (let r = ROWS - 1, k = 0; r >= 0; r--, k++) grid[r * COLS + c] = keep[k];
     }
     render(null, null, bombs);
@@ -1054,7 +1054,7 @@ async function buyFreeSpins() {
   updatePanel(scatterPay);
   await sleep(1300);
   freeSpins = 15;
-  await runFreeSpins();
+  try { await runFreeSpins(); } catch (e) {}
   updatePanel();
   busy = false; quickStop = false; setPaused(false); setControls();
 }
@@ -1072,7 +1072,7 @@ async function mainLoop() {
       msg("Auto stopped: insufficient balance.");
       break;
     }
-    await spinOnce(); // includes free-spin round + win overlay: auto pauses through both
+    try { await spinOnce(); } catch (e) { auto = false; autoLeft = 0; updateAutoBtn(); } // includes free-spin round
     if (!auto) break;
     autoLeft--; updateAutoBtn();
     if (autoLeft <= 0) { auto = false; updateAutoBtn(); break; }
@@ -1091,7 +1091,7 @@ $("pauseBtn").addEventListener("click", () => {
   setPaused(!paused);
 });
 $("spinBtn").addEventListener("click", () => {
-  if (busy) { setQuickStop(); return; } // STOP: fast-forward the current spin
+  if (busy) { if (auto) stopAuto(false); setQuickStop(); return; } // STOP: fast-forward + stop auto
   auto = false; autoLeft = 0; updateAutoBtn();
   mainLoop();
 });
@@ -1196,13 +1196,13 @@ function recordWin(amount, bet) {
   lastWinShare = { amount: amount, bet: bet };
   const mult = bet ? Math.round(amount / bet * 10) / 10 : 0;
   const entry = { amount: Math.round(amount), mult: mult, date: todayKey() };
-  const best = lsGet(LS_BEST, null);
+  const best0 = lsGet(LS_BEST, null); const best = (best0 && typeof best0.amount === "number" && isFinite(best0.amount)) ? best0 : null;
   if (!best || entry.amount > best.amount) lsSet(LS_BEST, entry);
-  const hist = lsGet(LS_HIST, []); hist.unshift(entry); lsSet(LS_HIST, hist.slice(0, 10));
+  let hist = lsGet(LS_HIST, []); if (!Array.isArray(hist)) hist = []; hist = hist.filter(e => e && typeof e.amount === "number" && isFinite(e.amount)); hist.unshift(entry); lsSet(LS_HIST, hist.slice(0, 10));
   renderRecords();
 }
 function renderRecords() {
-  const best = lsGet(LS_BEST, null), hist = lsGet(LS_HIST, []);
+  const best0 = lsGet(LS_BEST, null); const best = (best0 && typeof best0.amount === "number" && isFinite(best0.amount)) ? best0 : null; let hist = lsGet(LS_HIST, []); if (!Array.isArray(hist)) hist = []; hist = hist.filter(e => e && typeof e.amount === "number" && isFinite(e.amount));
   const b = $("bestWinLine"), h = $("histList");
   if (b) b.textContent = best ? ("BEST WIN: " + fmt(best.amount) + " dSNIPE (" + best.mult + "x) - " + best.date) : "BEST WIN: no wins yet - good luck!";
   if (h) h.innerHTML = hist.length ? hist.map(e => "<li>" + fmt(e.amount) + " dSNIPE (" + e.mult + "x) - " + e.date + "</li>").join("") : "<li>No wins recorded yet.</li>";
@@ -1284,7 +1284,7 @@ function updateDailyBtn() {
   } else { b.disabled = false; b.textContent = "DAILY BONUS"; }
 }
 let wheelSpinning = false, wheelDeg = 0;
-function openWheel() {
+function openWheel() { if (busy) return;
   const ov = $("wheelOverlay"); if (!ov) return;
   $("wheelResult").textContent = dailyClaimed() ? "Already claimed today. Come back tomorrow!" : "Spin the wheel for free dSNIPE!";
   $("wheelSpinBtn").disabled = dailyClaimed() || wheelSpinning;
@@ -1293,7 +1293,6 @@ function openWheel() {
 function spinWheel() {
   if (wheelSpinning || dailyClaimed()) return;
   wheelSpinning = true;
-  lsSet(LS_DAILY, todayKey()); // claim first: a second claim today is refused
   const idx = pickPrize(), prize = WHEEL_PRIZES[idx];
   const seg = 360 / WHEEL_PRIZES.length;
   const target = 360 * 6 + (360 - (idx * seg + seg / 2));
@@ -1305,6 +1304,7 @@ function spinWheel() {
   $("wheelResult").textContent = "Spinning...";
   setTimeout(() => {
     wheelSpinning = false;
+    lsSet(LS_DAILY, todayKey());
     balance += prize; updatePanel();
     $("wheelResult").textContent = "You won " + fmt(prize) + " dSNIPE free credits!";
     msg("Daily bonus: +" + fmt(prize) + " dSNIPE!");
@@ -1340,7 +1340,7 @@ function spinWheel() {
   }
 })();
 </script>
-<script src="../progress.js"></script>
+<script src="../progress.js?v=3"></script>
 <script>/*FC-SHARE-NOTAB*/
 window.__fcShare=function(text,url,fallback){
   var embeds=Array.isArray(url)?url:(url?[url]:[]);
@@ -1372,5 +1372,5 @@ window.__fcShare=function(text,url,fallback){
   })();
 };
 </script>
-<script src="../lang.js?v=7"></script><!-- ZRO-LANG --></body>
+<script src="../lang.js?v=11"></script><!-- ZRO-LANG --></body>
 </html>

@@ -243,7 +243,7 @@ body::after{content:"";position:fixed;inset:auto 0 0 0;height:18vh;pointer-event
 .spin{box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 22px #ffd23f88!important}
 @media(max-width:480px){body::after{height:12vh}}
 /*MAHJONG-TILES*/.cell{border:1px solid #d8c49a;border-bottom:4px solid #c9a86a}.cell .sym{font-family:'Noto Serif SC','Songti SC',serif;text-shadow:none}.cell .lbl{color:#6b4a1f;text-shadow:none}.cell.spinning .sym,.cell.spinning .lbl{opacity:1}
-</style></head>
+</style><style>.dep-go{background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:900;cursor:pointer;min-height:48px;box-shadow:0 4px 0 #0d7a3f}.dep-go:disabled{opacity:.5}.dep-go:active{transform:translateY(2px);box-shadow:0 2px 0 #0d7a3f}</style></head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="wrap">
   <h1>CATSNIPER<br>SCATTER CLASSIC</h1>
@@ -387,7 +387,7 @@ const BY_ID = Object.fromEntries(SYMBOLS.map(s => [s.id, s]));
 const TOTAL_W = SYMBOLS.reduce((a, s) => a + s.w, 0);
 const BETS = [100, 200, 500, 1000, 2000, 5000, 10000];
 
-let balance = 1000000, betIdx = 2, grid = [], busy = false, auto = false, autoLeft = 0, autoTotal = 0, soundOn = true;
+let balance = (()=>{try{const v=JSON.parse(localStorage.getItem("zeronom_bal_classic"));return (typeof v==="number"&&isFinite(v)&&v>=0)?Math.round(v):1000000}catch(e){return 1000000}})(), betIdx = 2, grid = [], busy = false, auto = false, autoLeft = 0, autoTotal = 0, soundOn = true;
 let freeSpins = 0, fsTotal = 0;
 
 const $ = id => document.getElementById(id);
@@ -489,7 +489,7 @@ function render(cells, winSet, spinCols) {
 }
 
 function updatePanel(winVal) {
-  $("balance").textContent = fmt(balance);
+  $("balance").textContent = fmt(balance); try{localStorage.setItem("zeronom_bal_classic",JSON.stringify(Math.round(balance)))}catch(e){}
   $("bet").textContent = fmt(BETS[betIdx]);
   if (winVal !== undefined) $("win").textContent = fmt(winVal);
 }
@@ -924,7 +924,7 @@ async function animateReels(finalGrid) {
 }
 
 async function playSpin(inFree) {
-  quickStop = false; // STOP fast-forwards one spin at a time
+  // quickStop persists through free spins until mainLoop/buy resets it
   const bet = BETS[betIdx];
   const lineBet = bet / PAYLINES.length;
   grid = newGrid();
@@ -1029,7 +1029,7 @@ async function mainLoop() {
       msg("Auto stopped: insufficient balance.");
       break;
     }
-    await spinOnce(); // includes free-spin round + win overlay: auto pauses through both
+    try { await spinOnce(); } catch (e) { auto = false; autoLeft = 0; updateAutoBtn(); } // includes free-spin round
     if (!auto) break;
     autoLeft--; updateAutoBtn();
     if (autoLeft <= 0) { auto = false; updateAutoBtn(); break; }
@@ -1048,7 +1048,7 @@ $("pauseBtn").addEventListener("click", () => {
   setPaused(!paused);
 });
 $("spinBtn").addEventListener("click", () => {
-  if (busy) { setQuickStop(); return; } // STOP: fast-forward the current spin
+  if (busy) { if (auto) stopAuto(false); setQuickStop(); return; } // STOP: fast-forward + stop auto
   auto = false; autoLeft = 0; updateAutoBtn();
   mainLoop();
 });
@@ -1086,7 +1086,7 @@ $("amountChips").addEventListener("click", e => {
   selectChip($("amountChips"), btn);
   depositAmount = Number(btn.dataset.amount);
 });
-$("depositBtn").addEventListener("click", () => $("depositOverlay").classList.add("show"));
+$("depositBtn").addEventListener("click", () => { if (busy) return; $("depositOverlay").classList.add("show"); });
 $("depositCloseBtn").addEventListener("click", () => $("depositOverlay").classList.remove("show"));
 $("depositOverlay").addEventListener("click", e => { if (e.target === $("depositOverlay")) $("depositOverlay").classList.remove("show"); });
 $("depositNowBtn").addEventListener("click", () => {
@@ -1146,13 +1146,13 @@ function recordWin(amount, bet) {
   lastWinShare = { amount: amount, bet: bet };
   const mult = bet ? Math.round(amount / bet * 10) / 10 : 0;
   const entry = { amount: Math.round(amount), mult: mult, date: todayKey() };
-  const best = lsGet(LS_BEST, null);
+  const best0 = lsGet(LS_BEST, null); const best = (best0 && typeof best0.amount === "number" && isFinite(best0.amount)) ? best0 : null;
   if (!best || entry.amount > best.amount) lsSet(LS_BEST, entry);
-  const hist = lsGet(LS_HIST, []); hist.unshift(entry); lsSet(LS_HIST, hist.slice(0, 10));
+  let hist = lsGet(LS_HIST, []); if (!Array.isArray(hist)) hist = []; hist = hist.filter(e => e && typeof e.amount === "number" && isFinite(e.amount)); hist.unshift(entry); lsSet(LS_HIST, hist.slice(0, 10));
   renderRecords();
 }
 function renderRecords() {
-  const best = lsGet(LS_BEST, null), hist = lsGet(LS_HIST, []);
+  const best0 = lsGet(LS_BEST, null); const best = (best0 && typeof best0.amount === "number" && isFinite(best0.amount)) ? best0 : null; let hist = lsGet(LS_HIST, []); if (!Array.isArray(hist)) hist = []; hist = hist.filter(e => e && typeof e.amount === "number" && isFinite(e.amount));
   const b = $("bestWinLine"), h = $("histList");
   if (b) b.textContent = best ? ("BEST WIN: " + fmt(best.amount) + " dSNIPE (" + best.mult + "x) - " + best.date) : "BEST WIN: no wins yet - good luck!";
   if (h) h.innerHTML = hist.length ? hist.map(e => "<li>" + fmt(e.amount) + " dSNIPE (" + e.mult + "x) - " + e.date + "</li>").join("") : "<li>No wins recorded yet.</li>";
@@ -1234,7 +1234,7 @@ function updateDailyBtn() {
   } else { b.disabled = false; b.textContent = "DAILY BONUS"; }
 }
 let wheelSpinning = false, wheelDeg = 0;
-function openWheel() {
+function openWheel() { if (busy) return;
   const ov = $("wheelOverlay"); if (!ov) return;
   $("wheelResult").textContent = dailyClaimed() ? "Already claimed today. Come back tomorrow!" : "Spin the wheel for free dSNIPE!";
   $("wheelSpinBtn").disabled = dailyClaimed() || wheelSpinning;
@@ -1243,7 +1243,6 @@ function openWheel() {
 function spinWheel() {
   if (wheelSpinning || dailyClaimed()) return;
   wheelSpinning = true;
-  lsSet(LS_DAILY, todayKey()); // claim first: a second claim today is refused
   const idx = pickPrize(), prize = WHEEL_PRIZES[idx];
   const seg = 360 / WHEEL_PRIZES.length;
   const target = 360 * 6 + (360 - (idx * seg + seg / 2));
@@ -1255,6 +1254,7 @@ function spinWheel() {
   $("wheelResult").textContent = "Spinning...";
   setTimeout(() => {
     wheelSpinning = false;
+    lsSet(LS_DAILY, todayKey());
     balance += prize; updatePanel();
     $("wheelResult").textContent = "You won " + fmt(prize) + " dSNIPE free credits!";
     msg("Daily bonus: +" + fmt(prize) + " dSNIPE!");
@@ -1290,7 +1290,7 @@ function spinWheel() {
   }
 })();
 </script>
-<script src="../progress.js"></script>
+<script src="../progress.js?v=3"></script>
 <script>/*FC-SHARE-NOTAB*/
 window.__fcShare=function(text,url,fallback){
   var embeds=Array.isArray(url)?url:(url?[url]:[]);
@@ -1322,5 +1322,5 @@ window.__fcShare=function(text,url,fallback){
   })();
 };
 </script>
-<script src="../lang.js?v=7"></script><!-- ZRO-LANG --></body>
+<script src="../lang.js?v=11"></script><!-- ZRO-LANG --></body>
 </html>

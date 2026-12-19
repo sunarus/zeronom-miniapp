@@ -118,7 +118,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:26vh;pointe
 .cell.spinning .pcard,.cell.spinning .symlogo{filter:blur(1px);animation:reelroll .18s linear infinite}
 @media(max-width:480px){body::after{height:16vh}.eye-corner{width:48px;height:37px;top:-21px}}
 @media(prefers-reduced-motion:reduce){.cell.spinning .pcard,.cell.spinning .symlogo{animation:none;filter:none}}
-</style></head>
+</style><style>/*SAND-FX desert sand drift, light CSS only*/body::before{content:"";position:fixed;inset:-20% -10%;pointer-events:none;z-index:0;opacity:.5;background-image:radial-gradient(2px 2px at 12% 78%,rgba(255,214,140,.9),transparent 60%),radial-gradient(1.6px 1.6px at 32% 88%,rgba(255,200,110,.8),transparent 60%),radial-gradient(2.4px 2.4px at 55% 82%,rgba(255,224,160,.85),transparent 60%),radial-gradient(1.8px 1.8px at 74% 92%,rgba(255,205,120,.8),transparent 60%),radial-gradient(2px 2px at 90% 76%,rgba(255,214,140,.9),transparent 60%),radial-gradient(1.5px 1.5px at 45% 68%,rgba(255,200,110,.7),transparent 60%);background-size:340px 260px;animation:sandDrift 7s linear infinite}@keyframes sandDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-340px,-26px,0)}}@media(prefers-reduced-motion:reduce){body::before{animation:none}}</style></head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="wrap">
   <div class="top"><a class="menu" href="../index.html">⬅ MENU</a>
@@ -199,7 +199,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:26vh;pointe
     <button class="ctl" id="turboBtn">TURBO</button>
   </div>
   <div class="feat">
-    <button id="buyBtn">BUY FREE SPIN<br>100x BET</button>
+    <button id="buyBtn">BUY FREE SPIN<br>50x BET</button>
     <button id="depBtn">FREE DEPOSIT<br>+1,000,000</button>
     <button id="dailyBtn">DAILY BONUS<br>每日奖励</button>
     <button id="shareFcBtn" style="background:linear-gradient(180deg,#a855f7,#6d28d9);color:#fff;border-color:#d8b4fe">🟣 SHARE<br>FARCASTER</button><button id="shareFbBtn" style="background:linear-gradient(180deg,#2f8cff,#1877f2);color:#fff;border-color:#93c5fd">f SHARE<br>FACEBOOK</button><button id="donateBtn" style="background:linear-gradient(180deg,#ff8ad8,#c2188f);color:#fff;border-color:#ffb3e2">💖 DONATE<br>捐赠支持</button>
@@ -359,8 +359,8 @@ const CFG={"cols": 5, "rows": 3, "mode": "lines", "fs_trigger": 3, "fs_award": 1
 const CUR="dSNIPE", SHARE="https://farcaster.xyz/miniapps/f9r7KB8lJ8a1/catsniper-game", GAMEID="book";
 const $=id=>document.getElementById(id);
 const BETS=[100,200,500,1000,2000,5000,10000];
-let balance=1000000,betIdx=2,busy=false,autoLeft=0,autoTimer=null,turbo=false,soundOn=true,quickStop=false;
-let grid=[],lastWin=0,fsLeft=0,fsTotal=0,fsGlobal=0,sticky={},bassCollect=0,bassLevel=1,special=-1;
+let balance=(()=>{try{const v=JSON.parse(localStorage.getItem("zeronom_bal_book"));return (typeof v==="number"&&isFinite(v)&&v>=0)?Math.round(v):1000000}catch(e){return 1000000}})(),betIdx=2,busy=false,autoLeft=0,autoTimer=null,turbo=false,soundOn=true,quickStop=false;
+let grid=[],lastWin=0,lastWinBet=500,fsLeft=0,fsTotal=0,fsGlobal=0,sticky={},bassCollect=0,bassLevel=1,special=-1;
 const SYMS=CFG.symbols, COLS=CFG.cols, ROWS=CFG.rows;
 const LINES3=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,0,0],[2,2,1,2,2],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]];
 const LINES4=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[3,3,3,3,3],[0,1,2,3,3],[3,2,1,0,0],[0,0,1,0,0],[2,2,1,2,2],[1,0,0,0,1],[1,2,2,2,1],[2,3,3,3,2],[1,1,0,1,1],[1,1,2,1,1],[0,1,1,1,0],[2,1,1,1,2],[3,3,2,3,3],[0,1,0,1,0],[2,1,2,1,2],[1,2,3,2,1],[2,1,0,1,2]];
@@ -385,10 +385,10 @@ function beep(f,d,type){if(!soundOn)return;try{AC=AC||new(window.AudioContext||w
 function sndWin(big){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle"),i*90));
   if(big)[1319,1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.3,"triangle"),380+i*130));}
 function msg(t){$("banner").textContent=t}
-function updatePanel(){$("bal").textContent=fmt(balance);$("bet").textContent=fmt(BETS[betIdx]);
+function updatePanel(){try{localStorage.setItem("zeronom_bal_book",JSON.stringify(Math.round(balance)))}catch(e){} $("bal").textContent=fmt(balance);$("bet").textContent=fmt(BETS[betIdx]);
   $("win").textContent=fmt(lastWin);
   $("spinBtn").textContent=busy?"STOP":(fsLeft>0?("FREE SPIN "+fsLeft):"SPIN");}
-function showBest(){const b=lsGet("best-"+GAMEID,null);
+function showBest(){const b0=lsGet("best-"+GAMEID,null);const b=(b0&&typeof b0.amount==="number"&&isFinite(b0.amount))?b0:null;
   $("best").textContent=b?("🏆 BEST WIN: "+fmt(b.amount)+" "+CUR+" ("+b.mult+"x) · "+b.date):"🏆 BEST WIN: no wins yet - good luck!";}
 function pickSym(){let tot=0;for(const s of SYMS)tot+=s.w;let r=Math.random()*tot;
   for(let i=0;i<SYMS.length;i++){r-=SYMS[i].w;if(r<=0)return i}return 0}
@@ -474,7 +474,7 @@ async function celebrate(amount,bet){
   await new Promise(r=>{let tm=null;const done=()=>{clearTimeout(tm);el.classList.remove("show");el.onclick=null;r()};
     el.onclick=done;tm=setTimeout(done,quickStop?10:(turbo?900:2200));});}
 async function spinOnce(isFS){
-  quickStop=false; // STOP fast-forwards one spin at a time
+  // quickStop persists through free spins; doSpin/buy reset it
   const bet=BETS[betIdx];
   if(!isFS){balance-=bet}
   lastWin=0;updatePanel();beep(440,.08,"square");
@@ -561,9 +561,9 @@ async function spinOnce(isFS){
   const sp=scatterPay(sc,bet);
   if(sp>0){total+=sp;det.push("🌟 scatter x"+sc+" = "+fmt(sp))}
   total=Math.round(total);
-  lastWin=total;balance+=total;
+  lastWin=total;lastWinBet=bet;balance+=total;
   if(total>0){sndWin(total>=15*bet);
-    const b=lsGet("best-"+GAMEID,null);
+    const b0=lsGet("best-"+GAMEID,null);const b=(b0&&typeof b0.amount==="number"&&isFinite(b0.amount))?b0:null;
     if(!b||total>b.amount){lsSet("best-"+GAMEID,{amount:total,mult:Math.round(total/bet*10)/10,
       date:(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})()});showBest();}
     msg("WIN "+fmt(total)+" "+CUR+"! "+det.slice(0,3).join(" · "));
@@ -607,15 +607,15 @@ async function doSpin(){
   if(balance<bet){$("depModal").classList.add("show");autoLeft=0;$("autoBtn").textContent="AUTO";$("autoBtn").classList.remove("on");return}
   busy=true;quickStop=false;setBusyUI();
   try{if(window.ZroProgress)ZroProgress.spin()}catch(e){}
-  const r=await spinOnce(false);
-  if(r.scatter>=CFG.fs_trigger)await runFreeSpins(CFG.fs_award);
-  else await celebrate(r.win,bet);
+  try{const r=await spinOnce(false);
+  if(r.scatter>=CFG.fs_trigger){await runFreeSpins(CFG.fs_award);lastWin=fsTotal;lastWinBet=bet;updatePanel();}
+  else await celebrate(r.win,bet);}catch(e){}
   busy=false;quickStop=false;setBusyUI();
   if(autoLeft>0){autoLeft--;$("autoBtn").textContent=autoLeft>0?("STOP "+autoLeft):"AUTO";
     if(autoLeft===0)$("autoBtn").classList.remove("on");
     if(autoLeft>0)autoTimer=setTimeout(function(){autoTimer=null;if(autoLeft>0)doSpin();},turbo?150:450);}
 }
-$("spinBtn").onclick=()=>{if(busy){setQuickStop();return}doSpin()};
+$("spinBtn").onclick=()=>{if(busy){if(autoLeft>0){autoLeft=0;if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}$("autoBtn").textContent="AUTO";$("autoBtn").classList.remove("on");}setQuickStop();return}doSpin()};
 $("betPlus").onclick=()=>{if(!busy&&betIdx<BETS.length-1){betIdx++;updatePanel()}};
 $("betMinus").onclick=()=>{if(!busy&&betIdx>0){betIdx--;updatePanel()}};
 $("turboBtn").onclick=()=>{turbo=!turbo;$("turboBtn").classList.toggle("on",turbo);
@@ -626,12 +626,13 @@ $("autoBtn").onclick=()=>{
   $("autoBtn").textContent="STOP "+autoLeft;$("autoBtn").classList.add("on");
   if(!busy)doSpin();};
 $("buyBtn").onclick=async()=>{
-  if(busy)return;const cost=BETS[betIdx]*100;
+  if(busy)return;if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}const cost=BETS[betIdx]*50;
   if(balance<cost){$("depModal").classList.add("show");return}
   busy=true;quickStop=false;balance-=cost;setBusyUI();
   msg("BUY FREE SPIN -"+fmt(cost)+" "+CUR);
-  await runFreeSpins(CFG.fs_award);
-  busy=false;quickStop=false;setBusyUI();};
+  try{await runFreeSpins(CFG.fs_award);lastWin=fsTotal;lastWinBet=BETS[betIdx];}catch(e){}
+  busy=false;quickStop=false;setBusyUI();
+  if(autoLeft>0&&!autoTimer)autoTimer=setTimeout(function(){autoTimer=null;if(autoLeft>0)doSpin();},turbo?150:450);};
 $("depBtn").onclick=()=>$("depModal").classList.add("show");
 $("depNo").onclick=()=>$("depModal").classList.remove("show");
 $("depYes").onclick=()=>{balance+=1000000;$("depModal").classList.remove("show");
@@ -648,7 +649,7 @@ $("dailyBtn").onclick=()=>{if(dailyState())return;
 const shareGame=(kind)=>{
   const brand=CUR==="ZRO"?"zeronom":"catsniper";
   let url=SHARE,txt;
-  if(lastWin>0){const mult=Math.round(lastWin/BETS[betIdx]);
+  if(lastWin>0){const mult=Math.round(lastWin/(lastWinBet||BETS[betIdx]));
     const tier=mult>=500?"max":mult>=35?"mega":mult>=15?"big":"win";
     const label=tier==="max"?"MAX WIN":tier==="mega"?"MEGA WIN":tier==="big"?"BIG WIN":"WIN";
     url="https://zeronom-bonus.zeronom.workers.dev/share/achievement?kind=win&brand="+brand+"&game="+GAMEID+"&tier="+tier+"&amount="+Math.round(lastWin)+"&mult="+mult;
@@ -659,7 +660,7 @@ $("shareFcBtn").onclick=()=>shareGame("fc");
 $("shareFbBtn").onclick=()=>shareGame("fb");
 $("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇"};
 $("fsBtn").onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();
-  else document.documentElement.requestFullscreen()}catch(e){}};
+  else{const fp=document.documentElement.requestFullscreen();if(fp&&fp.catch)fp.catch(()=>{})}}catch(e){}};
 // rules + paytable
 $("rulesBody").innerHTML=CFG.rules.map(r=>"<div>• "+r+"</div>").join("");
 $("rulesCn").innerHTML=CFG.rules_cn.map(r=>"<div>• "+r+"</div>").join("");
@@ -760,6 +761,6 @@ window.__fcShare=function(text,url,fallback){
   })();
 };
 </script>
-<script src="../progress.js"></script>
-<script src="../lang.js?v=7"></script><!-- ZRO-LANG --></body>
+<script src="../progress.js?v=3"></script>
+<script src="../lang.js?v=11"></script><!-- ZRO-LANG --></body>
 </html>
