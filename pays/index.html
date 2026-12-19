@@ -225,6 +225,43 @@ canvas{border-color:rgba(var(--ui-rgb),.55)!important;border-radius:16px}
 .menu,.menu-btn,.game-nav .menu-btn{border-color:rgba(var(--ui-rgb),.65)!important;border-radius:999px!important}
 input,select,textarea{border-radius:12px!important}
 ::selection{background:#a855f7;color:#fff}
+</style><style id="room-theme-v1">/*ROOM-NEON-PAYS light CSS only, no image/mascot, original logo+lightning unchanged - dark neon so text stays readable; signature effects = glowing multiplier orb + tumble win burst*/
+body{background:repeating-linear-gradient(0deg,rgba(0,229,255,.05) 0 2px,transparent 2px 64px),repeating-linear-gradient(90deg,rgba(255,45,149,.05) 0 2px,transparent 2px 64px),radial-gradient(520px 320px at 8% -4%,rgba(255,45,149,.30),transparent 70%),radial-gradient(520px 320px at 94% 2%,rgba(0,229,255,.24),transparent 70%),radial-gradient(640px 420px at 50% 108%,rgba(124,58,237,.30),transparent 72%),linear-gradient(165deg,#070313 0%,#150826 55%,#05020f 100%)!important;background-attachment:scroll!important}
+.wrap{position:relative;z-index:1}
+.wrap::before{content:"NEON";left:-2px;transform:rotate(-7deg);color:rgba(95,242,255,.55);text-shadow:0 0 8px rgba(0,229,255,.9),0 0 22px rgba(0,229,255,.6)}
+.wrap::after{content:"PAYS!";right:-2px;transform:rotate(7deg);color:rgba(255,122,192,.55);text-shadow:0 0 8px rgba(255,45,149,.9),0 0 22px rgba(255,45,149,.6)}
+.wrap::before,.wrap::after{position:absolute;top:150px;z-index:0;pointer-events:none;font-weight:900;font-size:19px;letter-spacing:2px}
+h1{filter:drop-shadow(0 0 10px rgba(255,45,149,.55)) drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.sub{color:#ffd7ef!important;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.92)}
+.banner:not(:empty){width:fit-content;margin-left:auto;margin-right:auto;padding:5px 22px;border-radius:999px;color:#fff!important;background:linear-gradient(180deg,#ff5cb0,#ff2d95 60%,#c4006b);border:2px solid #ffd7ef;text-shadow:0 2px 6px rgba(0,0,0,.55)!important;box-shadow:0 0 20px rgba(255,45,149,.85),0 0 42px rgba(255,45,149,.45)}
+.board{border-color:rgba(0,229,255,.85)!important;background:rgba(5,2,18,.78)!important;box-shadow:0 0 0 1px rgba(255,45,149,.35),0 0 18px rgba(0,229,255,.65),0 0 44px rgba(0,229,255,.30),0 12px 34px rgba(0,0,0,.62),inset 0 0 40px rgba(124,58,237,.35)!important}
+.spin{background:linear-gradient(180deg,#ff5cb0,#ff2d95 60%,#c4006b)!important;color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.5);box-shadow:0 5px 0 #7a0040,0 0 20px rgba(255,45,149,.8),0 0 44px rgba(255,45,149,.45)!important}
+.stat{background:rgba(5,2,18,.66)!important}
+.stat .k{color:#b8f6ff!important}
+.stat .v{text-shadow:0 0 12px rgba(255,210,63,.55)}
+.foot{color:#e9dcff!important;text-shadow:0 1px 5px rgba(0,0,0,.95)}
+.game-nav .other,.game-nav .other a{color:#e9dcff!important}
+.msg{text-shadow:0 1px 6px rgba(0,0,0,.95)}
+/* signature orb: big glowing neon multiplier orb, pulsing */
+.orb{background:radial-gradient(circle at 35% 30%,#ff9ad5,#ff2d95 55%,#a1005c)!important;color:#fff!important;border:2px solid #ffd7ef;text-shadow:0 2px 4px rgba(0,0,0,.6);box-shadow:0 0 16px rgba(255,45,149,.95),0 0 34px rgba(255,45,149,.6)!important;animation:orbPulse .55s ease-in-out infinite alternate}
+@keyframes orbPulse{from{transform:scale(1)}to{transform:scale(1.18)}}
+/* tumble win reaction: board neon-flashes, winning cells burst */
+.board:has(.cell.win){animation:paysReact .45s ease-in-out 2;box-shadow:0 0 0 2px rgba(255,255,255,.8),0 0 26px rgba(0,229,255,.95),0 0 58px rgba(255,45,149,.75),0 12px 34px rgba(0,0,0,.62),inset 0 0 52px rgba(255,45,149,.45)!important}
+@keyframes paysReact{0%,100%{transform:scale(1)}30%{transform:scale(1.012)}60%{transform:scale(.996)}}
+.cell.win{outline-color:#fff!important;box-shadow:0 0 22px 5px rgba(0,229,255,.9),0 0 40px 8px rgba(255,45,149,.55),inset 0 2px 0 rgba(255,255,255,.5)!important}
+.cell.win::after{content:"\1F4A5";position:absolute;top:-2px;right:0;font-size:17px;z-index:4;filter:drop-shadow(0 0 7px rgba(255,160,0,.95))}
+.cell.win::before{content:"+WIN";position:absolute;top:3px;left:3px;z-index:4;background:rgba(0,0,0,.78);border:1.5px solid #5ff2ff;color:#b8f6ff;border-radius:999px;padding:1px 6px;font-size:8.5px;font-weight:900;letter-spacing:.5px}
+.cell.explode{filter:brightness(1.7) saturate(1.5)}
+.cell.drop{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 10px rgba(0,0,0,.28),0 0 14px rgba(255,210,63,.35)}
+/* BIG/MEGA/MAX WIN neon rings on the celebration overlay */
+.win-celebrate{background:radial-gradient(circle at 50% 46%,rgba(255,45,149,.42) 0%,rgba(0,229,255,.26) 36%,rgba(7,3,19,.66) 74%)!important}
+.win-celebrate::before,.win-celebrate::after{content:"";position:absolute;left:50%;top:46%;width:46vmin;height:46vmin;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(.25);opacity:0}
+.win-celebrate::before{border:6px solid rgba(255,122,192,.95);box-shadow:0 0 44px rgba(255,45,149,.9),inset 0 0 44px rgba(255,45,149,.5);animation:paysRing .9s ease-out both}
+.win-celebrate::after{border:3px dashed rgba(95,242,255,.95);animation:paysRing 1.25s .18s ease-out both}
+@keyframes paysRing{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0)}22%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.9) rotate(28deg)}}
+.win-celebrate .wc-title{animation:wcGrow .55s cubic-bezier(.2,1.6,.4,1) both,paysTitle .5s .55s ease-in-out 3!important}
+@keyframes paysTitle{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-1.6deg) scale(1.05)}75%{transform:rotate(1.6deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.board:has(.cell.win),.orb,.win-celebrate::before,.win-celebrate::after,.win-celebrate .wc-title{animation:none!important}}
 </style><link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>/*FC-SDK-PRELOAD*/
