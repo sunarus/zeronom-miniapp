@@ -95,12 +95,22 @@ window.__fcSdkP=(async function(){
   return null;
 })();
 </script>
-<style id="room-theme-v1">/*ROOM-CITY-NIGHT light CSS only, no image/mascot*/
-body{background:radial-gradient(2px 2px at 18% 14%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 76% 20%,#ffe9a8 50%,transparent 51%),radial-gradient(64px 64px at 88% 8%,rgba(254,249,195,.9),rgba(254,249,195,.12) 60%,transparent 72%),linear-gradient(180deg,#1e1b4b 0%,#7c2d12 58%,#1c0a04 100%)!important;background-attachment:fixed!important}
+<style id="room-theme-v1">/*ROOM-CITY-NIGHT-DARK light CSS only, no image/mascot - darkened so text stays readable*/
+body{background:radial-gradient(2px 2px at 18% 14%,rgba(255,255,255,.75) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 76% 20%,rgba(255,233,168,.7) 50%,transparent 51%),radial-gradient(44px 44px at 88% 6%,rgba(254,249,195,.38),rgba(254,249,195,.05) 60%,transparent 72%),linear-gradient(180deg,#14102e 0%,#2a1206 58%,#120702 100%)!important;background-attachment:fixed!important}
 body::after{content:"";position:fixed;inset:auto 0 0 0;height:18vh;pointer-events:none;z-index:0;opacity:.55;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55))}
 .wrap{position:relative;z-index:1}
-.board{border-color:#f59e0b!important;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 26px #f59e0b66,0 12px 34px rgba(0,0,0,.55)!important;background:rgba(8,6,24,.58)!important}
+.board{border-color:#f59e0b!important;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 26px #f59e0b66,0 12px 34px rgba(0,0,0,.55)!important;background:rgba(8,6,24,.72)!important}
 .spin{box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 22px #f59e0b88!important}
+.sub{color:#eaf1ff!important;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.9)}
+.banner{text-shadow:0 1px 6px rgba(0,0,0,.95)!important}
+.menu,.iconbtn{background:rgba(0,0,0,.45)!important}
+.stat{background:rgba(0,0,0,.58)!important}
+.stat .k{color:#d7e4ff!important}
+.ctl{background:rgba(0,0,0,.52)!important;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.feat button{background:rgba(0,0,0,.55)!important}
+.best{color:#d7e4ff!important;text-shadow:0 1px 5px rgba(0,0,0,.95)}
+.rules{background:rgba(0,0,0,.58)!important;color:#f2f6ff!important}
+.foot{color:#c9d9f7!important;text-shadow:0 1px 5px rgba(0,0,0,.95)}
 @media(max-width:480px){body::after{height:12vh}}
 </style></head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
