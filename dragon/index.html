@@ -102,6 +102,18 @@ body::after{content:"";position:fixed;inset:auto 0 0 0;height:18vh;pointer-event
 .board{border-color:#ff7a3c!important;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 26px #ff7a3c66,0 12px 34px rgba(0,0,0,.55)!important;background:rgba(8,6,24,.58)!important}
 .spin{box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 22px #ff7a3c88!important}
 @media(max-width:480px){body::after{height:12vh}}
+</style><style>/*KARTU-REMI A/K/Q/J playing cards, paytable/weight tetap*/
+.cell.cardcell{color:#111827;border:2px solid #d6c491}
+.cell.cardcell .lbl{color:#111827;opacity:1;text-shadow:none}
+.pcard{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pcard .corner{position:absolute;top:3px;left:5px;text-align:center;line-height:.95;font-weight:900}
+.pcard .corner b{font-size:13px;display:block}.pcard .corner i{font-style:normal;font-size:11px}
+.pcard .corner.br{top:auto;left:auto;bottom:3px;right:5px;transform:rotate(180deg)}
+.pcard .big{font-size:clamp(19px,5.6vw,30px);line-height:1;font-weight:900}
+.pcard .suit{font-size:clamp(13px,3.8vw,19px);line-height:1.05}
+.pcard.red{color:#d90429}.pcard.blk{color:#111827}
+.cell.spinning .pcard{filter:blur(1px);animation:reelroll .18s linear infinite}
+@media(prefers-reduced-motion:reduce){.cell.spinning .pcard{animation:none;filter:none}}
 </style></head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="wrap">
@@ -281,7 +293,7 @@ window.winFx=function(mult,amount){
 </script>
 
 <script>
-const CFG={"cols": 6, "rows": 5, "mode": "cluster", "fs_trigger": 4, "fs_award": 15, "fs_retrigger": 3, "fs_reaward": 5, "scatter_pay": {"4": 3, "5": 5, "6": 100}, "rules": ["8+ same symbols anywhere pay. Winning symbols tumble away and new ones fall in.", "🐉 Dragon Wild carries a multiplier x2–x100 (multiplier symbol, does not substitute). If the spin wins, multipliers on the first board are added (max x25) and applied.", "4+ 🌟 Scatter = 15 FREE SPINS. In free spins the multiplier grows and stays for every winning spin. 3+ scatter retriggers +5."], "rules_cn": ["任意位置8个相同符号即中奖，中奖符号消除后新符号掉落。", "🐉 神龙百搭带 x2–x100 倍数，中奖时全部相加生效。", "4个以上🌟夺宝 = 15次免费旋转，倍数累积保留。"], "symbols": [{"e": "💎", "l": "JADE GEM", "w": 5, "pay": [10, 25, 50], "c": "linear-gradient(160deg,#0e7490,#164e63)"}, {"e": "🐱", "l": "CAT", "w": 8, "pay": [2.5, 10, 25], "c": "linear-gradient(160deg,#b45309,#78350f)"}, {"e": "🧧", "l": "HONGBAO", "w": 10, "pay": [2, 5, 15], "c": "linear-gradient(160deg,#dc2626,#7f1d1d)"}, {"e": "🪙", "l": "GOLD COIN", "w": 11, "pay": [1.5, 3, 12], "c": "linear-gradient(160deg,#ca8a04,#713f12)"}, {"e": "🏮", "l": "LANTERN", "w": 12, "pay": [1, 2, 10], "c": "linear-gradient(160deg,#ea580c,#7c2d12)"}, {"e": "🌸", "l": "BLOSSOM", "w": 13, "pay": [0.8, 1.5, 8], "c": "linear-gradient(160deg,#db2777,#831843)"}, {"e": "🍊", "l": "ORANGE", "w": 14, "pay": [0.5, 1, 5], "c": "linear-gradient(160deg,#f97316,#9a3412)"}, {"e": "🎋", "l": "BAMBOO", "w": 14, "pay": [0.4, 0.8, 4], "c": "linear-gradient(160deg,#16a34a,#14532d)"}, {"e": "🐉", "l": "DRAGON WILD", "w": 0.8, "pay": [], "t": "wild", "c": "linear-gradient(160deg,#7c3aed,#3b0764)"}, {"e": "🌟", "l": "SCATTER", "w": 3.0, "pay": [], "t": "scatter", "c": "linear-gradient(160deg,#facc15,#a16207)"}]};
+const CFG={"cols": 6, "rows": 5, "mode": "cluster", "fs_trigger": 4, "fs_award": 15, "fs_retrigger": 3, "fs_reaward": 5, "scatter_pay": {"4": 3, "5": 5, "6": 100}, "rules": ["8+ same symbols anywhere pay. Winning symbols tumble away and new ones fall in.", "🐉 Dragon Wild carries a multiplier x2–x100 (multiplier symbol, does not substitute). If the spin wins, multipliers on the first board are added (max x25) and applied.", "4+ 🌟 Scatter = 15 FREE SPINS. In free spins the multiplier grows and stays for every winning spin. 3+ scatter retriggers +5."], "rules_cn": ["任意位置8个相同符号即中奖，中奖符号消除后新符号掉落。", "🐉 神龙百搭带 x2–x100 倍数，中奖时全部相加生效。", "4个以上🌟夺宝 = 15次免费旋转，倍数累积保留。"], "symbols": [{"e": "💎", "l": "JADE GEM", "w": 5, "pay": [10, 25, 50], "c": "linear-gradient(160deg,#0e7490,#164e63)"}, {"e": "🐱", "l": "CAT", "w": 8, "pay": [2.5, 10, 25], "c": "linear-gradient(160deg,#b45309,#78350f)"}, {"e": "🧧", "l": "HONGBAO", "w": 10, "pay": [2, 5, 15], "c": "linear-gradient(160deg,#dc2626,#7f1d1d)"}, {"e": "🪙", "l": "GOLD COIN", "w": 11, "pay": [1.5, 3, 12], "c": "linear-gradient(160deg,#ca8a04,#713f12)"}, {"e": "A♠", "l": "ACE", "w": 12, "pay": [1, 2, 10], "c": "linear-gradient(160deg,#ea580c,#7c2d12)"}, {"e": "K♥", "l": "KING", "w": 13, "pay": [0.8, 1.5, 8], "c": "linear-gradient(160deg,#db2777,#831843)"}, {"e": "Q♦", "l": "QUEEN", "w": 14, "pay": [0.5, 1, 5], "c": "linear-gradient(160deg,#f97316,#9a3412)"}, {"e": "J♣", "l": "JACK", "w": 14, "pay": [0.4, 0.8, 4], "c": "linear-gradient(160deg,#16a34a,#14532d)"}, {"e": "🐉", "l": "DRAGON WILD", "w": 0.8, "pay": [], "t": "wild", "c": "linear-gradient(160deg,#7c3aed,#3b0764)"}, {"e": "🌟", "l": "SCATTER", "w": 3.0, "pay": [], "t": "scatter", "c": "linear-gradient(160deg,#facc15,#a16207)"}]};
 const CUR="dSNIPE", SHARE="https://farcaster.xyz/miniapps/f9r7KB8lJ8a1/catsniper-game", GAMEID="dragon";
 const $=id=>document.getElementById(id);
 const BETS=[100,200,500,1000,2000,5000,10000];
@@ -329,14 +341,21 @@ function makeCell(){const i=pickSym(),s=SYMS[i],cell={s:i,badge:"",mult:0,val:0}
   return cell}
 function newGrid(){grid=[];for(let i=0;i<COLS*ROWS;i++)grid.push(makeCell());
   for(const k in sticky)grid[k]={s:sticky[k].s,badge:"x"+sticky[k].mult,mult:sticky[k].mult,val:0,sticky:true};}
+/*KARTU-REMI symbol art, paytable/weight tetap*/
+const CARDHTML={"ACE":["A","♠","blk","A"],"KING":["K","♥","red","👑K"],"QUEEN":["Q","♦","red","👑Q"],"JACK":["J","♣","blk","J"]};
+function symHTML(s){
+  if(CARDHTML[s.l]){const c=CARDHTML[s.l];
+    return '<div class="pcard '+c[2]+'"><div class="corner"><b>'+c[0]+'</b><i>'+c[1]+'</i></div><div class="big">'+c[3]+'</div><div class="suit">'+c[1]+'</div><div class="lbl">'+s.l+'</div><div class="corner br"><b>'+c[0]+'</b><i>'+c[1]+'</i></div></div>';}
+  return '<div class="sym">'+s.e+'</div><div class="lbl">'+s.l+'</div>';}
+function payHTML(s){return s.e+" "+s.l;}
 function render(winSet,spinCls,expandSet,landCls){
   const g=$("grid");g.innerHTML="";
   grid.forEach((cell,i)=>{const s=SYMS[cell.s],d=document.createElement("div");
     d.className="cell"+(spinCls?" spinning":"")+(landCls?" land":"")+(winSet&&winSet.has(i)?" win":"")+
       ((s.t==="scatter"||s.t==="wildscatter"||s.t==="collector")?" scatter":"")+((s.t==="wild"||s.t==="stickywild"||s.t==="money")?" special":"")+
       (cell.sticky?" sticky":"")+(expandSet&&expandSet.has(i)?" expand":"");
-    d.style.background=s.c;
-    d.innerHTML='<div class="sym">'+s.e+'</div><div class="lbl">'+s.l+'</div>'+
+    d.style.background=CARDHTML[s.l]?"linear-gradient(160deg,#ffffff,#f3ead2)":s.c;if(CARDHTML[s.l])d.className+=" cardcell";
+    d.innerHTML=symHTML(s)+
       (cell.badge?'<div class="badge">'+cell.badge+'</div>':"");
     g.appendChild(d);});}
 function isWild(s){const t=SYMS[s].t;return t==="wild"||t==="wildscatter"||t==="collector"||t==="stickywild"}
@@ -584,7 +603,7 @@ $("payTable").innerHTML=SYMS.map(s=>{
   if(s.t==="collector")pay="WILD · collects fish · 3+ = free spins";
   if(s.t==="wildscatter")pay="WILD + SCATTER · 3+ = free spins";
   if(s.t==="scatter")pay=CFG.fs_trigger+"+ = "+CFG.fs_award+" FREE SPINS";
-  return "<tr><td>"+s.e+" "+s.l+"</td><td>"+pay+"</td></tr>"}).join("");
+  return "<tr><td>"+payHTML(s)+"</td><td>"+pay+"</td></tr>"}).join("");
 newGrid();render(null,false);updatePanel();showBest();dailyBtnUpdate();
 
 // --- Slow background music: original WebAudio synthesis, no audio files ---
