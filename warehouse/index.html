@@ -139,7 +139,7 @@ input,select,textarea{border-radius:12px!important}
 <script>
 "use strict";
 var KEY="catsniper-warehouse-v1";
-var DEST=[["Shanghai","上海"],["Shenzhen","深圳"],["Guangzhou","广州"],["Beijing","北京"],["Chengdu","成都"],["Wuhan","武汉"],["Xi'an","西安"],["Hangzhou","杭州"],["Nanjing","南京"],["Tianjin","天津"],["Chongqing","重庆"],["Suzhou","苏州"],["Dongguan","东莞"],["Foshan","佛山"],["Zhengzhou","郑州"],["Changsha","长沙"],["Shenyang","沈阳"],["Qingdao","青岛"],["Kunming","昆明"],["Dalian","大连"],["Xiamen","厦门"],["Harbin","哈尔滨"],["Jinan","济南"],["Ningbo","宁波"]];
+var DEST=[["Shanghai","上海"],["Shenzhen","深圳"],["Guangzhou","广州"],["Beijing","北京"],["Chengdu","成都"],["Wuhan","武汉"],["Xi'an","西安"],["Hangzhou","杭州"],["Nanjing","南京"],["Tianjin","天津"],["Chongqing","重庆"],["Suzhou","苏州"],["Dongguan","东莞"],["Foshan","佛山"],["Zhengzhou","郑州"],["Changsha","长沙"],["Shenyang","沈阳"],["Qingdao","青岛"],["Kunming","昆明"],["Dalian","大连"],["Xiamen","厦门"],["Harbin","哈尔滨"],["Jinan","济南"],["Ningbo","宁波"],["Tokyo","东京"],["Osaka","大阪"],["Kyoto","京都"],["Nagoya","名古屋"],["Yokohama","横滨"],["Fukuoka","福冈"],["Sapporo","札幌"]];
 var UPGS=[
  {id:"worker",ic:"👷",en:"Workers",zh:"工人",desc:"+1 box/sec auto pack",base:50,grow:1.6},
  {id:"forklift",ic:"🏗️",en:"Forklift",zh:"叉车",desc:"+1 box per tap",base:80,grow:1.7},
@@ -410,14 +410,14 @@ try{
    ["coins","packed","totalPacked","deliveries","xp","dest"].forEach(function(k){
      if(rawObj[k]!==undefined)S[k]=Math.max(0,Math.floor(Math.max(num(S[k],0),num(rawObj[k],0))));
    });
-   S.xp=Math.min(50*998*998,S.xp);S.dest=S.dest%24;
+   S.xp=Math.min(50*998*998,S.xp);S.dest=S.dest%DEST.length;
    if(rawObj.up&&typeof rawObj.up==="object"){["worker","forklift","truck","warehouse"].forEach(function(k){
      S.up[k]=Math.min(10000,Math.max(0,Math.floor(Math.max(num(S.up[k],0),num(rawObj.up[k],0)))));});}
    if(rawObj.v2&&typeof rawObj.v2==="object"&&!S.v2)S.v2=rawObj.v2;
  }
 }catch(e){}
 function v2def(){return{fleet:{pickup:0,box:0,container:0,ev:0},turbo:0,cold:0,
- branches:{shanghai:1,shenzhen:0,chengdu:0},branchBank:0,branchLast:Date.now(),
+ branches:{shanghai:1,shenzhen:0,chengdu:0,tokyo:0},branchBank:0,branchLast:Date.now(),
  routes:[],routeDone:0};}
 function V(){
  if(!S.v2||typeof S.v2!=="object")S.v2=v2def();
@@ -427,7 +427,7 @@ function V(){
  v.turbo=Math.min(3,Math.max(0,Math.floor(num(v.turbo,0))));
  v.cold=Math.min(3,Math.max(0,Math.floor(num(v.cold,0))));
  if(!v.branches||typeof v.branches!=="object")v.branches=d.branches;
- ["shanghai","shenzhen","chengdu"].forEach(function(k){v.branches[k]=Math.max(0,Math.floor(num(v.branches[k],k==="shanghai"?1:0)));});
+ ["shanghai","shenzhen","chengdu","tokyo"].forEach(function(k){v.branches[k]=Math.max(0,Math.floor(num(v.branches[k],k==="shanghai"?1:0)));});
  if(v.branches.shanghai<1)v.branches.shanghai=1;
  v.branchBank=Math.max(0,num(v.branchBank,0));
  v.branchLast=num(v.branchLast,Date.now());
@@ -453,7 +453,8 @@ var FLEET=[
 var BRANCH=[
  {id:"shanghai",ic:"🏢",en:"Shanghai HQ",zh:"上海总部",base:2,cost:0,lv:1},
  {id:"shenzhen",ic:"🏬",en:"Shenzhen Branch",zh:"深圳分公司",base:5,cost:5000,lv:5},
- {id:"chengdu",ic:"🏭",en:"Chengdu Branch",zh:"成都分公司",base:9,cost:20000,lv:10}
+ {id:"chengdu",ic:"🏭",en:"Chengdu Branch",zh:"成都分公司",base:9,cost:20000,lv:10},
+ {id:"tokyo",ic:"🗼",en:"Tokyo Branch",zh:"东京分公司",base:16,cost:60000,lv:20}
 ];
 var ROUTES=[
  {id:"suzhou",from:["Shanghai","上海"],to:["Suzhou","苏州"],km:100,min:3,lv:1},
@@ -463,7 +464,13 @@ var ROUTES=[
  {id:"shenzhen",from:["Shanghai","上海"],to:["Shenzhen","深圳"],km:1200,min:35,lv:8},
  {id:"chengdu",from:["Shenzhen","深圳"],to:["Chengdu","成都"],km:1600,min:50,lv:10},
  {id:"singapore",from:["Shanghai","上海"],to:["Singapore","新加坡"],km:3800,min:90,lv:12,intl:true},
- {id:"tokyo",from:["Shanghai","上海"],to:["Tokyo","东京"],km:2100,min:30,lv:100,intl:true,mul:3,region:"Asia 亚洲"},
+ {id:"osaka",from:["Shanghai","上海"],to:["Osaka","大阪"],km:1500,min:45,lv:14,intl:true,mul:2,region:"Japan 日本",jp:true},
+ {id:"nagoya",from:["Shanghai","上海"],to:["Nagoya","名古屋"],km:1900,min:55,lv:17,intl:true,mul:2,region:"Japan 日本",jp:true},
+ {id:"kyoto",from:["Osaka","大阪"],to:["Kyoto","京都"],km:55,min:10,lv:20,intl:true,mul:2,region:"Japan 日本",jp:true},
+ {id:"tokyo",from:["Shanghai","上海"],to:["Tokyo","东京"],km:2100,min:60,lv:25,intl:true,mul:3,region:"Japan 日本",jp:true},
+ {id:"yokohama",from:["Tokyo","东京"],to:["Yokohama","横滨"],km:35,min:8,lv:28,intl:true,mul:3,region:"Japan 日本",jp:true},
+ {id:"fukuoka",from:["Shanghai","上海"],to:["Fukuoka","福冈"],km:1400,min:40,lv:32,intl:true,mul:2,region:"Japan 日本",jp:true},
+ {id:"sapporo",from:["Tokyo","东京"],to:["Sapporo","札幌"],km:830,min:35,lv:40,intl:true,mul:3,region:"Japan 日本",jp:true},
  {id:"dubai",from:["Shanghai","上海"],to:["Dubai","迪拜"],km:6000,min:60,lv:100,intl:true,mul:3,region:"Asia 亚洲"},
  {id:"rotterdam",from:["Shanghai","上海"],to:["Rotterdam","鹿特丹"],km:9200,min:90,lv:250,intl:true,mul:5,region:"Europe 欧洲"},
  {id:"losangeles",from:["Shanghai","上海"],to:["Los Angeles","洛杉矶"],km:10400,min:120,lv:250,intl:true,mul:5,region:"America 美洲"},
@@ -541,7 +548,9 @@ try{
   {ic:"🧭",en:"10 Routes",zh:"路线10次",cur:function(s){return s.v2?s.v2.routeDone:0},goal:10},
   {ic:"🚛",en:"Own 3 Vehicles",zh:"拥有3辆车",cur:function(s){if(!s.v2)return 0;var n=0;for(var k in s.v2.fleet)n+=s.v2.fleet[k];return n;},goal:3},
   {ic:"🏬",en:"Shenzhen Branch",zh:"深圳分公司",cur:function(s){return s.v2?s.v2.branches.shenzhen:0},goal:1},
-  {ic:"🌏",en:"Singapore Route",zh:"新加坡路线",cur:function(s){return s.v2&&s.v2.intlDone?1:0},goal:1}
+  {ic:"🌏",en:"Singapore Route",zh:"新加坡路线",cur:function(s){return s.v2&&s.v2.intlDone?1:0},goal:1},
+  {ic:"🗼",en:"Japan Route",zh:"日本路线",cur:function(s){return s.v2&&s.v2.jpDone?1:0},goal:1},
+  {ic:"🌸",en:"Tokyo Branch",zh:"东京分公司",cur:function(s){return s.v2&&s.v2.branches?s.v2.branches.tokyo||0:0},goal:1}
  );
 }catch(e){}
 
@@ -653,7 +662,7 @@ function renderPanels(){
   var c=routeCards[r.id],run=active[r.id],locked=lv<r.lv,rew=routeReward(r);
   var wth=weatherFor(r);
   var _wn={clear:["Clear","晴天","Cerah","Despejado","Cerah"],wind:["Wind","大风","Angin","Viento","Angin"],rain:["Rain","下雨","Hujan","Lluvia","Hujan"],storm:["Storm","暴风雨","Badai","Tormenta","Ribut"]}[wth.id];
-  var _rg=r.region?{Asia:["Asia","亚洲","Asia","Asia","Asia"],Europe:["Europe","欧洲","Eropa","Europa","Eropah"],America:["America","美洲","Amerika","América","Amerika"],World:["World","世界","Dunia","Mundo","Dunia"]}[r.region.split(" ")[0]]:null;
+  var _rg=r.region?{Japan:["Japan","日本","Jepang","Japón","Jepun"],Asia:["Asia","亚洲","Asia","Asia","Asia"],Europe:["Europe","欧洲","Eropa","Europa","Eropah"],America:["America","美洲","Amerika","América","Amerika"],World:["World","世界","Dunia","Mundo","Dunia"]}[r.region.split(" ")[0]]:null;
   setT(c.small,(whLang()==="zh"?r.from[1]:r.from[0])+" → "+(whLang()==="zh"?r.to[1]:r.to[0])+" · "+fmt(r.km)+" km · "+
    fmtT(r.min*60000*speedMul()*wth.dur)+L(" · Reward 🪙 "," · 奖励 🪙 "," · Hadiah 🪙 "," · Recompensa 🪙 "," · Ganjaran 🪙 ")+fmt(Math.round(rew*wth.rew))+" · XP +"+routeXp(r)+
    " · "+wth.ic+" "+L(_wn[0],_wn[1],_wn[2],_wn[3],_wn[4])+(_rg?" · "+L(_rg[0],_rg[1],_rg[2],_rg[3],_rg[4])+" x"+r.mul:(r.intl?L(" · International x2"," · 国际 x2"," · Internasional x2"," · Internacional x2"," · Antarabangsa x2"):"")));
@@ -717,7 +726,7 @@ function renderPanels(){
   var c=branchCards[b.id],l=v.branches[b.id],locked=lv<b.lv;
   var costB=branchCost(b,l),lf=lvlFactor()*prestigeMul();
   var rate=(l>0?b.base*Math.pow(2,l-1):b.base)*lf;
-  setT(c.title,L(b.en,b.zh,{shanghai:"Kantor Pusat Shanghai",shenzhen:"Cabang Shenzhen",chengdu:"Cabang Chengdu"}[b.id]||b.en,{shanghai:"Sede Shanghái",shenzhen:"Sucursal Shenzhen",chengdu:"Sucursal Chengdu"}[b.id]||b.en,{shanghai:"Ibu Pejabat Shanghai",shenzhen:"Cawangan Shenzhen",chengdu:"Cawangan Chengdu"}[b.id]||b.en)+(l>0?" · LV "+l:""));
+  setT(c.title,L(b.en,b.zh,{shanghai:"Kantor Pusat Shanghai",shenzhen:"Cabang Shenzhen",chengdu:"Cabang Chengdu",tokyo:"Cabang Tokyo"}[b.id]||b.en,{shanghai:"Sede Shanghái",shenzhen:"Sucursal Shenzhen",chengdu:"Sucursal Chengdu",tokyo:"Sucursal Tokio"}[b.id]||b.en,{shanghai:"Ibu Pejabat Shanghai",shenzhen:"Cawangan Shenzhen",chengdu:"Cawangan Chengdu",tokyo:"Cawangan Tokyo"}[b.id]||b.en)+(l>0?" · LV "+l:""));
   setT(c.small,(l>0?L("Passive 🪙 ","被动收入 🪙 ","Pasif 🪙 ","Pasivo 🪙 ","Pasif 🪙 ")+fmt(rate)+L("/min → next 🪙 ","/分钟 → 下一级 🪙 ","/mnt → berikutnya 🪙 ","/min → siguiente 🪙 ","/min → seterusnya 🪙 ")+fmt(b.base*Math.pow(2,l)*lf)+L("/min","/分钟","/mnt","/min","/min")
                      :L("After opening: Passive 🪙 ","开设后被动收入 🪙 ","Setelah dibuka: Pasif 🪙 ","Tras abrir: Pasivo 🪙 ","Selepas dibuka: Pasif 🪙 ")+fmt(rate)+L("/min","/分钟","/mnt","/min","/min")));
   setCls(c.tag,locked?"tag lock":"tag gold");
@@ -734,7 +743,7 @@ function startRoute(id){
  if(v.routes.some(function(x){return x.id===id;}))return;
  var wth=weatherFor(r);
  var dur=Math.round(r.min*60000*speedMul()*wth.dur),rew=Math.round(routeReward(r)*wth.rew),xpg=routeXp(r);
- v=V();v.routes.push({id:id,end:Date.now()+dur,dur:dur,reward:rew,xp:xpg,intl:!!r.intl});
+ v=V();v.routes.push({id:id,end:Date.now()+dur,dur:dur,reward:rew,xp:xpg,intl:!!r.intl,jp:!!r.jp});
  haptic();save();render();renderPanels();
  toast(L("🚚 Route started: "+r.from[0]+" → "+r.to[0],"🚚 路线已开始: "+r.from[1]+" → "+r.to[1],"🚚 Rute dimulai: "+r.from[0]+" → "+r.to[0],"🚚 Ruta iniciada: "+r.from[0]+" → "+r.to[0],"🚚 Laluan bermula: "+r.from[0]+" → "+r.to[0]));
 }
@@ -742,7 +751,7 @@ function claimRoute(id){
  var v=V(),i=-1;
  v.routes.forEach(function(r,idx){if(r.id===id)i=idx;});
  if(i<0)return;var r=v.routes[i];if(Date.now()<r.end)return;
- v.routes.splice(i,1);v.routeDone+=1;if(r.intl)v.intlDone=1;lastRouteClaim={id:id,at:Date.now()};
+ v.routes.splice(i,1);v.routeDone+=1;if(r.intl)v.intlDone=1;if(r.jp)v.jpDone=1;lastRouteClaim={id:id,at:Date.now()};
  var drvBefore=driverLv();v.driverXp+=Math.max(5,Math.round(r.xp/2));var drvAfter=driverLv();
  var lvB=level(S);S.coins+=r.reward;S.xp=Math.min(MAX_XP,(S.xp||0)+r.xp);
  haptic();save();render();renderPanels();
