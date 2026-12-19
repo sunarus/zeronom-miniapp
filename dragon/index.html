@@ -95,14 +95,21 @@ window.__fcSdkP=(async function(){
   return null;
 })();
 </script>
-</head>
+<style id="room-theme-v1">/*ROOM-GALAXY light CSS only, no image/mascot*/
+body{background:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 82% 12%,#ffe9a8 50%,transparent 51%),radial-gradient(2px 2px at 68% 34%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 28% 42%,#c4b5fd 50%,transparent 51%),radial-gradient(90px 90px at 88% 8%,rgba(255,122,26,.55),rgba(185,28,28,.18) 55%,transparent 72%),radial-gradient(1200px 700px at 50% -10%,#7f1d3a 0%,#2a0a2e 55%,#0b0416 100%)!important;background-attachment:fixed!important}
+body::after{content:"";position:fixed;inset:auto 0 0 0;height:18vh;pointer-events:none;z-index:0;opacity:.55;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55))}
+.wrap{position:relative;z-index:1}
+.board{border-color:#ff7a3c!important;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 26px #ff7a3c66,0 12px 34px rgba(0,0,0,.55)!important;background:rgba(8,6,24,.58)!important}
+.spin{box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 22px #ff7a3c88!important}
+@media(max-width:480px){body::after{height:12vh}}
+</style></head>
 <body><!-- cs-back-btn --><a id="cs-back" href="../index.html" aria-label="Back to dashboard">&#11013; BACK &#36820;&#22238;</a><style>#cs-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:99990;display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff!important;font:900 14px system-ui,sans-serif;letter-spacing:.5px;line-height:1;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent}#cs-back:active{transform:scale(.96)}body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}</style>
 <div class="wrap">
   <div class="top"><a class="menu" href="../index.html">⬅ MENU</a>
     <span><button class="iconbtn" id="soundBtn">🔊</button>
     <button class="iconbtn" id="musicBtn" title="Music 音乐">🎵</button>
     <button class="iconbtn" id="fsBtn">⛶</button></span></div>
-  <h1>🐉 SCATTER DRAGON</h1>
+  <h1>SCATTER DRAGON</h1>
   <div class="sub">6×5 tumble · Dragon Wild multipliers · Free spins · 神龙老虎机 · build by defisniper</div>
   <div class="banner" id="banner">Good luck! 祝你好运！</div>
   <div class="board"><div class="grid" id="grid"></div></div>
